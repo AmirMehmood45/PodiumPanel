@@ -8,7 +8,7 @@ Goal: remove runtime crashes, missing route/method/class problems, dead UI, and 
 
 Primary audit IDs:
 
-- AUD-004: Missing `App\Services\ProvisioningService`.
+- AUD-004: Missing `App\Services\ProvisioningService` - code repair in progress; feature test blocked by PHP 8.3 missing `pdo_sqlite`.
 - AUD-005: Broken scheduled `whmcs:daily` automation.
 - AUD-006: Suspension automation calls nonexistent `suspend()`.
 - AUD-011: Admin service lifecycle actions are dead.

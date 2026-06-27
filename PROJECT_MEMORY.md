@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 02:32:48 PKT
+Last updated: 2026-06-28 02:40:43 PKT
 
 ## What This App Is
 
@@ -31,11 +31,16 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending or Needs Verification. No fixes have been applied yet.
+Open findings: AUD-001 through AUD-038 are currently Pending, In Progress, or Needs Verification. AUD-004 has a scoped code repair in progress but is not marked Fixed until its feature test can execute.
 
 ## What Has Already Been Fixed
 
-Nothing in application behavior has been fixed yet.
+AUD-004 code repair in progress:
+
+- Added `App\Services\ProvisioningService` as a compatibility adapter around `WhmProvisioningService`.
+- Updated invoice payment, daily automation, and admin cancellation processing to resolve the adapter.
+- Updated those call sites to avoid marking service lifecycle state successful when provisioning returns `false`.
+- Added a passing unit delegation test and a feature payment/provisioning regression test. The feature test is blocked locally because `/usr/bin/php8.3` does not have `pdo_sqlite` while `phpunit.xml` uses SQLite `:memory:`.
 
 Tracking system created:
 
@@ -80,7 +85,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 
 - `app/Http/Controllers/Client/InvoiceController.php`: mock payment path exposed to users.
 - `app/Http/Controllers/Client/PaymentController.php`: orphaned gateway implementation and unsafe local gateway callbacks.
-- `app/Console/Commands/DailyAutomation.php`: missing `ProvisioningService`, abandoned `order_id`/`amount` schema assumptions.
+- `app/Console/Commands/DailyAutomation.php`: `ProvisioningService` adapter now exists; abandoned `order_id`/`amount` schema assumptions remain AUD-005/AUD-014.
 - `app/Console/Commands/ProcessBillingAutomation.php`: calls nonexistent `suspend()` method.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success.
@@ -137,9 +142,8 @@ npm run build
 
 ## Next Recommended Task
 
-Start with **AUD-004** or **AUD-005** only after confirming the desired first Phase 1 target.
+Finish **AUD-004** verification once PHP 8.3 has SQLite PDO support or a reachable test database is configured, then continue with **AUD-005** or **AUD-006**.
 
-Recommended first issue: **AUD-004 - replace missing `App\Services\ProvisioningService` references with a safe, tested provisioning abstraction or the existing `WhmProvisioningService`**.
+Recommended next issue after AUD-004 verification: **AUD-006 - suspension automation calls nonexistent `suspend()` method** or **AUD-005 - scheduled daily automation schema problems**.
 
-Reason: the missing class breaks both payment/service activation and daily automation paths. It is a narrow Phase 1 integration repair before rebuilding payment correctness.
-
+Reason: `ProcessBillingAutomation` still calls a missing WHM method, and `DailyAutomation` still has deeper schema assumptions outside the AUD-004 adapter fix.

@@ -115,3 +115,8 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] Record commit hash in `FIX_LOG.md`.
 - [ ] Report remaining risk and next safe step.
 
+## Current Local Test Environment Notes
+
+- 2026-06-28: `/usr/bin/php8.3` has `pdo_mysql` but not `pdo_sqlite`, so tests using `DB_CONNECTION=sqlite` and `DB_DATABASE=:memory:` fail before application code with `could not find driver`.
+- 2026-06-28: `/opt/lampp/bin/php` has `pdo_sqlite` but is PHP 8.2.12; Composer blocks it because Laravel 13 requires PHP `>= 8.3`.
+- To complete feature tests locally, install/enable SQLite PDO for PHP 8.3 or configure `phpunit.xml`/environment to use a reachable disposable MySQL test database.
