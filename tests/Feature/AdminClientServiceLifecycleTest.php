@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\ClientService;
 use App\Models\Product;
+use App\Models\Server;
 use App\Models\User;
 use App\Services\ProvisioningService;
+use App\Services\WhmProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Spatie\Permission\Models\Role;
@@ -168,6 +170,61 @@ class AdminClientServiceLifecycleTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_admin_service_sso_redirects_to_whm_session_url(): void
+    {
+        [$admin, $service] = $this->createAdminAndService('active');
+        $this->attachServerAccount($service);
+
+        $this->actingAs($admin)
+            ->get(route('admin.services.sso', ['id' => $service->id, 'app' => 'webmaild']))
+            ->assertRedirect('https://mockhost.local:2083/login');
+    }
+
+    public function test_admin_service_sso_requires_active_service_with_server_account(): void
+    {
+        [$admin, $service] = $this->createAdminAndService('pending');
+
+        $whm = Mockery::mock(WhmProvisioningService::class);
+        $whm->shouldNotReceive('getSsoUrl');
+        $this->app->instance(WhmProvisioningService::class, $whm);
+
+        $this->actingAs($admin)
+            ->from(route('admin.services.show', $service->id))
+            ->get(route('admin.services.sso', $service->id))
+            ->assertRedirect(route('admin.services.show', $service->id))
+            ->assertSessionHas('error', 'Cannot perform SSO. Service is not active or has no server assigned.');
+    }
+
+    public function test_admin_service_sso_reports_adapter_failure(): void
+    {
+        [$admin, $service] = $this->createAdminAndService('active');
+        $this->attachServerAccount($service);
+
+        $whm = Mockery::mock(WhmProvisioningService::class);
+        $whm->shouldReceive('getSsoUrl')
+            ->once()
+            ->with(Mockery::on(fn (ClientService $value) => $value->id === $service->id), 'cpaneld')
+            ->andReturnFalse();
+        $this->app->instance(WhmProvisioningService::class, $whm);
+
+        $this->actingAs($admin)
+            ->from(route('admin.services.show', $service->id))
+            ->get(route('admin.services.sso', $service->id))
+            ->assertRedirect(route('admin.services.show', $service->id))
+            ->assertSessionHas('error', 'Single Sign-On failed. Please contact support.');
+    }
+
+    public function test_non_admin_user_cannot_use_admin_service_sso(): void
+    {
+        [, $service] = $this->createAdminAndService('active');
+        $this->attachServerAccount($service);
+        $client = User::factory()->create();
+
+        $this->actingAs($client)
+            ->get(route('admin.services.sso', $service->id))
+            ->assertForbidden();
+    }
+
     private function createAdminAndService(string $status): array
     {
         $admin = User::factory()->create();
@@ -192,6 +249,26 @@ class AdminClientServiceLifecycleTest extends TestCase
         ]);
 
         return [$admin, $service];
+    }
+
+    private function attachServerAccount(ClientService $service): void
+    {
+        $server = Server::create([
+            'name' => 'Mock cPanel',
+            'hostname' => 'mockhost.local',
+            'ip_address' => '192.0.2.' . $service->id,
+            'api_token' => 'unused-for-mockhost',
+            'type' => 'cpanel',
+            'username' => 'root',
+            'max_accounts' => 100,
+            'active_accounts' => 1,
+            'status' => 'active',
+        ]);
+
+        $service->update([
+            'server_id' => $server->id,
+            'username' => 'acct' . $service->id,
+        ]);
     }
 
     private function assertLifecycleLog(User $admin, ClientService $service, string $action, string $result): void

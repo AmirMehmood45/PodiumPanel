@@ -21,15 +21,20 @@ class ClientServiceController extends Controller
     public function sso(Request $request, $id, $app = 'cpaneld')
     {
         $service = ClientService::with('server')->findOrFail($id);
+        Gate::authorize('manage', $service);
         
-        if ($service->status !== 'active' || !$service->server) {
+        if ($service->status !== 'active' || !$service->server || !$service->username) {
             return back()->with('error', 'Cannot perform SSO. Service is not active or has no server assigned.');
         }
 
         try {
-            $whm = new WhmProvisioningService($service->server);
-            $url = $whm->createSsoSession($service->username, $app);
-            return redirect()->away($url);
+            $url = app(WhmProvisioningService::class)->getSsoUrl($service, $app);
+
+            if ($url) {
+                return redirect()->away($url);
+            }
+
+            return back()->with('error', 'Single Sign-On failed. Please contact support.');
         } catch (\Exception $e) {
             return back()->with('error', 'Single Sign-On failed: ' . $e->getMessage());
         }
