@@ -115,7 +115,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success.
-- `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions are tested; SSO remains AUD-012 and still references old WHM API expectations.
+- `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions and AUD-012 admin SSO are tested; broader WHM TLS/staging safety remains AUD-009.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: `balance` vs `credit_balance` inconsistency.
 - `app/Console/Commands/SyncTldPricing.php`: writes wrong TLD pricing column.
@@ -174,6 +174,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-012 - admin service SSO calls nonexistent methods/constructor** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-017 - TLD sync writes wrong column** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004, AUD-005, AUD-006, and AUD-011 now have focused passing tests; the next Phase 1 risk is adjacent staff-facing cPanel/Webmail SSO that still calls the wrong WHM service API.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, and AUD-012 now have focused passing tests; the next Phase 1 risk is another direct runtime/schema mismatch in a scheduled/admin-facing command.

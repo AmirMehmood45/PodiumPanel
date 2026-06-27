@@ -55,7 +55,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] Verify suspend account.
 - [ ] Verify unsuspend account.
 - [ ] Verify terminate account requires explicit confirmation.
-- [ ] Verify SSO redirect for active service.
+- [x] Verify SSO redirect for active service.
 - [ ] Verify WHM failures do not falsely update local service state.
 - [ ] Verify all WHM lifecycle actions are audit logged.
 
