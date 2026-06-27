@@ -11,7 +11,7 @@ Primary audit IDs:
 - AUD-004: Missing `App\Services\ProvisioningService` - tested with disposable MySQL test database.
 - AUD-005: Broken scheduled `whmcs:daily` automation - tested with dry-run and current-schema invoice regressions.
 - AUD-006: Suspension automation calls nonexistent `suspend()` - tested with command regressions.
-- AUD-011: Admin service lifecycle actions are dead.
+- AUD-011: Admin service lifecycle actions are dead - tested with mocked provisioning lifecycle regressions.
 - AUD-012: Admin service SSO calls nonexistent method.
 - AUD-017: TLD sync writes wrong column.
 - AUD-022: Wrong affiliate route name.

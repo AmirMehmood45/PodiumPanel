@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 02:55:38 PKT
+Last updated: 2026-06-28 03:06:23 PKT
 
 ## What This App Is
 
@@ -31,7 +31,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, and AUD-006 have scoped code repairs with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, and AUD-011 have scoped code repairs with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -41,7 +41,7 @@ AUD-004 tested:
 - Updated invoice payment, daily automation, and admin cancellation processing to resolve the adapter.
 - Updated those call sites to avoid marking service lifecycle state successful when provisioning returns `false`.
 - Added a passing unit delegation test and a feature payment/provisioning regression test.
-- The default `phpunit.xml` SQLite path is still blocked because `/usr/bin/php8.3` lacks `pdo_sqlite`, but the feature test passes with PHP 8.3 against disposable MySQL database `whmcs_test` over `/opt/lampp/var/mysql/mysql.sock`.
+- The default `phpunit.xml` test path now uses disposable MySQL database `whmcs_test` over `/opt/lampp/var/mysql/mysql.sock` because `/usr/bin/php8.3` has `pdo_mysql` but not `pdo_sqlite`.
 
 AUD-006 tested:
 
@@ -57,6 +57,16 @@ AUD-005 tested:
 - Renewal invoices now use the current `invoices` table plus `invoice_items.related_service_id`.
 - Added command feature regressions for dry-run safety, current-schema invoice generation, and duplicate unpaid invoice prevention.
 - Verified `whmcs:daily --dry-run` and `schedule:list` under PHP 8.3.
+
+AUD-011 tested:
+
+- Added `ClientServicePolicy` and registered it for admin service lifecycle management.
+- Added admin POST routes for provision, suspend, unsuspend, and terminate actions.
+- Replaced dead module command buttons with CSRF-protected forms.
+- Routed actions through `ProvisioningService`, with local status changes only after successful adapter calls.
+- Added status guards and activity log entries for success/failure attempts.
+- Added feature regressions for form rendering, each successful lifecycle action, provisioning failure, invalid status prevention, and non-admin denial.
+- Updated `phpunit.xml`, `.env.example`, `config/database.php`, and queue failed/batch defaults to MySQL defaults.
 
 Tracking system created:
 
@@ -105,6 +115,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success.
+- `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions are tested; SSO remains AUD-012 and still references old WHM API expectations.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: `balance` vs `credit_balance` inconsistency.
 - `app/Console/Commands/SyncTldPricing.php`: writes wrong TLD pricing column.
@@ -127,7 +138,7 @@ Database-dependent feature tests can run with XAMPP MySQL using a disposable dat
 
 ```bash
 /opt/lampp/bin/mysql --socket=/opt/lampp/var/mysql/mysql.sock -uroot -e "CREATE DATABASE IF NOT EXISTS whmcs_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-DB_CONNECTION=mysql DB_DATABASE=whmcs_test DB_USERNAME=root DB_PASSWORD= DB_HOST=localhost DB_SOCKET=/opt/lampp/var/mysql/mysql.sock /usr/bin/php8.3 artisan test
+/usr/bin/php8.3 artisan test
 ```
 
 ## Commands To Run After Fixes
@@ -163,6 +174,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-011 - admin service lifecycle actions are dead** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-012 - admin service SSO calls nonexistent methods/constructor** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004, AUD-005, and AUD-006 now have focused passing tests; the next Phase 1 risk is staff-facing service lifecycle UI/actions that do not execute real lifecycle flows.
+Reason: AUD-004, AUD-005, AUD-006, and AUD-011 now have focused passing tests; the next Phase 1 risk is adjacent staff-facing cPanel/Webmail SSO that still calls the wrong WHM service API.
