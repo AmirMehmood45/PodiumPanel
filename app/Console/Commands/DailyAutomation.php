@@ -6,16 +6,19 @@ use Illuminate\Console\Command;
 use App\Models\ClientService;
 use App\Models\Invoice;
 use App\Models\ActivityLog;
+use App\Models\Setting;
 use App\Services\ProvisioningService;
 use Carbon\Carbon;
 
 class DailyAutomation extends Command
 {
-    protected $signature = 'whmcs:daily';
+    protected $signature = 'whmcs:daily {--dry-run : Show work that would be performed without changing data or calling provisioning}';
     protected $description = 'Runs the WHMCS daily automation tasks (Invoices, Suspensions, Terminations)';
 
     public function handle(ProvisioningService $provisioning)
     {
+        $dryRun = (bool) $this->option('dry-run');
+
         $this->info('Starting Daily Automation...');
 
         // 1. Auto-Suspend Services 7 days overdue
@@ -26,6 +29,11 @@ class DailyAutomation extends Command
 
         foreach ($overdueToSuspend as $service) {
             try {
+                if ($dryRun) {
+                    $this->info("[Dry Run] Would suspend Service #{$service->id}");
+                    continue;
+                }
+
                 if (!$provisioning->suspendAccount($service)) {
                     $this->error("Failed to suspend Service #{$service->id}: provisioning service returned false");
                     continue;
@@ -47,6 +55,11 @@ class DailyAutomation extends Command
 
         foreach ($overdueToTerminate as $service) {
             try {
+                if ($dryRun) {
+                    $this->info("[Dry Run] Would terminate Service #{$service->id}");
+                    continue;
+                }
+
                 if (!$provisioning->terminateAccount($service)) {
                     $this->error("Failed to terminate Service #{$service->id}: provisioning service returned false");
                     continue;
@@ -69,6 +82,11 @@ class DailyAutomation extends Command
 
         foreach ($dueInvoices as $invoice) {
             try {
+                if ($dryRun) {
+                    $this->info("[Dry Run] Would auto-capture payment for Invoice #{$invoice->id}");
+                    continue;
+                }
+
                 // Mock Stripe auto-capture
                 $invoice->update(['status' => 'paid']);
                 \App\Models\Transaction::create([
@@ -90,23 +108,39 @@ class DailyAutomation extends Command
 
         $servicesNeedingInvoices = ClientService::whereIn('status', ['active', 'suspended'])
             ->whereDate('next_due_date', '<=', $invoiceGenDate)
-            ->whereDoesntHave('order.invoices', function($query) use ($invoiceGenDate) {
-                $query->where('status', 'unpaid');
+            ->whereDoesntHave('user.invoices', function($query) {
+                $query->where('status', 'unpaid')
+                    ->whereHas('items', function ($query) {
+                        $query->whereColumn('invoice_items.related_service_id', 'client_services.id');
+                    });
             })
+            ->with(['product'])
             ->get();
 
         foreach ($servicesNeedingInvoices as $service) {
             // Check if there is an unpaid invoice for this period
             // Simplified: we create a new invoice for the recurring amount
             if ($service->recurring_amount > 0) {
+                if ($dryRun) {
+                    $this->info("[Dry Run] Would generate invoice for Service #{$service->id}");
+                    continue;
+                }
+
                 $invoice = Invoice::create([
-                    'order_id' => $service->order_id,
                     'user_id' => $service->user_id,
-                    'amount' => $service->recurring_amount,
                     'status' => 'unpaid',
-                    'due_date' => $service->next_due_date,
+                    'subtotal' => $service->recurring_amount,
                     'tax' => 0,
                     'total' => $service->recurring_amount,
+                    'currency' => Setting::where('key', 'currency_code')->value('value') ?? 'USD',
+                    'due_date' => $service->next_due_date,
+                ]);
+
+                $invoice->items()->create([
+                    'description' => $this->invoiceItemDescription($service),
+                    'amount' => $service->recurring_amount,
+                    'tax' => 0,
+                    'related_service_id' => $service->id,
                 ]);
                 $this->logAction($service->user_id, "Auto-Generated Invoice #{$invoice->id} for Service #{$service->id}");
                 $this->info("Generated Invoice #{$invoice->id} for Service #{$service->id}");
@@ -123,6 +157,12 @@ class DailyAutomation extends Command
         foreach ($pendingEndBillingCancellations as $cancellation) {
             try {
                 $service = $cancellation->clientService;
+
+                if ($dryRun) {
+                    $this->info("[Dry Run] Would process end-of-billing cancellation for Service #{$service->id}");
+                    continue;
+                }
+
                 if (!$provisioning->terminateAccount($service)) {
                     $this->error("Failed to process cancellation for Service #{$service->id}: provisioning service returned false");
                     continue;
@@ -147,5 +187,12 @@ class DailyAutomation extends Command
             'action' => $action,
             'ip_address' => '127.0.0.1', // System action
         ]);
+    }
+
+    private function invoiceItemDescription(ClientService $service): string
+    {
+        $productName = $service->product?->name ?? 'Service #' . $service->id;
+
+        return $productName . ' - ' . ucfirst($service->billing_cycle) . ' Renewal';
     }
 }

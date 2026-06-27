@@ -118,6 +118,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 ## Current Local Test Environment Notes
 
 - 2026-06-28: `/usr/bin/php8.3` has `pdo_mysql` but not `pdo_sqlite`, so tests using `DB_CONNECTION=sqlite` and `DB_DATABASE=:memory:` fail before application code with `could not find driver`.
+- 2026-06-28: AUD-005 `whmcs:daily` regressions pass with disposable MySQL database `whmcs_test`; `whmcs:daily --dry-run` and `schedule:list` pass under `/usr/bin/php8.3`.
 - 2026-06-28: `/opt/lampp/bin/php` has `pdo_sqlite` but is PHP 8.2.12; Composer blocks it because Laravel 13 requires PHP `>= 8.3`.
 - 2026-06-28: focused feature tests can run under PHP 8.3 with disposable XAMPP MySQL database `whmcs_test`:
 

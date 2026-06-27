@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 02:48:24 PKT
+Last updated: 2026-06-28 02:55:38 PKT
 
 ## What This App Is
 
@@ -31,7 +31,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004 and AUD-006 have scoped code repairs with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, and AUD-006 have scoped code repairs with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -49,6 +49,14 @@ AUD-006 tested:
 - Replaced the nonexistent `suspend()` call with `suspendAccount()`.
 - The command now treats a `false` provisioning result as failure and leaves the local service status unchanged.
 - Added command feature regressions for successful overdue suspension and failed provisioning.
+
+AUD-005 tested:
+
+- Updated scheduled `whmcs:daily` automation to support a non-mutating `--dry-run` option.
+- Removed abandoned invoice `order_id`/`amount` writes and old `order.invoices` duplicate checks.
+- Renewal invoices now use the current `invoices` table plus `invoice_items.related_service_id`.
+- Added command feature regressions for dry-run safety, current-schema invoice generation, and duplicate unpaid invoice prevention.
+- Verified `whmcs:daily --dry-run` and `schedule:list` under PHP 8.3.
 
 Tracking system created:
 
@@ -93,7 +101,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 
 - `app/Http/Controllers/Client/InvoiceController.php`: mock payment path exposed to users.
 - `app/Http/Controllers/Client/PaymentController.php`: orphaned gateway implementation and unsafe local gateway callbacks.
-- `app/Console/Commands/DailyAutomation.php`: `ProvisioningService` adapter now exists; abandoned `order_id`/`amount` schema assumptions remain AUD-005/AUD-014.
+- `app/Console/Commands/DailyAutomation.php`: AUD-005 schema/runtime safety is tested; broader automation policy and any remaining abandoned order-model cleanup remain for later billing/architecture audit work.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success.
@@ -155,6 +163,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-005 - scheduled `whmcs:daily` automation schema problems** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-011 - admin service lifecycle actions are dead** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004 and AUD-006 now have focused passing tests; `DailyAutomation` still has deeper schema assumptions outside the adapter fix.
+Reason: AUD-004, AUD-005, and AUD-006 now have focused passing tests; the next Phase 1 risk is staff-facing service lifecycle UI/actions that do not execute real lifecycle flows.
