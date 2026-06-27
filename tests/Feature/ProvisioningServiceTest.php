@@ -23,8 +23,6 @@ class ProvisioningServiceTest extends TestCase
             'name' => 'Starter Hosting',
             'type' => 'hosting',
             'description' => 'Starter plan',
-            'price' => 10,
-            'billing_cycle' => 'monthly',
         ]);
 
         $service = ClientService::create([
