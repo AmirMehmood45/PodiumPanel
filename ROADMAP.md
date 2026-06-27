@@ -1,0 +1,131 @@
+# Repair Roadmap
+
+Current phase: Phase 1
+
+## Phase 1: Critical Broken / Orphaned Code
+
+Goal: remove runtime crashes, missing route/method/class problems, dead UI, and unsafe abandoned artifacts before touching deeper billing behavior.
+
+Primary audit IDs:
+
+- AUD-004: Missing `App\Services\ProvisioningService`.
+- AUD-005: Broken scheduled `whmcs:daily` automation.
+- AUD-006: Suspension automation calls nonexistent `suspend()`.
+- AUD-011: Admin service lifecycle actions are dead.
+- AUD-012: Admin service SSO calls nonexistent method.
+- AUD-017: TLD sync writes wrong column.
+- AUD-022: Wrong affiliate route name.
+- AUD-023: Wrong free-service redirect route.
+- AUD-024: Ticket close does not close.
+- AUD-025: Email piping writes nonexistent ticket column.
+- AUD-032: Domain migration rollback is wrong.
+- AUD-033: Example plugin enabled.
+- AUD-034: Root repair/test artifacts exist.
+
+Exit criteria:
+
+- No route points to a missing controller method.
+- No normal UI navigation points to missing route names.
+- No scheduled command references missing classes/methods.
+- No production-visible dead module/action remains without clear Deferred status.
+- PHP lint and route list pass.
+
+## Phase 2: Billing Correctness
+
+Goal: make invoices, transactions, credits, taxes, discounts, refunds, payment gateway state, and reports financially correct.
+
+Primary audit IDs:
+
+- AUD-001: Mock payment route marks invoices paid.
+- AUD-002: Orphan gateway flow.
+- AUD-003: Local gateway callbacks lack verification.
+- AUD-013: Missing invoice number column.
+- AUD-015: Bulk invoice transaction/idempotency/provisioning issue.
+- AUD-016: `balance` vs `credit_balance`.
+- AUD-028: Unused tax/coupon/quote/payment-method models.
+- AUD-029: Currency accessors override stored value.
+- AUD-036: Reports depend on inconsistent `paid_at`.
+
+Exit criteria:
+
+- All payment state changes happen through verified, idempotent payment services.
+- Invoice totals are derived from item/tax/discount/credit rules.
+- Transactions are immutable enough for audit and reporting.
+- Reports reconcile with paid invoices.
+- Billing tests cover successful, failed, duplicate, and unauthorized flows.
+
+## Phase 3: WHM / cPanel Automation
+
+Goal: make hosting account lifecycle reliable and safe.
+
+Primary audit IDs:
+
+- AUD-009: WHM TLS verification disabled.
+- AUD-019: WHM account import omits required recurring amount.
+- AUD-004/AUD-005/AUD-006 follow-through if not fully completed in Phase 1.
+
+Exit criteria:
+
+- Create/suspend/unsuspend/terminate/SSO work against staging WHM.
+- Local service state only changes after successful WHM action.
+- Failures are logged, audited, and visible to admin.
+- Live production WHM actions require explicit confirmation and permission.
+
+## Phase 4: Client / Support / Email Automation
+
+Goal: make customer-facing workflows complete and trustworthy.
+
+Primary audit IDs:
+
+- AUD-024: Ticket close placeholder.
+- AUD-025: Email piping schema mismatch.
+- AUD-026: Email templates unused.
+- AUD-027: AI support undefined user role property.
+- Client-area checks from `TESTING_CHECKLIST.md`.
+
+Exit criteria:
+
+- Ticket lifecycle works from client and admin.
+- Email templates render and send through queued mail.
+- Notification preferences are respected.
+- Inbound email parsing creates ticket replies safely.
+
+## Phase 5: Security Hardening
+
+Goal: enforce permissions, protect sensitive actions, and reduce credential/payment/domain risk.
+
+Primary audit IDs:
+
+- AUD-020: Permissions not seeded.
+- AUD-030: Fraud protection fail-open policy.
+- AUD-009: WHM TLS, if not completed.
+- AUD-010/AUD-037/AUD-038 verification work.
+
+Exit criteria:
+
+- Role/permission matrix is explicit and tested.
+- Payment callbacks are signed/verified.
+- Admin actions are CSRF-protected, audited, and authorized.
+- Secrets/logs/backups/uploads are not tracked.
+- DB/backup/scheduler status is verified.
+
+## Phase 6: WHMCS-Level Polish
+
+Goal: close product gaps and polish workflows after core safety is proven.
+
+Candidate work:
+
+- Upgrade/downgrade workflow.
+- Domain lifecycle polish: renewals, transfer status, DNS/contacts/privacy/Premium DNS accuracy.
+- Better reports and exports.
+- Staff dashboards and operational queues.
+- Client UX for invoices, services, domains, support, and notifications.
+- Backup restore drills.
+- Fraud/manual review queue.
+- Public API completion and documentation.
+
+Exit criteria:
+
+- App can be honestly positioned as a WHMCS alternative for the specific business scope.
+- Production runbooks exist for payments, domains, WHM, backups, and incident response.
+- Critical and High audit findings are Fixed, Tested, and Verified or explicitly Deferred with business sign-off.

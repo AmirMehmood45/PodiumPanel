@@ -1,0 +1,117 @@
+# Testing Checklist
+
+Use this checklist before and after every future audit-ID fix.
+
+## Pre-Fix Checks
+
+- [ ] Read `PROJECT_MEMORY.md`.
+- [ ] Read `AUDIT_REPORT.md`.
+- [ ] Read `FIX_LOG.md`.
+- [ ] Pick one audit ID only.
+- [ ] Confirm no unrelated files are being changed.
+- [ ] Run `git status --short`.
+- [ ] Confirm `.env` and secrets are not staged.
+- [ ] Confirm the fix does not touch production data directly.
+- [ ] If database changes are planned, take a database backup first.
+
+## Local Test Commands
+
+```bash
+git status --short
+git diff --check
+find app -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/php8.3 -l
+find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/php8.3 -l
+/usr/bin/php8.3 artisan route:list --except-vendor
+/usr/bin/php8.3 artisan test
+```
+
+## Database / Migration Checks
+
+- [ ] Run `/usr/bin/php8.3 artisan migrate:status`.
+- [ ] Run `/usr/bin/php8.3 artisan migrate --pretend` before new migrations.
+- [ ] Verify migration `down()` methods do not corrupt schema.
+- [ ] Check nullable/default values for existing production rows.
+- [ ] Avoid destructive migrations without backup and written rollback plan.
+- [ ] For financial tables, verify totals before and after migration.
+
+## Billing Checks
+
+- [ ] Create unpaid invoice.
+- [ ] Attempt unauthorized invoice access.
+- [ ] Start payment flow without marking invoice paid prematurely.
+- [ ] Verify successful payment creates one transaction.
+- [ ] Verify duplicate callback does not duplicate transaction or event.
+- [ ] Verify failed/cancelled payment keeps invoice unpaid.
+- [ ] Verify `paid_at` is set only when payment is verified.
+- [ ] Verify invoice totals equal item totals plus tax/discount/credit rules.
+- [ ] Verify reports include paid invoices correctly.
+
+## WHM / cPanel Checks
+
+- [ ] Use staging/mock WHM only unless explicit production approval exists.
+- [ ] Verify server token decrypts.
+- [ ] Verify package list retrieval.
+- [ ] Verify create account with valid product/package.
+- [ ] Verify suspend account.
+- [ ] Verify unsuspend account.
+- [ ] Verify terminate account requires explicit confirmation.
+- [ ] Verify SSO redirect for active service.
+- [ ] Verify WHM failures do not falsely update local service state.
+- [ ] Verify all WHM lifecycle actions are audit logged.
+
+## Client-Area Checks
+
+- [ ] Dashboard loads for main client.
+- [ ] Dashboard loads for sub-account with correct permissions.
+- [ ] Service list/show/order flow works.
+- [ ] Free service order redirects correctly.
+- [ ] Invoice list/show/print/download behavior works.
+- [ ] Ticket create/reply/close behavior works.
+- [ ] Domain search/order/DNS pages work.
+- [ ] Add funds flow updates the correct ledger.
+- [ ] Navigation links resolve to existing routes.
+
+## Admin-Area Checks
+
+- [ ] Admin dashboard loads.
+- [ ] Client list/show/export works.
+- [ ] Product create/edit/delete works.
+- [ ] Server create/edit/sync/cPHulk pages work.
+- [ ] Invoice index/show/export/PDF/status update works.
+- [ ] Ticket index/show/reply/bulk actions work.
+- [ ] Domain index/show/register/transfer/renew/DNS/contact actions work.
+- [ ] Settings/email templates/IP access pages work for authorized roles.
+- [ ] Unauthorized staff role cannot access restricted actions.
+
+## Cron / Automation Checks
+
+- [ ] Run `/usr/bin/php8.3 artisan schedule:list`.
+- [ ] Run billing command in dry-run/test mode when available.
+- [ ] Verify recurring invoice generation does not duplicate existing unpaid invoices.
+- [ ] Verify late fees apply once.
+- [ ] Verify overdue suspension uses correct service and invoice.
+- [ ] Verify termination rules do not run without explicit policy.
+- [ ] Verify domain renewal alerts do not renew without payment policy.
+- [ ] Run queue worker once for queued listeners: `/usr/bin/php8.3 artisan queue:work --once`.
+
+## Security Checks
+
+- [ ] Confirm `.env`, tokens, logs, backups, and uploads are not staged.
+- [ ] Confirm payment callbacks validate signatures/hashes.
+- [ ] Confirm admin actions require auth, role/permission, CSRF, and audit logs.
+- [ ] Confirm client resources enforce owner checks.
+- [ ] Confirm file uploads validate size/type and store safely.
+- [ ] Confirm WHM API TLS verification is not disabled in production.
+- [ ] Confirm rate limits apply to login and API routes.
+- [ ] Confirm errors do not expose secrets.
+
+## Post-Fix Verification
+
+- [ ] Update issue status in `AUDIT_REPORT.md`.
+- [ ] Update `PROJECT_MEMORY.md` current phase and next task.
+- [ ] Append entry to `FIX_LOG.md`.
+- [ ] Run relevant tests and record exact commands.
+- [ ] Commit with audit ID in message.
+- [ ] Record commit hash in `FIX_LOG.md`.
+- [ ] Report remaining risk and next safe step.
+
