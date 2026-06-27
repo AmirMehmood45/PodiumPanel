@@ -119,4 +119,9 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 
 - 2026-06-28: `/usr/bin/php8.3` has `pdo_mysql` but not `pdo_sqlite`, so tests using `DB_CONNECTION=sqlite` and `DB_DATABASE=:memory:` fail before application code with `could not find driver`.
 - 2026-06-28: `/opt/lampp/bin/php` has `pdo_sqlite` but is PHP 8.2.12; Composer blocks it because Laravel 13 requires PHP `>= 8.3`.
-- To complete feature tests locally, install/enable SQLite PDO for PHP 8.3 or configure `phpunit.xml`/environment to use a reachable disposable MySQL test database.
+- 2026-06-28: focused feature tests can run under PHP 8.3 with disposable XAMPP MySQL database `whmcs_test`:
+
+```bash
+/opt/lampp/bin/mysql --socket=/opt/lampp/var/mysql/mysql.sock -uroot -e "CREATE DATABASE IF NOT EXISTS whmcs_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+DB_CONNECTION=mysql DB_DATABASE=whmcs_test DB_USERNAME=root DB_PASSWORD= DB_HOST=localhost DB_SOCKET=/opt/lampp/var/mysql/mysql.sock /usr/bin/php8.3 artisan test
+```

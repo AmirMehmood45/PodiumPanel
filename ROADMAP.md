@@ -8,9 +8,9 @@ Goal: remove runtime crashes, missing route/method/class problems, dead UI, and 
 
 Primary audit IDs:
 
-- AUD-004: Missing `App\Services\ProvisioningService` - code repair in progress; feature test blocked by PHP 8.3 missing `pdo_sqlite`.
+- AUD-004: Missing `App\Services\ProvisioningService` - tested with disposable MySQL test database.
 - AUD-005: Broken scheduled `whmcs:daily` automation.
-- AUD-006: Suspension automation calls nonexistent `suspend()`.
+- AUD-006: Suspension automation calls nonexistent `suspend()` - tested with command regressions.
 - AUD-011: Admin service lifecycle actions are dead.
 - AUD-012: Admin service SSO calls nonexistent method.
 - AUD-017: TLD sync writes wrong column.
@@ -62,7 +62,7 @@ Primary audit IDs:
 
 - AUD-009: WHM TLS verification disabled.
 - AUD-019: WHM account import omits required recurring amount.
-- AUD-004/AUD-005/AUD-006 follow-through if not fully completed in Phase 1.
+- AUD-005 follow-through if not fully completed in Phase 1.
 
 Exit criteria:
 
