@@ -13,7 +13,7 @@ Primary audit IDs:
 - AUD-006: Suspension automation calls nonexistent `suspend()` - tested with command regressions.
 - AUD-011: Admin service lifecycle actions are dead - tested with mocked provisioning lifecycle regressions.
 - AUD-012: Admin service SSO calls nonexistent method - tested with mock WHM redirect and failure regressions.
-- AUD-017: TLD sync writes wrong column.
+- AUD-017: TLD sync writes wrong column - tested with mocked registrar pricing regressions.
 - AUD-022: Wrong affiliate route name.
 - AUD-023: Wrong free-service redirect route.
 - AUD-024: Ticket close does not close.

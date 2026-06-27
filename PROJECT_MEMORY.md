@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 03:06:23 PKT
+Last updated: 2026-06-28 03:38:15 PKT
 
 ## What This App Is
 
@@ -31,7 +31,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, and AUD-011 have scoped code repairs with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, and AUD-017 have scoped code repairs with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -67,6 +67,18 @@ AUD-011 tested:
 - Added status guards and activity log entries for success/failure attempts.
 - Added feature regressions for form rendering, each successful lifecycle action, provisioning failure, invalid status prevention, and non-admin denial.
 - Updated `phpunit.xml`, `.env.example`, `config/database.php`, and queue failed/batch defaults to MySQL defaults.
+
+AUD-012 tested:
+
+- Repaired admin cPanel/Webmail SSO to use `WhmProvisioningService::getSsoUrl($service, $app)`.
+- Added policy authorization, active-service/server/account guards, and failure handling for admin SSO.
+- Added feature regressions for redirect success, guard failure, adapter failure, and non-admin denial.
+
+AUD-017 tested:
+
+- Updated `tld:sync-pricing` to write `tld_pricings.extension` instead of nonexistent `tld`.
+- Normalized registrar TLD keys to lowercase dot-prefixed extensions before persistence.
+- Added command feature regressions for normalized insert and existing-row update.
 
 Tracking system created:
 
@@ -118,7 +130,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions and AUD-012 admin SSO are tested; broader WHM TLS/staging safety remains AUD-009.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: `balance` vs `credit_balance` inconsistency.
-- `app/Console/Commands/SyncTldPricing.php`: writes wrong TLD pricing column.
+- `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed; broader domain pricing lookup remains AUD-018.
 - `Modules/ExamplePlugin`, `fix_methods.php`, `find_orphans.php`, `test_view*.html`, `test_blade.php`: likely non-production artifacts.
 
 ## Commands To Run Before Fixes
@@ -174,6 +186,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-017 - TLD sync writes wrong column** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-022 - Client affiliate navigation uses wrong route name** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, and AUD-012 now have focused passing tests; the next Phase 1 risk is another direct runtime/schema mismatch in a scheduled/admin-facing command.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, and AUD-017 now have focused passing tests; the next Phase 1 risk is a direct client navigation route mismatch.
