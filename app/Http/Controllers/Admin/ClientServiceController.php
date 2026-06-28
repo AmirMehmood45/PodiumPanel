@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClientService;
 use App\Models\ActivityLog;
 use App\Services\ProvisioningService;
+use App\Services\NotificationService;
 use App\Services\WhmProvisioningService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -131,6 +132,10 @@ class ClientServiceController extends Controller
         }
 
         $this->logLifecycleAction($request, $service, $action, true);
+
+        if ($action === 'suspend') {
+            app(NotificationService::class)->sendServiceSuspended($service);
+        }
 
         return back()->with('status', $successMessage);
     }

@@ -86,6 +86,8 @@ class ProcessBillingAutomation extends Command
             $this->info("Generated Invoice #{$invoice->id} for Service #{$service->id}");
 
             // Notify User
+            $notificationService->sendInvoiceGenerated($invoice);
+
             if ($service->user->phone) {
                 $notificationService->sendWhatsApp(
                     $service->user->phone,
@@ -125,6 +127,8 @@ class ProcessBillingAutomation extends Command
 
                         $service->update(['status' => 'suspended']);
                         $this->info("Suspended Service #{$service->id} due to unpaid Invoice #{$invoice->id}");
+
+                        $notificationService->sendServiceSuspended($service, $invoice);
 
                         if ($invoice->user->phone) {
                             $notificationService->sendWhatsApp(

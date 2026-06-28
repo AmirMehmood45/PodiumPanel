@@ -7,6 +7,7 @@ use App\Models\ClientService;
 use App\Models\Invoice;
 use App\Models\ActivityLog;
 use App\Models\Setting;
+use App\Services\NotificationService;
 use App\Services\ProvisioningService;
 use Carbon\Carbon;
 
@@ -15,7 +16,7 @@ class DailyAutomation extends Command
     protected $signature = 'whmcs:daily {--dry-run : Show work that would be performed without changing data or calling provisioning}';
     protected $description = 'Runs the WHMCS daily automation tasks (Invoices, Suspensions, Terminations)';
 
-    public function handle(ProvisioningService $provisioning)
+    public function handle(ProvisioningService $provisioning, NotificationService $notifications)
     {
         $dryRun = (bool) $this->option('dry-run');
 
@@ -41,6 +42,7 @@ class DailyAutomation extends Command
 
                 $service->update(['status' => 'suspended']);
                 $this->logAction($service->user_id, "Auto-Suspended Service #{$service->id} (Overdue)");
+                $notifications->sendServiceSuspended($service);
                 $this->info("Suspended Service #{$service->id}");
             } catch (\Exception $e) {
                 $this->error("Failed to suspend Service #{$service->id}: " . $e->getMessage());
@@ -143,6 +145,7 @@ class DailyAutomation extends Command
                     'related_service_id' => $service->id,
                 ]);
                 $this->logAction($service->user_id, "Auto-Generated Invoice #{$invoice->id} for Service #{$service->id}");
+                $notifications->sendInvoiceGenerated($invoice);
                 $this->info("Generated Invoice #{$invoice->id} for Service #{$service->id}");
             }
         }

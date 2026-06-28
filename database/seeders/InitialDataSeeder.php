@@ -8,6 +8,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 use Illuminate\Support\Facades\Hash;
+use App\Models\EmailTemplate;
 use App\Models\Product;
 use App\Models\ProductPricing;
 
@@ -102,5 +103,45 @@ class InitialDataSeeder extends Seeder
                 'annually' => 14.99,
             ]
         );
+
+        $this->seedEmailTemplates();
+    }
+
+    private function seedEmailTemplates(): void
+    {
+        foreach ($this->emailTemplates() as $template) {
+            EmailTemplate::firstOrCreate(
+                ['name' => $template['name']],
+                [
+                    'subject' => $template['subject'],
+                    'body' => $template['body'],
+                    'description' => $template['description'],
+                ]
+            );
+        }
+    }
+
+    private function emailTemplates(): array
+    {
+        return [
+            [
+                'name' => 'invoice_generated',
+                'subject' => 'Invoice {{ invoice.number }} is ready',
+                'body' => "Hello {{ client.name }},\n\nInvoice {{ invoice.number }} for {{ invoice.currency }} {{ invoice.total }} has been generated and is due on {{ invoice.due_date }}.\n\nPlease log in to your client area to review and pay it.",
+                'description' => 'Sent when an invoice is generated for a client.',
+            ],
+            [
+                'name' => 'ticket_reply',
+                'subject' => 'Ticket #{{ ticket.id }} has a new reply',
+                'body' => "Hello {{ client.name }},\n\nYour ticket \"{{ ticket.subject }}\" has been updated. Current status: {{ ticket.status }}.\n\nReply:\n{{ reply.message }}\n\nPlease log in to your client area to continue the conversation.",
+                'description' => 'Sent when staff reply to a client support ticket.',
+            ],
+            [
+                'name' => 'service_suspended',
+                'subject' => 'Service #{{ service.id }} has been suspended',
+                'body' => "Hello {{ client.name }},\n\nYour {{ service.product }} service {{ service.domain }} has been suspended.\n\nPlease review any overdue invoices in your client area to restore service. Contact support if you need help.",
+                'description' => 'Sent when a client service is suspended.',
+            ],
+        ];
     }
 }

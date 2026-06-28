@@ -112,17 +112,20 @@ class TicketController extends Controller
             'status' => 'required|in:open,answered,closed'
         ]);
 
-        TicketReply::create([
+        $reply = TicketReply::create([
             'ticket_id' => $ticket->id,
             'user_id' => $request->user()->id,
             'message' => $validated['message'],
         ]);
 
         $ticket->update(['status' => $validated['status']]);
+        $ticket->refresh();
 
         // Send Notifications if enabled for client
         $client = $ticket->user;
         $alertMessage = "Your ticket #{$ticket->id} has been updated. Status: {$validated['status']}. Log in to view the reply.";
+
+        $notifications->sendTicketReply($ticket, $reply);
 
         if ($client->phone) {
             $notifications->sendWhatsApp($client->phone, $alertMessage);
