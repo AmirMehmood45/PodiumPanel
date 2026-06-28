@@ -63,7 +63,7 @@ Goal: make hosting account lifecycle reliable and safe.
 Primary audit IDs:
 
 - AUD-009: WHM TLS verification disabled.
-- AUD-019: WHM account import omits required recurring amount.
+- AUD-019: WHM account import omits required recurring amount. (Tested)
 
 Exit criteria:
 

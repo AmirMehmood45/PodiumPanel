@@ -236,6 +236,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-019 - WHM import recurring amount**, **AUD-020 - permissions seeding**, or another remaining High item.
+Continue with **AUD-020 - permissions seeding**, **AUD-021 - not implemented API endpoints**, or another remaining High item.
 
-Reason: AUD-001 through AUD-018, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next High runtime risk is WHM account import missing `recurring_amount`.
+Reason: AUD-001 through AUD-019, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next High runtime risk is incomplete permission seeding for protected routes.
