@@ -45,7 +45,6 @@ Primary audit IDs:
 - AUD-016: `balance` vs `credit_balance`.
 - AUD-028: Unused tax/coupon/quote/payment-method models.
 - AUD-029: Currency accessors override stored value.
-- AUD-036: Reports depend on inconsistent `paid_at`.
 
 Exit criteria:
 

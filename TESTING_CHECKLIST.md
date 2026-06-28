@@ -42,9 +42,9 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] Verify successful payment creates one transaction.
 - [ ] Verify duplicate callback does not duplicate transaction or event.
 - [ ] Verify failed/cancelled payment keeps invoice unpaid.
-- [ ] Verify `paid_at` is set only when payment is verified.
+- [x] Verify `paid_at` is set only when payment is verified.
 - [ ] Verify invoice totals equal item totals plus tax/discount/credit rules.
-- [ ] Verify reports include paid invoices correctly.
+- [x] Verify reports include paid invoices correctly.
 
 ## WHM / cPanel Checks
 
