@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-021, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-027, AUD-028, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, Verified, or Needs Verification. AUD-001 through AUD-037 have scoped code repairs or verification with passing focused tests or environment-backed checks; AUD-038 remains pending live schema/data verification.
 
 ## What Has Already Been Fixed
 
