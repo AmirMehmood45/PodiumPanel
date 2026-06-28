@@ -99,7 +99,7 @@ Primary audit IDs:
 
 - AUD-020: Permissions not seeded. (Tested)
 - AUD-021: API endpoints expose not implemented behavior. (Tested)
-- AUD-030: Fraud protection fail-open policy.
+- AUD-030: Fraud protection fail-open policy. (Tested)
 - AUD-009: WHM TLS, if not completed.
 - AUD-010/AUD-037/AUD-038 verification work.
 
@@ -118,6 +118,7 @@ Goal: close product gaps and polish workflows after core safety is proven.
 Candidate work:
 
 - Upgrade/downgrade workflow.
+- AUD-031: Domain Premium DNS provider confirmation.
 - Domain lifecycle polish: renewals, transfer status, DNS/contacts/privacy/Premium DNS accuracy.
 - Better reports and exports.
 - Staff dashboards and operational queues.

@@ -150,6 +150,14 @@ AUD-029 tested:
 - Global/default currency is now only a fallback for blank legacy rows.
 - Added a focused regression proving USD invoice, transaction, and pricing records remain USD while the current global setting is PKR.
 
+AUD-030 tested:
+
+- Added configurable fraud failure policy values: `fail_open`, `fail_closed`, and `manual_review`.
+- Missing MaxMind credentials and MaxMind API exceptions now return explicit policy outcomes instead of silently failing open.
+- Client service ordering declines fail-closed fraud results and holds manual-review results before creating a service or invoice.
+- Admin settings expose the MaxMind failure policy, and the order form now displays fraud hold/decline flash messages.
+- Added focused regressions for missing credentials/manual review, API error/fail closed, and service-order hold behavior.
+
 AUD-034 tested:
 
 - Backed up root-level development artifacts to `/tmp/whmcs-aud034-artifacts-20260628-075934`.
@@ -207,7 +215,8 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Http/Controllers/AuthController.php`, `app/Http/Controllers/Admin/InvoiceController.php`, and `app/Http/Controllers/Admin/TicketController.php`: AUD-021 removed the API 501s for login, admin invoice create/refund, and ticket AI summary/draft. Other API routes still share web controllers and need separate public API contract review before production exposure.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success; AUD-018 fixed client-facing TLD pricing to return active rows keyed by lowercase extension with `register`, `renew`, and `transfer` values.
 - `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions and AUD-012 admin SSO are tested; broader WHM TLS/staging safety remains AUD-009.
-- `app/Http/Controllers/Client/ServiceController.php`: AUD-023 free service redirect is tested; broader service order/payment/provisioning behavior remains covered by separate billing and WHM audit items.
+- `app/Http/Controllers/Client/ServiceController.php`: AUD-023 free service redirect and AUD-030 fraud manual-review hold behavior are tested; broader service order/payment/provisioning behavior remains covered by separate billing and WHM audit items.
+- `app/Services/FraudProtectionService.php`: AUD-030 is tested; unavailable MaxMind checks use the configured fail-open/fail-closed/manual-review policy, and manual review is represented through the service result for order consumers.
 - `app/Http/Controllers/Client/TicketController.php`: AUD-024 close action is tested; broader ticket lifecycle remains covered by separate support/email audit items.
 - `app/Console/Commands/PipeEmailCommand.php`: AUD-025 is tested; new inbound emails create a ticket plus first `TicketReply`, existing owned ticket replies append and reopen, and stdin remains the production default with `--file=` available for fixture/manual replay.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
@@ -269,6 +278,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-030 - fraud protection fail-open policy** or another remaining High/Medium item.
+Continue with **AUD-031 - domain Premium DNS toggles only local state** or another remaining High/Medium item.
 
-Reason: AUD-001 through AUD-029, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next billing/order risk is that fraud protection can fail open when credentials or API calls are unavailable.
+Reason: AUD-001 through AUD-030, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next Medium domain risk is that Premium DNS can be toggled locally without registrar/provider confirmation.
