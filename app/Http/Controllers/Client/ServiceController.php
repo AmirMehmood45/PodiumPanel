@@ -59,6 +59,7 @@ class ServiceController extends Controller
             'product_id' => 'required|exists:products,id',
             'domain' => 'nullable|string',
             'billing_cycle' => 'required|string|in:monthly,quarterly,semi_annually,annually,biennially,triennially,one-time,free',
+            'coupon_code' => 'nullable|string|max:64',
         ]);
 
         $fraudService = app(\App\Services\FraudProtectionService::class);
@@ -95,39 +96,34 @@ class ServiceController extends Controller
         ]);
 
         if ($product->pricing_type !== 'free') {
-            $invoice = \App\Models\Invoice::create([
-                'user_id' => $request->user()->getOwnerId(),
-                'status' => 'unpaid',
-                'subtotal' => 0,
-                'tax' => 0,
-                'total' => 0,
-                'currency' => $pricing->currency_code ?? (\App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD'),
-                'due_date' => now()
-            ]);
-
-            $subtotal = 0;
+            $lineItems = [];
 
             if ($amount > 0) {
-                $invoice->items()->create([
+                $lineItems[] = [
                     'description' => $product->name . ' - ' . ucfirst($validated['billing_cycle']),
                     'amount' => $amount,
                     'related_service_id' => $service->id,
-                ]);
-                $subtotal += $amount;
+                    'product_id' => $product->id,
+                ];
             }
 
             if ($setupFee > 0) {
-                $invoice->items()->create([
+                $lineItems[] = [
                     'description' => 'Setup Fee',
                     'amount' => $setupFee,
-                ]);
-                $subtotal += $setupFee;
+                    'product_id' => $product->id,
+                ];
             }
 
-            $invoice->update([
-                'subtotal' => $subtotal,
-                'total' => $subtotal
-            ]);
+            $invoice = app(\App\Services\BillingService::class)->createInvoiceForItems(
+                \App\Models\User::findOrFail($request->user()->getOwnerId()),
+                $lineItems,
+                [
+                    'currency' => $pricing->currency_code ?? (\App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD'),
+                    'due_date' => now(),
+                ],
+                $validated['coupon_code'] ?? null,
+            );
 
             $notificationService = app(\App\Services\NotificationService::class);
             if ($request->user()->phone) {

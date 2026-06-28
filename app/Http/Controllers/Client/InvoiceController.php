@@ -43,7 +43,12 @@ class InvoiceController extends Controller
             abort(403);
         }
 
-        return view('client.invoices.show', compact('invoice'));
+        $paymentMethods = \App\Models\PaymentMethod::where('user_id', $request->user()->getOwnerId())
+            ->orderByDesc('is_default')
+            ->orderBy('id')
+            ->get();
+
+        return view('client.invoices.show', compact('invoice', 'paymentMethods'));
     }
 
     public function pay(Request $request, \App\Models\Invoice $invoice)

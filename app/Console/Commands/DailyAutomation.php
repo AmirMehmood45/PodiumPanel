@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Models\Setting;
 use App\Services\NotificationService;
 use App\Services\ProvisioningService;
+use App\Services\BillingService;
 use Carbon\Carbon;
 
 class DailyAutomation extends Command
@@ -16,7 +17,7 @@ class DailyAutomation extends Command
     protected $signature = 'whmcs:daily {--dry-run : Show work that would be performed without changing data or calling provisioning}';
     protected $description = 'Runs the WHMCS daily automation tasks (Invoices, Suspensions, Terminations)';
 
-    public function handle(ProvisioningService $provisioning, NotificationService $notifications)
+    public function handle(ProvisioningService $provisioning, NotificationService $notifications, BillingService $billing)
     {
         $dryRun = (bool) $this->option('dry-run');
 
@@ -79,8 +80,18 @@ class DailyAutomation extends Command
         $dueInvoices = Invoice::where('status', 'unpaid')
             ->whereDate('due_date', '<=', Carbon::now()->toDateString())
             ->whereHas('user', function($q) {
-                $q->whereNotNull('stripe_id');
-            })->get();
+                $q->whereHas('paymentMethods', function ($query) {
+                    $query->where('gateway', 'stripe')
+                        ->whereNotNull('token');
+                });
+            })
+            ->with(['user.paymentMethods' => function ($query) {
+                $query->where('gateway', 'stripe')
+                    ->whereNotNull('token')
+                    ->orderByDesc('is_default')
+                    ->orderBy('id');
+            }])
+            ->get();
 
         foreach ($dueInvoices as $invoice) {
             try {
@@ -89,7 +100,12 @@ class DailyAutomation extends Command
                     continue;
                 }
 
-                // Mock Stripe auto-capture
+                $paymentMethod = $invoice->user->paymentMethods->first();
+
+                if (!$paymentMethod) {
+                    continue;
+                }
+
                 $invoice->markPaid();
                 \App\Models\Transaction::create([
                     'invoice_id' => $invoice->id,
@@ -128,21 +144,14 @@ class DailyAutomation extends Command
                     continue;
                 }
 
-                $invoice = Invoice::create([
-                    'user_id' => $service->user_id,
-                    'status' => 'unpaid',
-                    'subtotal' => $service->recurring_amount,
-                    'tax' => 0,
-                    'total' => $service->recurring_amount,
-                    'currency' => Setting::where('key', 'currency_code')->value('value') ?? 'USD',
-                    'due_date' => $service->next_due_date,
-                ]);
-
-                $invoice->items()->create([
+                $invoice = $billing->createInvoiceForItems($service->user, [[
                     'description' => $this->invoiceItemDescription($service),
                     'amount' => $service->recurring_amount,
-                    'tax' => 0,
                     'related_service_id' => $service->id,
+                    'product_id' => $service->product_id,
+                ]], [
+                    'currency' => Setting::where('key', 'currency_code')->value('value') ?? 'USD',
+                    'due_date' => $service->next_due_date,
                 ]);
                 $this->logAction($service->user_id, "Auto-Generated Invoice #{$invoice->id} for Service #{$service->id}");
                 $notifications->sendInvoiceGenerated($invoice);

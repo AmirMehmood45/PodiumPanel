@@ -29,6 +29,20 @@ class PaymentController extends Controller
             'gateway' => 'required|in:stripe,paypal,easypaisa,jazzcash',
         ])->validate();
 
+        if ($request->filled('payment_method_id')) {
+            validator($request->only('payment_method_id'), [
+                'payment_method_id' => ['integer', 'exists:payment_methods,id'],
+            ])->validate();
+
+            $paymentMethod = \App\Models\PaymentMethod::where('user_id', $request->user()->getOwnerId())
+                ->where('gateway', $gateway)
+                ->findOrFail($request->integer('payment_method_id'));
+
+            if (blank($paymentMethod->token)) {
+                return redirect()->route('client.invoices.show', $invoice)->with('error', 'Saved payment method is unavailable.');
+            }
+        }
+
         if ($invoice->status === 'paid') {
             return redirect()->route('client.invoices.show', $invoice)->with('error', 'This invoice is already paid.');
         }

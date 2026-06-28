@@ -7,6 +7,7 @@ use App\Models\ClientService;
 use App\Models\Invoice;
 use App\Services\ProvisioningService;
 use App\Services\NotificationService;
+use App\Services\BillingService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
@@ -29,18 +30,18 @@ class ProcessBillingAutomation extends Command
     /**
      * Execute the console command.
      */
-    public function handle(NotificationService $notificationService, ProvisioningService $provisioning)
+    public function handle(NotificationService $notificationService, ProvisioningService $provisioning, BillingService $billing)
     {
         $this->info('Starting Billing Automation Cycle...');
 
-        $this->generateInvoices($notificationService);
+        $this->generateInvoices($notificationService, $billing);
         $this->processLateFees();
         $this->processSuspensions($notificationService, $provisioning);
 
         $this->info('Billing Automation Cycle Complete.');
     }
 
-    protected function generateInvoices(NotificationService $notificationService)
+    protected function generateInvoices(NotificationService $notificationService, BillingService $billing)
     {
         $this->info('Checking for services requiring new invoices...');
 
@@ -66,21 +67,14 @@ class ProcessBillingAutomation extends Command
                 continue; // Invoice already generated for this cycle
             }
 
-            // Generate Invoice
-            $invoice = Invoice::create([
-                'user_id' => $service->user_id,
-                'status' => 'unpaid',
-                'subtotal' => $service->recurring_amount,
-                'tax' => 0, // Implement tax logic if needed
-                'total' => $service->recurring_amount,
-                'currency' => \App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD', // Default or fetch from user
-                'due_date' => $service->next_due_date,
-            ]);
-
-            $invoice->items()->create([
+            $invoice = $billing->createInvoiceForItems($service->user, [[
                 'description' => $service->product->name . ' - ' . ucfirst($service->billing_cycle) . ' Renewal',
                 'amount' => $service->recurring_amount,
                 'related_service_id' => $service->id,
+                'product_id' => $service->product_id,
+            ]], [
+                'currency' => \App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD',
+                'due_date' => $service->next_due_date,
             ]);
 
             $this->info("Generated Invoice #{$invoice->id} for Service #{$service->id}");
