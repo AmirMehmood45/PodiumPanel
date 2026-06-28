@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 20:05:16 PKT
+Last updated: 2026-06-28 20:33:58 PKT
 
 ## What This App Is
 
@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-020, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-021, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -66,6 +66,14 @@ AUD-020 tested:
 - `super-admin` and `admin` receive the full current route permission set; `support-staff` receives ticket reply/view plus invoice view permissions; `client` receives no admin permissions.
 - The seeder clears Spatie permission cache before and after syncing permissions.
 - Added a feature test proving the permission rows, role assignments, seeded master admin access, and seeded client denial on a permission-protected admin API route.
+
+AUD-021 tested:
+
+- Implemented `POST /api/login` to validate credentials and issue Sanctum bearer tokens.
+- Implemented `POST /api/admin/invoices` to validate invoice input, create invoices plus line items in a database transaction, derive subtotal/tax/total, and return JSON.
+- Implemented `POST /api/admin/invoices/{id}/refund` to reject non-paid invoices, record a negative `manual_refund` transaction, and update local invoice status.
+- Implemented `POST /api/admin/tickets/{id}/summarize` and `POST /api/admin/tickets/{id}/ai-draft` to return JSON generated through `AiSupportService`.
+- Added focused API tests for login success/failure, invoice creation, refund, ticket summary, and draft generation under seeded Sanctum/permission access.
 
 AUD-004 tested:
 
@@ -181,6 +189,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
 - `database/seeders/InitialDataSeeder.php`: AUD-020 seeds the current route permission matrix; future protected routes should add permissions and role assignments here with a focused seeder/access test.
+- `app/Http/Controllers/AuthController.php`, `app/Http/Controllers/Admin/InvoiceController.php`, and `app/Http/Controllers/Admin/TicketController.php`: AUD-021 removed the API 501s for login, admin invoice create/refund, and ticket AI summary/draft. Other API routes still share web controllers and need separate public API contract review before production exposure.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success; AUD-018 fixed client-facing TLD pricing to return active rows keyed by lowercase extension with `register`, `renew`, and `transfer` values.
 - `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions and AUD-012 admin SSO are tested; broader WHM TLS/staging safety remains AUD-009.
 - `app/Http/Controllers/Client/ServiceController.php`: AUD-023 free service redirect is tested; broader service order/payment/provisioning behavior remains covered by separate billing and WHM audit items.
@@ -245,6 +254,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-021 - not implemented API endpoints**, **AUD-026 - unused email templates**, or another remaining High/Medium item.
+Continue with **AUD-026 - unused email templates**, **AUD-027 - AI support role labeling**, or another remaining High/Medium item.
 
-Reason: AUD-001 through AUD-020, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next High runtime risk is API routes that still expose not-implemented behavior.
+Reason: AUD-001 through AUD-021, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification. The next support/email risk is that editable email templates are not used by the notification pipeline, and AI support still has a role-labeling bug.

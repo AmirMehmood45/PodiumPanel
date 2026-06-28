@@ -98,6 +98,7 @@ Goal: enforce permissions, protect sensitive actions, and reduce credential/paym
 Primary audit IDs:
 
 - AUD-020: Permissions not seeded. (Tested)
+- AUD-021: API endpoints expose not implemented behavior. (Tested)
 - AUD-030: Fraud protection fail-open policy.
 - AUD-009: WHM TLS, if not completed.
 - AUD-010/AUD-037/AUD-038 verification work.
@@ -123,7 +124,7 @@ Candidate work:
 - Client UX for invoices, services, domains, support, and notifications.
 - Backup restore drills.
 - Fraud/manual review queue.
-- Public API completion and documentation.
+- Public API contract review and documentation beyond the AUD-021 implemented endpoints.
 
 Exit criteria:
 
