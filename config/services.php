@@ -58,4 +58,8 @@ return [
         'sandbox' => env('JAZZCASH_SANDBOX', true),
     ],
 
+    'whm' => [
+        'ca_bundle' => env('WHM_CA_BUNDLE'),
+    ],
+
 ];
