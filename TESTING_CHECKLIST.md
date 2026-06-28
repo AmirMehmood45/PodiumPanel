@@ -122,6 +122,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - 2026-06-28: `/opt/lampp/bin/php` has `pdo_sqlite` but is PHP 8.2.12; Composer blocks it because Laravel 13 requires PHP `>= 8.3`.
 - 2026-06-28: AUD-017 `tld:sync-pricing` regressions pass with mocked registrar pricing; command also runs against disposable MySQL database `whmcs_test`.
 - 2026-06-28: AUD-022 client affiliate top navigation Blade regression passes and confirms the Affiliates link resolves to `client.affiliates.index`.
+- 2026-06-28: AUD-023 free service order regression passes and confirms free products redirect to `client.services.index`, create a service, and do not create an invoice.
 - 2026-06-28: focused feature tests can run under PHP 8.3 with disposable XAMPP MySQL database `whmcs_test`:
 
 ```bash
