@@ -101,7 +101,8 @@ Primary audit IDs:
 - AUD-021: API endpoints expose not implemented behavior. (Tested)
 - AUD-030: Fraud protection fail-open policy. (Tested)
 - AUD-009: WHM TLS, if not completed.
-- AUD-010/AUD-037/AUD-038 verification work.
+- AUD-010/AUD-037 verification work. (Verified)
+- AUD-038 live schema/data verification.
 
 Exit criteria:
 

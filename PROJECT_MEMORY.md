@@ -165,6 +165,14 @@ AUD-031 tested:
 - The admin domain page displays Premium DNS state without rendering the previous local-only toggle form.
 - Added focused regressions for provider failure preserving local state, mocked provider confirmation updating state, and the admin page omitting the Premium DNS toggle form.
 
+AUD-037 verified:
+
+- Scheduler registration is present for backup cleanup and backup execution: `backup:clean` daily at 01:00 and `backup:run` daily at 01:30.
+- Disposable XAMPP MySQL database `whmcs_test` was migrated to current schema before backup verification.
+- DB-only backup completed successfully against `whmcs_test` with notifications disabled and an isolated destination path.
+- ZIP manifest inspection confirmed the archive contained `db-dumps/mysql-whmcs_test.sql`; generated verification artifact was removed afterward.
+- Production backup destination, retention, encryption password, notification recipient, and restore drill remain deployment-specific checks.
+
 AUD-034 tested:
 
 - Backed up root-level development artifacts to `/tmp/whmcs-aud034-artifacts-20260628-075934`.
@@ -285,6 +293,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-037 - backup/schedule behavior verification** or another remaining Needs Verification item.
+Continue with **AUD-038 - live schema/data verification** or another remaining Needs Verification item.
 
-Reason: AUD-001 through AUD-036 now have focused passing tests or verification except AUD-037 and AUD-038, which still need environment-backed verification. The next remaining operational risk is confirming backup and scheduler behavior with the database available.
+Reason: AUD-001 through AUD-037 now have focused passing tests or verification except AUD-038, which still needs environment-backed schema verification. The next remaining operational risk is confirming the configured/live database schema has not drifted from migrations before future DB-sensitive changes.
