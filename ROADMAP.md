@@ -97,7 +97,7 @@ Goal: enforce permissions, protect sensitive actions, and reduce credential/paym
 
 Primary audit IDs:
 
-- AUD-020: Permissions not seeded.
+- AUD-020: Permissions not seeded. (Tested)
 - AUD-030: Fraud protection fail-open policy.
 - AUD-009: WHM TLS, if not completed.
 - AUD-010/AUD-037/AUD-038 verification work.

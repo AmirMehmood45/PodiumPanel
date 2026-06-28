@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 19:46:13 PKT
+Last updated: 2026-06-28 20:05:16 PKT
 
 ## What This App Is
 
@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-017, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-020, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -58,6 +58,14 @@ AUD-016 tested:
 - Updated the client dashboard and funds page to display the owner account balance.
 - Updated add-funds Stripe success to use the mockable Stripe checkout wrapper and verify paid status, amount, owner metadata, pending transaction ID, and payment intent before crediting funds.
 - Added regressions for final schema, dashboard balance display, add-funds crediting, and bulk pay-by-credit debiting.
+
+AUD-020 tested:
+
+- Updated `InitialDataSeeder` to create the route-required permissions: `view_invoices`, `manage_invoices`, `manage_servers`, `view_tickets`, `reply_tickets`, `manage_products`, `manage settings`, and `view revenue`.
+- Seeded `super-admin`, `admin`, `support-staff`, and `client` roles with an explicit permission matrix.
+- `super-admin` and `admin` receive the full current route permission set; `support-staff` receives ticket reply/view plus invoice view permissions; `client` receives no admin permissions.
+- The seeder clears Spatie permission cache before and after syncing permissions.
+- Added a feature test proving the permission rows, role assignments, seeded master admin access, and seeded client denial on a permission-protected admin API route.
 
 AUD-004 tested:
 
@@ -172,6 +180,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/DailyAutomation.php`: AUD-005 schema/runtime safety is tested; broader automation policy and any remaining abandoned order-model cleanup remain for later billing/architecture audit work.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
+- `database/seeders/InitialDataSeeder.php`: AUD-020 seeds the current route permission matrix; future protected routes should add permissions and role assignments here with a focused seeder/access test.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success; AUD-018 fixed client-facing TLD pricing to return active rows keyed by lowercase extension with `register`, `renew`, and `transfer` values.
 - `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions and AUD-012 admin SSO are tested; broader WHM TLS/staging safety remains AUD-009.
 - `app/Http/Controllers/Client/ServiceController.php`: AUD-023 free service redirect is tested; broader service order/payment/provisioning behavior remains covered by separate billing and WHM audit items.
@@ -236,6 +245,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-020 - permissions seeding**, **AUD-021 - not implemented API endpoints**, or another remaining High item.
+Continue with **AUD-021 - not implemented API endpoints**, **AUD-026 - unused email templates**, or another remaining High/Medium item.
 
-Reason: AUD-001 through AUD-019, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next High runtime risk is incomplete permission seeding for protected routes.
+Reason: AUD-001 through AUD-020, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next High runtime risk is API routes that still expose not-implemented behavior.
