@@ -51,6 +51,10 @@ Route::get('/guest/invoices/{invoice}', function (\App\Models\Invoice $invoice) 
     return view('client.invoices.guest', compact('invoice'));
 })->name('client.invoices.guest')->middleware('signed');
 
+Route::match(['get', 'post'], '/payment/invoices/{invoice}/{gateway}/callback', [\App\Http\Controllers\Client\PaymentController::class, 'callback'])
+    ->whereIn('gateway', ['stripe', 'paypal', 'easypaisa', 'jazzcash'])
+    ->name('client.invoices.callback');
+
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -88,7 +92,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
             Route::get('/invoices', [\App\Http\Controllers\Client\InvoiceController::class, 'index'])->name('invoices.index');
             Route::get('/invoices/{invoice}', [\App\Http\Controllers\Client\InvoiceController::class, 'show'])->name('invoices.show');
             Route::get('/invoices/{invoice}/print', [\App\Http\Controllers\Client\InvoiceController::class, 'print'])->name('invoices.print');
-            Route::post('/invoices/{invoice}/pay', [\App\Http\Controllers\Client\InvoiceController::class, 'pay'])->name('invoices.pay');
+            Route::post('/invoices/{invoice}/pay/{gateway?}', [\App\Http\Controllers\Client\PaymentController::class, 'pay'])->name('invoices.pay');
             Route::get('/invoices/{invoice}/download', [\App\Http\Controllers\Client\InvoiceController::class, 'download'])->name('invoices.download');
         });
 
