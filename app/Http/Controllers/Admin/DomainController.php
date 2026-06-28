@@ -228,15 +228,17 @@ class DomainController extends Controller
         return back()->with('error', 'Failed to update WHOIS Privacy via API.');
     }
 
-    public function togglePremiumDns(Domain $domain)
+    public function togglePremiumDns(Request $request, Domain $domain)
     {
-        $newState = !$domain->premium_dns;
-        
-        // This is a placeholder for Premium DNS API interaction
-        // Namecheap requires purchasing Premium DNS for the domain before it can be activated.
-        // For now we'll just toggle it locally.
-        $domain->update(['premium_dns' => $newState]);
-        return back()->with('success', 'Premium DNS ' . ($newState ? 'enabled' : 'disabled') . ' successfully.');
+        $newState = $request->boolean('premium_dns');
+
+        if ($this->domainService->setPremiumDns($domain, $newState)) {
+            $domain->update(['premium_dns' => $newState]);
+
+            return back()->with('success', 'Premium DNS ' . ($newState ? 'enabled' : 'disabled') . ' successfully at the registrar.');
+        }
+
+        return back()->with('error', 'Premium DNS was not changed because the registrar did not confirm the request.');
     }
 
     public function updateContacts(Request $request, Domain $domain)

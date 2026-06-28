@@ -445,6 +445,21 @@ class DomainRegistrationService
     }
 
     /**
+     * Premium DNS must not be represented as active locally until the registrar
+     * confirms purchase or activation. No supported provider API is wired yet.
+     */
+    public function setPremiumDns(\App\Models\Domain $domain, bool $enable): bool
+    {
+        Log::warning('Premium DNS change refused without registrar provider confirmation.', [
+            'domain' => $domain->domain_name,
+            'requested_state' => $enable,
+            'registrar' => $domain->registrar ?: $this->registrar,
+        ]);
+
+        return false;
+    }
+
+    /**
      * Get WHOIS Contacts
      */
     public function getContacts($domainName)

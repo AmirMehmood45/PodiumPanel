@@ -110,6 +110,87 @@ class DomainRegistrarSafetyTest extends TestCase
         $this->assertSame('2026-07-01', $domain->fresh()->expiry_date->toDateString());
     }
 
+    public function test_admin_premium_dns_failure_does_not_update_local_state(): void
+    {
+        $admin = $this->createAdmin();
+        $domain = $this->createDomain([
+            'status' => 'active',
+            'premium_dns' => false,
+        ]);
+
+        $domainService = Mockery::mock(DomainRegistrationService::class);
+        $domainService->shouldReceive('setPremiumDns')
+            ->once()
+            ->with(
+                Mockery::on(fn (Domain $value) => $value->id === $domain->id),
+                true
+            )
+            ->andReturnFalse();
+
+        $this->app->instance(DomainRegistrationService::class, $domainService);
+
+        $this->actingAs($admin)
+            ->from(route('admin.domains.show', $domain))
+            ->put(route('admin.domains.premium_dns.toggle', $domain), ['premium_dns' => '1'])
+            ->assertRedirect(route('admin.domains.show', $domain))
+            ->assertSessionHas('error', 'Premium DNS was not changed because the registrar did not confirm the request.');
+
+        $this->assertFalse($domain->fresh()->premium_dns);
+    }
+
+    public function test_admin_premium_dns_updates_only_after_registrar_confirmation(): void
+    {
+        $admin = $this->createAdmin();
+        $domain = $this->createDomain([
+            'status' => 'active',
+            'premium_dns' => false,
+        ]);
+
+        $domainService = Mockery::mock(DomainRegistrationService::class);
+        $domainService->shouldReceive('setPremiumDns')
+            ->once()
+            ->with(
+                Mockery::on(fn (Domain $value) => $value->id === $domain->id),
+                true
+            )
+            ->andReturnTrue();
+
+        $this->app->instance(DomainRegistrationService::class, $domainService);
+
+        $this->actingAs($admin)
+            ->from(route('admin.domains.show', $domain))
+            ->put(route('admin.domains.premium_dns.toggle', $domain), ['premium_dns' => '1'])
+            ->assertRedirect(route('admin.domains.show', $domain))
+            ->assertSessionHas('success', 'Premium DNS enabled successfully at the registrar.');
+
+        $this->assertTrue($domain->fresh()->premium_dns);
+    }
+
+    public function test_admin_domain_page_does_not_render_premium_dns_toggle_form(): void
+    {
+        $admin = $this->createAdmin();
+        $domain = $this->createDomain([
+            'status' => 'active',
+            'premium_dns' => false,
+        ]);
+
+        $domainService = Mockery::mock(DomainRegistrationService::class);
+        $domainService->shouldReceive('syncDomainInfo')->once()->andReturnNull();
+        $domainService->shouldReceive('getNameservers')->once()->andReturn(['ns1.example.test', 'ns2.example.test']);
+        $domainService->shouldReceive('getDnsRecords')->once()->andReturn([]);
+        $domainService->shouldReceive('getContacts')->once()->andReturn([]);
+        $domainService->shouldReceive('getEmailForwarding')->once()->andReturn([]);
+
+        $this->app->instance(DomainRegistrationService::class, $domainService);
+
+        $this->actingAs($admin)
+            ->get(route('admin.domains.show', $domain))
+            ->assertOk()
+            ->assertSee('Requires registrar purchase or activation confirmation')
+            ->assertDontSee(route('admin.domains.premium_dns.toggle', $domain), false)
+            ->assertDontSee('name="premium_dns"', false);
+    }
+
     private function createAdmin(): User
     {
         $admin = User::factory()->create();
