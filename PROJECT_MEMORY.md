@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 20:33:58 PKT
+Last updated: 2026-06-28 22:31:50 PKT
 
 ## What This App Is
 
@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-021, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-021, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-027, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -254,6 +254,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-026 - unused email templates**, **AUD-027 - AI support role labeling**, or another remaining High/Medium item.
+Continue with **AUD-026 - unused email templates** or another remaining High/Medium item.
 
-Reason: AUD-001 through AUD-021, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification. The next support/email risk is that editable email templates are not used by the notification pipeline, and AI support still has a role-labeling bug.
+Reason: AUD-001 through AUD-021, plus AUD-022 through AUD-025, AUD-027, and AUD-032 through AUD-036 now have focused passing tests or verification. The next support/email risk is that editable email templates are not used by the notification pipeline.

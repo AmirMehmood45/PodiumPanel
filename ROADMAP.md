@@ -81,7 +81,7 @@ Primary audit IDs:
 - AUD-024: Ticket close placeholder - tested.
 - AUD-025: Email piping schema mismatch - tested.
 - AUD-026: Email templates unused.
-- AUD-027: AI support undefined user role property.
+- AUD-027: AI support role labeling - tested with Spatie role prompt regression.
 - Client-area checks from `TESTING_CHECKLIST.md`.
 
 Exit criteria:
