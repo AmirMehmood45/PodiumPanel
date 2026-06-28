@@ -19,7 +19,7 @@ Primary audit IDs:
 - AUD-024: Ticket close does not close - tested with owned/unauthorized close regressions.
 - AUD-025: Email piping writes nonexistent ticket column - tested with raw email command regressions.
 - AUD-032: Domain migration rollback is wrong - tested with migration rollback regression.
-- AUD-033: Example plugin enabled.
+- AUD-033: Example plugin disabled - tested with route absence regression.
 - AUD-034: Root repair/test artifacts exist.
 
 Exit criteria:

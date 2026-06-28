@@ -21,7 +21,7 @@ User-provided run command: `cd /opt/lampp/htdocs/whmcs && /usr/bin/php8.3 artisa
 - Domains: `App\Services\DomainRegistrationService`, mostly Namecheap-oriented with dummy fallback.
 - Audit logs: OwenIt auditing package is present for selected models.
 - Backups: Spatie backup configured and scheduled.
-- Modules: `Modules/ExamplePlugin` is enabled and appears to be a starter/example module.
+- Modules: `Modules/ExamplePlugin` exists as a starter/example module but is disabled in `modules_statuses.json`; AUD-033 route absence is tested.
 
 ## Current Audit Status
 
@@ -149,7 +149,8 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: `balance` vs `credit_balance` inconsistency.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed; broader domain pricing lookup remains AUD-018.
-- `Modules/ExamplePlugin`, `fix_methods.php`, `find_orphans.php`, `test_view*.html`, `test_blade.php`: likely non-production artifacts.
+- `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
+- `fix_methods.php`, `find_orphans.php`, `test_view*.html`, `test_blade.php`: likely non-production artifacts.
 
 ## Commands To Run Before Fixes
 
@@ -204,6 +205,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-033 - Example plugin is enabled in production routing** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-034 - Root repair/test artifacts exist in project root** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, and AUD-032 now have focused passing tests; the next Phase 1 risk is the production-visible example plugin/module surface.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, and AUD-033 now have focused passing tests; the next Phase 1 risk is the leftover root repair/test artifact surface.
