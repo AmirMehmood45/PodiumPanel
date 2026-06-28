@@ -567,7 +567,16 @@ class DomainRegistrationService
      */
     public function getPricing()
     {
-        return \App\Models\TldPricing::where('is_active', true)->get();
+        return \App\Models\TldPricing::where('is_active', true)
+            ->orderBy('extension')
+            ->get()
+            ->mapWithKeys(fn (\App\Models\TldPricing $pricing) => [
+                strtolower($pricing->extension) => [
+                    'register' => (float) $pricing->register_price,
+                    'renew' => (float) $pricing->renew_price,
+                    'transfer' => (float) $pricing->transfer_price,
+                ],
+            ]);
     }
 
     /**
