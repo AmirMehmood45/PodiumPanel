@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, Verified, Needs Verification, or Drift Found. AUD-001 through AUD-037 have scoped code repairs or verification with passing focused tests or environment-backed checks; AUD-038 has been verified and remains open for schema/migration drift reconciliation.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, Verified, Needs Verification, or Reconciled. AUD-001 through AUD-038 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks.
 
 ## What Has Already Been Fixed
 
@@ -173,16 +173,16 @@ AUD-037 verified:
 - ZIP manifest inspection confirmed the archive contained `db-dumps/mysql-whmcs_test.sql`; generated verification artifact was removed afterward.
 - Production backup destination, retention, encryption password, notification recipient, and restore drill remain deployment-specific checks.
 
-AUD-038 drift verified:
+AUD-038 drift reconciled locally:
 
-- Configured local MySQL database `whmcs` is reachable and has 56 base tables.
-- A disposable `whmcs_aud038_reference` database migrated from the current `database/migrations` files has 45 base tables.
-- `artisan migrate:status` against `whmcs` shows two pending migration files: `2026_06_28_000001_add_invoice_number_to_invoices_table` and `2026_06_28_000002_merge_credit_balance_into_user_balance`.
-- The live `migrations` table has five rows with no matching migration file: `2026_06_22_170600_create_orders_table`, `2026_06_22_171500_create_configurable_options_and_addons_tables`, `2026_06_22_193706_add_votes_to_knowledgebase_articles_table`, `2026_06_22_201020_create_network_issues_table`, and `2026_06_23_002300_create_client_groups_table`.
-- Live-only tables are `client_groups`, `client_service_addons`, `client_service_options`, `configurable_options`, `configurable_option_groups`, `configurable_option_values`, `network_issues`, `orders`, `product_addons`, `product_configurable_option_group`, and `product_product_addon`; they were empty in this local database.
-- Live-only checked columns on `users` and `knowledgebase_articles` had no non-default data; `users.credit_balance` sum was `0.00`.
-- No-data schema artifacts were written to `/tmp/whmcs-aud038-live-schema.sql`, `/tmp/whmcs-aud038-reference-schema.sql`, and `/tmp/whmcs-aud038-schema.diff`.
-- Do not run production DB changes until the missing historical migrations and pending migrations are reconciled against a fresh backup.
+- Restored five missing historical migration files: `2026_06_22_170600_create_orders_table`, `2026_06_22_171500_create_configurable_options_and_addons_tables`, `2026_06_22_193706_add_votes_to_knowledgebase_articles_table`, `2026_06_22_201020_create_network_issues_table`, and `2026_06_23_002300_create_client_groups_table`.
+- Backed up the configured local `whmcs` DB to `/tmp/whmcs-aud038-before-reconcile-20260629.sql` before applying pending migrations. A routine-inclusive dump failed because the local MariaDB system table `mysql.proc` needs `mysql_upgrade`, so the backup includes table data and triggers without stored routines.
+- Applied pending migrations `2026_06_28_000001_add_invoice_number_to_invoices_table` and `2026_06_28_000002_merge_credit_balance_into_user_balance`; local `users.credit_balance` summed to `0.00` before the drop.
+- Configured local `whmcs` and disposable migration-built `whmcs_aud038_reconcile_reference` both have 56 base tables.
+- `artisan migrate:status` shows no pending migrations, and migration file names match DB migration history.
+- Reconciled no-data schema artifacts are `/tmp/whmcs-aud038-reconciled-live-schema.sql`, `/tmp/whmcs-aud038-reconciled-reference-schema.sql`, and `/tmp/whmcs-aud038-reconciled-schema.diff`; normalized schema diff has 0 lines and column/index/foreign-key diffs are clean.
+- Focused migration tests and the full MySQL-backed test suite passed after reconciliation.
+- Production still requires a fresh production backup and staging dry run before applying these migrations outside local.
 
 AUD-034 tested:
 
@@ -304,6 +304,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-038 schema/migration drift reconciliation** before any DB-sensitive feature work.
+Continue with **production-readiness items after AUD-038**; local schema/migration drift is reconciled.
 
-Reason: AUD-038 verification confirmed the configured database has schema and migration-history drift from the current migration files. The next operational risk is deciding whether to restore the missing historical migrations, replace them with explicit forward migrations, or retire the live-only schema after backup and stakeholder review.
+Reason: AUD-038 now has clean local migration history, no pending migrations, and an empty normalized schema diff against a fresh migration-built reference. Remaining production work should start with a production backup/staging dry run, then move to unresolved payment/security readiness items.

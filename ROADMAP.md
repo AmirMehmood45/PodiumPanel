@@ -102,7 +102,7 @@ Primary audit IDs:
 - AUD-030: Fraud protection fail-open policy. (Tested)
 - AUD-009: WHM TLS, if not completed.
 - AUD-010/AUD-037 verification work. (Verified)
-- AUD-038 live schema/data verification. (Drift Found)
+- AUD-038 live schema/data verification. (Reconciled locally)
 
 Exit criteria:
 
@@ -110,7 +110,7 @@ Exit criteria:
 - Payment callbacks are signed/verified.
 - Admin actions are CSRF-protected, audited, and authorized.
 - Secrets/logs/backups/uploads are not tracked.
-- DB/backup/scheduler status is verified; AUD-038 schema drift is reconciled before further production DB changes.
+- DB/backup/scheduler status is verified; AUD-038 local schema drift is reconciled, with production backup/staging dry run still required before production DB changes.
 
 ## Phase 6: WHMCS-Level Polish
 
