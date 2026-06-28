@@ -21,7 +21,7 @@ Route::get('/dashboard', function () {
             'unpaidInvoicesSum' => \App\Models\Invoice::where('user_id', $ownerId)->where('status', 'unpaid')->sum('total'),
             'unpaidInvoicesCount' => \App\Models\Invoice::where('user_id', $ownerId)->where('status', 'unpaid')->count(),
             'openTicketsCount' => \App\Models\Ticket::where('user_id', $ownerId)->where('status', 'open')->count(),
-            'creditBalance' => \App\Models\User::find($ownerId)->credit_balance ?? 0.00,
+            'availableBalance' => \App\Models\User::find($ownerId)->balance ?? 0.00,
         ];
     });
     
@@ -39,7 +39,7 @@ Route::get('/dashboard', function () {
         'unpaidInvoicesSum', 
         'unpaidInvoicesCount', 
         'openTicketsCount', 
-        'creditBalance',
+        'availableBalance',
         'recentServices',
         'monitors',
         'recentNews'
