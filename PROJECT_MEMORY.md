@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 22:31:50 PKT
+Last updated: 2026-06-29 00:30:51 PKT
 
 ## What This App Is
 
@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, Verified, or Needs Verification. AUD-001 through AUD-037 have scoped code repairs or verification with passing focused tests or environment-backed checks; AUD-038 remains pending live schema/data verification.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, Verified, Needs Verification, or Drift Found. AUD-001 through AUD-037 have scoped code repairs or verification with passing focused tests or environment-backed checks; AUD-038 has been verified and remains open for schema/migration drift reconciliation.
 
 ## What Has Already Been Fixed
 
@@ -173,6 +173,17 @@ AUD-037 verified:
 - ZIP manifest inspection confirmed the archive contained `db-dumps/mysql-whmcs_test.sql`; generated verification artifact was removed afterward.
 - Production backup destination, retention, encryption password, notification recipient, and restore drill remain deployment-specific checks.
 
+AUD-038 drift verified:
+
+- Configured local MySQL database `whmcs` is reachable and has 56 base tables.
+- A disposable `whmcs_aud038_reference` database migrated from the current `database/migrations` files has 45 base tables.
+- `artisan migrate:status` against `whmcs` shows two pending migration files: `2026_06_28_000001_add_invoice_number_to_invoices_table` and `2026_06_28_000002_merge_credit_balance_into_user_balance`.
+- The live `migrations` table has five rows with no matching migration file: `2026_06_22_170600_create_orders_table`, `2026_06_22_171500_create_configurable_options_and_addons_tables`, `2026_06_22_193706_add_votes_to_knowledgebase_articles_table`, `2026_06_22_201020_create_network_issues_table`, and `2026_06_23_002300_create_client_groups_table`.
+- Live-only tables are `client_groups`, `client_service_addons`, `client_service_options`, `configurable_options`, `configurable_option_groups`, `configurable_option_values`, `network_issues`, `orders`, `product_addons`, `product_configurable_option_group`, and `product_product_addon`; they were empty in this local database.
+- Live-only checked columns on `users` and `knowledgebase_articles` had no non-default data; `users.credit_balance` sum was `0.00`.
+- No-data schema artifacts were written to `/tmp/whmcs-aud038-live-schema.sql`, `/tmp/whmcs-aud038-reference-schema.sql`, and `/tmp/whmcs-aud038-schema.diff`.
+- Do not run production DB changes until the missing historical migrations and pending migrations are reconciled against a fresh backup.
+
 AUD-034 tested:
 
 - Backed up root-level development artifacts to `/tmp/whmcs-aud034-artifacts-20260628-075934`.
@@ -293,6 +304,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-038 - live schema/data verification** or another remaining Needs Verification item.
+Continue with **AUD-038 schema/migration drift reconciliation** before any DB-sensitive feature work.
 
-Reason: AUD-001 through AUD-037 now have focused passing tests or verification except AUD-038, which still needs environment-backed schema verification. The next remaining operational risk is confirming the configured/live database schema has not drifted from migrations before future DB-sensitive changes.
+Reason: AUD-038 verification confirmed the configured database has schema and migration-history drift from the current migration files. The next operational risk is deciding whether to restore the missing historical migrations, replace them with explicit forward migrations, or retire the live-only schema after backup and stakeholder review.
