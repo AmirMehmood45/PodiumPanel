@@ -204,6 +204,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-032 - Domain migration rollback adds column instead of dropping it** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-033 - Example plugin is enabled in production routing** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, and AUD-025 now have focused passing tests; the next Phase 1 risk is a domain migration rollback that mutates the schema in the wrong direction.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, and AUD-032 now have focused passing tests; the next Phase 1 risk is the production-visible example plugin/module surface.
