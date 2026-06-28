@@ -151,11 +151,23 @@ Route::middleware(['auth', '2fa'])->group(function () {
                 ];
                 
                 if (auth()->user()->can('view revenue')) {
-                    $baseStats['monthly_revenue'] = \App\Models\Invoice::where('status', 'paid')
-                        ->whereMonth('created_at', now()->month)
-                        ->sum('total');
+                    $revenueForMonth = function (\Illuminate\Support\Carbon $date) {
+                        return \App\Models\Invoice::where('status', 'paid')
+                            ->whereBetween('created_at', [
+                                $date->copy()->startOfMonth(),
+                                $date->copy()->endOfMonth(),
+                            ])
+                            ->sum('total');
+                    };
+
+                    $currentMonthRevenue = $revenueForMonth(now());
+                    $previousMonthRevenue = $revenueForMonth(now()->subMonthNoOverflow());
+
+                    $baseStats['monthly_revenue'] = $currentMonthRevenue;
                     $baseStats['pending_invoices'] = \App\Models\Invoice::where('status', 'unpaid')->count();
-                    $baseStats['revenue_growth'] = 15.4; // Placeholder
+                    $baseStats['revenue_growth'] = $previousMonthRevenue > 0
+                        ? round((($currentMonthRevenue - $previousMonthRevenue) / $previousMonthRevenue) * 100, 1)
+                        : 0.0;
                 }
                 
                 return $baseStats;
