@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 08:22:11 PKT
+Last updated: 2026-06-28 19:46:13 PKT
 
 ## What This App Is
 
@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-015 except AUD-016, plus AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-017, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -50,6 +50,14 @@ AUD-015 tested:
 - Bulk Stripe now records each paid invoice through `InvoicePaymentCompletionService`, giving each invoice a unique `{payment_intent}-invoice-{id}` transaction ID.
 - The shared verified payment completion path now sets `paid_at`, creates the transaction, provisions pending services, and dispatches `InvoicePaid` for each completed bulk invoice.
 - Added a bulk Stripe regression covering two invoices/services paid by one Stripe payment intent without transaction ID collision.
+
+AUD-016 tested:
+
+- Standardized account credit on `users.balance`.
+- Added a migration that folds existing `users.credit_balance` into `users.balance` and then drops `credit_balance`.
+- Updated the client dashboard and funds page to display the owner account balance.
+- Updated add-funds Stripe success to use the mockable Stripe checkout wrapper and verify paid status, amount, owner metadata, pending transaction ID, and payment intent before crediting funds.
+- Added regressions for final schema, dashboard balance display, add-funds crediting, and bulk pay-by-credit debiting.
 
 AUD-004 tested:
 
@@ -160,7 +168,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 
 - `app/Http/Controllers/Client/InvoiceController.php`: AUD-001 removed mock payment completion from the client pay route; real gateway start/callback routing is covered by AUD-002/AUD-003.
 - `app/Http/Controllers/Client/PaymentController.php`: AUD-002/AUD-003 tested gateway routing and callback verification; Easypaisa still fails closed until its signed contract is implemented.
-- `app/Http/Controllers/Client/BulkInvoiceController.php`: AUD-015 bulk Stripe completion is tested; broader credit-ledger correctness remains AUD-016.
+- `app/Http/Controllers/Client/BulkInvoiceController.php`: AUD-015 bulk Stripe completion and AUD-016 balance-ledger debit coverage are tested.
 - `app/Console/Commands/DailyAutomation.php`: AUD-005 schema/runtime safety is tested; broader automation policy and any remaining abandoned order-model cleanup remain for later billing/architecture audit work.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
@@ -170,7 +178,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Http/Controllers/Client/TicketController.php`: AUD-024 close action is tested; broader ticket lifecycle remains covered by separate support/email audit items.
 - `app/Console/Commands/PipeEmailCommand.php`: AUD-025 is tested; new inbound emails create a ticket plus first `TicketReply`, existing owned ticket replies append and reopen, and stdin remains the production default with `--file=` available for fixture/manual replay.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
-- `app/Http/Controllers/Client/FundController.php` and dashboard code: `balance` vs `credit_balance` inconsistency.
+- `app/Http/Controllers/Client/FundController.php` and dashboard code: AUD-016 standardized account credit on `users.balance`; production migration still needs a DB backup because it drops `users.credit_balance`.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed; broader domain pricing lookup remains AUD-018.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
 - Root repair/test artifacts from AUD-034 are removed from the project root; backup lives outside the project root at `/tmp/whmcs-aud034-artifacts-20260628-075934`.
@@ -228,6 +236,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-016 - Credit balance split between `balance` and `credit_balance`**, **AUD-018 - Domain registration pricing collection**, or another remaining High item.
+Continue with **AUD-018 - Domain registration pricing collection**, **AUD-019 - WHM import recurring amount**, or another remaining High item.
 
-Reason: AUD-001 through AUD-015 except AUD-016, plus AUD-017, AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next payment risk is the split account-credit ledger.
+Reason: AUD-001 through AUD-017, plus AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next High runtime risk is domain registration pricing lookup.

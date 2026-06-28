@@ -69,7 +69,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] Invoice list/show/print/download behavior works.
 - [ ] Ticket create/reply/close behavior works.
 - [ ] Domain search/order/DNS pages work.
-- [ ] Add funds flow updates the correct ledger.
+- [x] Add funds flow updates the correct ledger.
 - [ ] Navigation links resolve to existing routes.
 
 ## Admin-Area Checks
