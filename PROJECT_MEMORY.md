@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-021, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-027, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-021, plus AUD-022, AUD-023, AUD-024, AUD-025, AUD-027, AUD-028, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -134,6 +134,15 @@ AUD-024 tested:
 
 - Updated the client ticket close action to load the route-model-bound ticket, enforce owner access, set owned tickets to `closed`, and flash the same `status` key used by other client ticket actions.
 - Added feature regressions for closing an owned ticket and rejecting another client's ticket while preserving its `open` status.
+
+AUD-028 tested:
+
+- Added `BillingCalculator` and routed service orders, domain orders, daily renewal invoices, and billing automation renewal invoices through shared tax/coupon total calculation.
+- Active `TaxRule` rows now contribute to invoice tax totals; valid `Coupon` rows can reduce service-order invoices, create a negative discount invoice item, and increment usage only after invoice creation.
+- Added coupon entry to client service ordering and saved payment method display/ownership validation to client invoice payment.
+- Daily auto-capture now requires a tokenized stored Stripe `PaymentMethod` instead of treating `users.stripe_id` alone as enough to charge an invoice.
+- Added casts/relationships for coupon, tax, quote, quote item, payment method, and user payment methods. Quote conversion/UI remains a dedicated deferred workflow, but quote models are now structurally usable.
+- Added focused regressions for coupon plus tax service order totals, taxed daily renewal invoice totals, and stored-token auto-capture requirements.
 
 AUD-034 tested:
 
@@ -254,6 +263,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-028 - unused tax/coupon/quote/payment-method model/UI** or another remaining High/Medium item.
+Continue with **AUD-029 - currency accessors override stored historical currency** or another remaining High/Medium item.
 
-Reason: AUD-001 through AUD-027, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next billing completeness risk is that tax, coupon, quote, and payment-method tables/models exist without active business logic.
+Reason: AUD-001 through AUD-028, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next billing correctness risk is that invoice/transaction/product-pricing currency accessors can display historical records in the current global currency instead of their stored currency.
