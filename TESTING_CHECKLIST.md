@@ -73,7 +73,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 
 ## Admin-Area Checks
 
-- [ ] Admin dashboard loads.
+- [x] Admin dashboard loads.
 - [ ] Client list/show/export works.
 - [ ] Product create/edit/delete works.
 - [ ] Server create/edit/sync/cPHulk pages work.

@@ -212,6 +212,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-035 - Admin dashboard revenue growth is hardcoded** or another Phase 1/Phase 2 item.
+Continue with **AUD-036 - Report metrics depend on `paid_at` but some paid paths do not set it** or another Phase 1/Phase 2 item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, and AUD-034 now have focused passing tests; the next recorded item is the hardcoded admin dashboard revenue growth placeholder.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, and AUD-035 now have focused passing tests; the next recorded item is inconsistent `paid_at` updates for paid invoice/report paths.

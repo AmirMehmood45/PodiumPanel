@@ -21,7 +21,7 @@ Primary audit IDs:
 - AUD-032: Domain migration rollback is wrong - tested with migration rollback regression.
 - AUD-033: Example plugin disabled - tested with route absence regression.
 - AUD-034: Root repair/test artifacts removed - tested with root artifact absence regression.
-- AUD-035: Admin dashboard revenue growth is hardcoded.
+- AUD-035: Admin dashboard revenue growth placeholder replaced - tested with dashboard seeded-invoice regression.
 
 Exit criteria:
 
