@@ -158,6 +158,13 @@ AUD-030 tested:
 - Admin settings expose the MaxMind failure policy, and the order form now displays fraud hold/decline flash messages.
 - Added focused regressions for missing credentials/manual review, API error/fail closed, and service-order hold behavior.
 
+AUD-031 tested:
+
+- Premium DNS admin requests now require `DomainRegistrationService::setPremiumDns()` confirmation before local state changes.
+- The default domain service refuses Premium DNS changes because no supported registrar/provider Premium DNS purchase or activation API is wired yet.
+- The admin domain page displays Premium DNS state without rendering the previous local-only toggle form.
+- Added focused regressions for provider failure preserving local state, mocked provider confirmation updating state, and the admin page omitting the Premium DNS toggle form.
+
 AUD-034 tested:
 
 - Backed up root-level development artifacts to `/tmp/whmcs-aud034-artifacts-20260628-075934`.
@@ -219,7 +226,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Services/FraudProtectionService.php`: AUD-030 is tested; unavailable MaxMind checks use the configured fail-open/fail-closed/manual-review policy, and manual review is represented through the service result for order consumers.
 - `app/Http/Controllers/Client/TicketController.php`: AUD-024 close action is tested; broader ticket lifecycle remains covered by separate support/email audit items.
 - `app/Console/Commands/PipeEmailCommand.php`: AUD-025 is tested; new inbound emails create a ticket plus first `TicketReply`, existing owned ticket replies append and reopen, and stdin remains the production default with `--file=` available for fixture/manual replay.
-- `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
+- `app/Http/Controllers/Admin/DomainController.php`: renewal failures and AUD-031 Premium DNS provider-confirmation behavior are tested; Premium DNS no longer updates local state without service confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: AUD-016 standardized account credit on `users.balance`; production migration still needs a DB backup because it drops `users.credit_balance`.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed and AUD-018 client domain orders now consume synced pricing through the keyed pricing lookup.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
@@ -278,6 +285,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-031 - domain Premium DNS toggles only local state** or another remaining High/Medium item.
+Continue with **AUD-037 - backup/schedule behavior verification** or another remaining Needs Verification item.
 
-Reason: AUD-001 through AUD-030, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next Medium domain risk is that Premium DNS can be toggled locally without registrar/provider confirmation.
+Reason: AUD-001 through AUD-036 now have focused passing tests or verification except AUD-037 and AUD-038, which still need environment-backed verification. The next remaining operational risk is confirming backup and scheduler behavior with the database available.

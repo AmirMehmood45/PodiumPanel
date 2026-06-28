@@ -118,7 +118,7 @@ Goal: close product gaps and polish workflows after core safety is proven.
 Candidate work:
 
 - Upgrade/downgrade workflow.
-- AUD-031: Domain Premium DNS provider confirmation.
+- AUD-031: Domain Premium DNS provider confirmation. (Tested)
 - Domain lifecycle polish: renewals, transfer status, DNS/contacts/privacy/Premium DNS accuracy.
 - Better reports and exports.
 - Staff dashboards and operational queues.

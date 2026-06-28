@@ -127,6 +127,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - 2026-06-28: AUD-028 billing catalog regressions pass with disposable MySQL database `whmcs_test`; coverage includes coupon plus tax invoice totals, taxed daily renewal invoices, and stored-token auto-capture requirements.
 - 2026-06-29: AUD-029 historical currency accessor regression passes with disposable MySQL database `whmcs_test`; coverage confirms stored USD invoice, transaction, and product-pricing currency values are not overridden by a PKR global setting.
 - 2026-06-29: AUD-030 fraud failure policy regressions pass with disposable MySQL database `whmcs_test`; coverage confirms missing MaxMind credentials can hold orders for manual review, MaxMind API errors can fail closed, and manual-review service orders do not create services or invoices.
+- 2026-06-29: AUD-031 Premium DNS confirmation regressions pass with disposable MySQL database `whmcs_test`; coverage confirms provider failure preserves local state, mocked provider confirmation updates state, and the admin page no longer renders the local-only Premium DNS toggle form.
 - 2026-06-28: focused feature tests can run under PHP 8.3 with disposable XAMPP MySQL database `whmcs_test`:
 
 ```bash
