@@ -88,7 +88,7 @@ class DailyAutomation extends Command
                 }
 
                 // Mock Stripe auto-capture
-                $invoice->update(['status' => 'paid']);
+                $invoice->markPaid();
                 \App\Models\Transaction::create([
                     'invoice_id' => $invoice->id,
                     'transaction_id' => 'txn_auto_' . \Illuminate\Support\Str::random(12),

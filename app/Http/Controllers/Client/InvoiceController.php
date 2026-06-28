@@ -68,7 +68,7 @@ class InvoiceController extends Controller
         }
 
         // Process payment
-        $invoice->update(['status' => 'paid']);
+        $invoice->markPaid();
 
         \App\Models\Transaction::create([
             'invoice_id' => $invoice->id,
