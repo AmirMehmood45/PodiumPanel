@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 07:28:12 PKT
+Last updated: 2026-06-28 07:32:10 PKT
 
 ## What This App Is
 
@@ -31,7 +31,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, and AUD-023 have scoped code repairs with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, and AUD-024 have scoped code repairs with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -90,6 +90,11 @@ AUD-023 tested:
 - Updated free service orders to redirect to existing route `client.services.index`.
 - Added a feature regression that posts a free service order, asserts the redirect/session status, verifies service creation, and confirms no invoice is generated for a free product.
 
+AUD-024 tested:
+
+- Updated the client ticket close action to load the route-model-bound ticket, enforce owner access, set owned tickets to `closed`, and flash the same `status` key used by other client ticket actions.
+- Added feature regressions for closing an owned ticket and rejecting another client's ticket while preserving its `open` status.
+
 Tracking system created:
 
 - `AUDIT_REPORT.md`
@@ -139,6 +144,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success.
 - `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions and AUD-012 admin SSO are tested; broader WHM TLS/staging safety remains AUD-009.
 - `app/Http/Controllers/Client/ServiceController.php`: AUD-023 free service redirect is tested; broader service order/payment/provisioning behavior remains covered by separate billing and WHM audit items.
+- `app/Http/Controllers/Client/TicketController.php`: AUD-024 close action is tested; broader ticket lifecycle and email piping remain covered by separate support/email audit items.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal and Premium DNS can update local state without external confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: `balance` vs `credit_balance` inconsistency.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed; broader domain pricing lookup remains AUD-018.
@@ -197,6 +203,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-024 - Client ticket close action returns success without changing status** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-025 - Email piping command writes nonexistent ticket `message` column** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, and AUD-023 now have focused passing tests; the next Phase 1 risk is a client-facing action that reports success without changing ticket state.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, and AUD-024 now have focused passing tests; the next Phase 1 risk is an inbound email command that writes to a nonexistent ticket column.
