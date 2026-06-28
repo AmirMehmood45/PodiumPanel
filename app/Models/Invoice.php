@@ -12,6 +12,22 @@ class Invoice extends Model implements Auditable
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        static::created(function (Invoice $invoice): void {
+            if (blank($invoice->getRawOriginal('invoice_number'))) {
+                $invoice->forceFill([
+                    'invoice_number' => static::formatInvoiceNumber((int) $invoice->id),
+                ])->saveQuietly();
+            }
+        });
+    }
+
+    public static function formatInvoiceNumber(int $id): string
+    {
+        return 'INV-' . str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+    }
+
     public function items()
     {
         return $this->hasMany(InvoiceItem::class);
@@ -53,6 +69,19 @@ class Invoice extends Model implements Auditable
             'unpaid' => $this->markUnpaid(),
             default => $this->update(['status' => $status]),
         };
+    }
+
+    public function getInvoiceNumberAttribute($value): ?string
+    {
+        if (is_string($value) && $value !== '') {
+            return $value;
+        }
+
+        if ($this->exists && $this->id) {
+            return static::formatInvoiceNumber((int) $this->id);
+        }
+
+        return $value;
     }
 
     public function getCurrencyAttribute($value)
