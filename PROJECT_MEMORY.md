@@ -144,6 +144,12 @@ AUD-028 tested:
 - Added casts/relationships for coupon, tax, quote, quote item, payment method, and user payment methods. Quote conversion/UI remains a dedicated deferred workflow, but quote models are now structurally usable.
 - Added focused regressions for coupon plus tax service order totals, taxed daily renewal invoice totals, and stored-token auto-capture requirements.
 
+AUD-029 tested:
+
+- Updated invoice, transaction, and product-pricing currency accessors to preserve stored historical currency values when present.
+- Global/default currency is now only a fallback for blank legacy rows.
+- Added a focused regression proving USD invoice, transaction, and pricing records remain USD while the current global setting is PKR.
+
 AUD-034 tested:
 
 - Backed up root-level development artifacts to `/tmp/whmcs-aud034-artifacts-20260628-075934`.
@@ -263,6 +269,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-029 - currency accessors override stored historical currency** or another remaining High/Medium item.
+Continue with **AUD-030 - fraud protection fail-open policy** or another remaining High/Medium item.
 
-Reason: AUD-001 through AUD-028, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next billing correctness risk is that invoice/transaction/product-pricing currency accessors can display historical records in the current global currency instead of their stored currency.
+Reason: AUD-001 through AUD-029, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next billing/order risk is that fraud protection can fail open when credentials or API calls are unavailable.

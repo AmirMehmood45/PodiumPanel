@@ -86,7 +86,9 @@ class Invoice extends Model implements Auditable
 
     public function getCurrencyAttribute($value)
     {
-        return \App\Models\Setting::where('key', 'currency_code')->value('value') ?? $value;
+        return filled($value)
+            ? $value
+            : (\App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD');
     }
 
     public function getSubtotalAttribute($value)

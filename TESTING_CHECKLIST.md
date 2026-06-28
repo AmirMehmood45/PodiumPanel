@@ -125,6 +125,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - 2026-06-28: AUD-022 client affiliate top navigation Blade regression passes and confirms the Affiliates link resolves to `client.affiliates.index`.
 - 2026-06-28: AUD-023 free service order regression passes and confirms free products redirect to `client.services.index`, create a service, and do not create an invoice.
 - 2026-06-28: AUD-028 billing catalog regressions pass with disposable MySQL database `whmcs_test`; coverage includes coupon plus tax invoice totals, taxed daily renewal invoices, and stored-token auto-capture requirements.
+- 2026-06-29: AUD-029 historical currency accessor regression passes with disposable MySQL database `whmcs_test`; coverage confirms stored USD invoice, transaction, and product-pricing currency values are not overridden by a PKR global setting.
 - 2026-06-28: focused feature tests can run under PHP 8.3 with disposable XAMPP MySQL database `whmcs_test`:
 
 ```bash
