@@ -44,6 +44,7 @@ Primary audit IDs:
 - AUD-013: Missing invoice number column.
 - AUD-015: Bulk invoice transaction/idempotency/provisioning issue - tested with per-invoice Stripe transaction IDs and paid-event regression.
 - AUD-016: `balance` vs `credit_balance` - tested with canonical `users.balance`, merge/drop migration, add-funds, dashboard, and bulk credit regressions.
+- AUD-018: Domain registration pricing collection - tested with priced and missing TLD order regressions.
 - AUD-028: Unused tax/coupon/quote/payment-method models.
 - AUD-029: Currency accessors override stored value.
 
