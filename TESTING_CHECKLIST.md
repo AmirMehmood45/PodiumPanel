@@ -40,6 +40,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [x] Attempt unauthorized invoice access.
 - [x] Start payment flow without marking invoice paid prematurely.
 - [x] Verify successful payment creates one transaction.
+- [x] Verify successful bulk payment creates one transaction and paid event per invoice.
 - [ ] Verify duplicate callback does not duplicate transaction or event.
 - [ ] Verify failed/cancelled payment keeps invoice unpaid.
 - [x] Verify `paid_at` is set only when payment is verified.

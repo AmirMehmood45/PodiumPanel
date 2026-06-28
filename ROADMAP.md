@@ -42,7 +42,7 @@ Primary audit IDs:
 - AUD-002: Orphan gateway flow.
 - AUD-003: Local gateway callbacks lack verification.
 - AUD-013: Missing invoice number column.
-- AUD-015: Bulk invoice transaction/idempotency/provisioning issue.
+- AUD-015: Bulk invoice transaction/idempotency/provisioning issue - tested with per-invoice Stripe transaction IDs and paid-event regression.
 - AUD-016: `balance` vs `credit_balance`.
 - AUD-028: Unused tax/coupon/quote/payment-method models.
 - AUD-029: Currency accessors override stored value.

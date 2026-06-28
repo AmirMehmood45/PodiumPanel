@@ -32,7 +32,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001, AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001 through AUD-015 except AUD-016, plus AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs or verification with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -43,6 +43,13 @@ AUD-001 tested:
 - Added `InvoicePaymentCompletionService` for verified payment completion with transaction idempotency, `paid_at` consistency, and provisioning through `ProvisioningService`.
 - Updated the prior provisioning/report regressions to exercise verified completion rather than the unsafe client form post.
 - Added client payment-start regressions for unpaid invoice non-mutation, unauthorized invoice access, and already-paid invoice rejection.
+
+AUD-015 tested:
+
+- Updated bulk Stripe success to verify session metadata, owner, payment status, amount, and payment intent before mutating invoices.
+- Bulk Stripe now records each paid invoice through `InvoicePaymentCompletionService`, giving each invoice a unique `{payment_intent}-invoice-{id}` transaction ID.
+- The shared verified payment completion path now sets `paid_at`, creates the transaction, provisions pending services, and dispatches `InvoicePaid` for each completed bulk invoice.
+- Added a bulk Stripe regression covering two invoices/services paid by one Stripe payment intent without transaction ID collision.
 
 AUD-004 tested:
 
@@ -151,8 +158,9 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 
 ## Known Risky Areas
 
-- `app/Http/Controllers/Client/InvoiceController.php`: AUD-001 removed mock payment completion from the client pay route; real gateway start/callback routing remains AUD-002/AUD-003.
-- `app/Http/Controllers/Client/PaymentController.php`: orphaned gateway implementation and unsafe local gateway callbacks.
+- `app/Http/Controllers/Client/InvoiceController.php`: AUD-001 removed mock payment completion from the client pay route; real gateway start/callback routing is covered by AUD-002/AUD-003.
+- `app/Http/Controllers/Client/PaymentController.php`: AUD-002/AUD-003 tested gateway routing and callback verification; Easypaisa still fails closed until its signed contract is implemented.
+- `app/Http/Controllers/Client/BulkInvoiceController.php`: AUD-015 bulk Stripe completion is tested; broader credit-ledger correctness remains AUD-016.
 - `app/Console/Commands/DailyAutomation.php`: AUD-005 schema/runtime safety is tested; broader automation policy and any remaining abandoned order-model cleanup remain for later billing/architecture audit work.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
@@ -220,6 +228,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-002 - Orphan gateway flow**, **AUD-003 - Local gateway callbacks lack verification**, **AUD-013 - Admin invoice `invoice_number` references missing column**, or another Phase 1/Phase 2 item.
+Continue with **AUD-016 - Credit balance split between `balance` and `credit_balance`**, **AUD-018 - Domain registration pricing collection**, or another remaining High item.
 
-Reason: AUD-001, AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 now have focused passing tests; the next payment/report risks are orphan gateway flow, local gateway callback verification, and missing invoice numbers.
+Reason: AUD-001 through AUD-015 except AUD-016, plus AUD-017, AUD-022 through AUD-025, and AUD-032 through AUD-036 now have focused passing tests or verification; the next payment risk is the split account-credit ledger.
