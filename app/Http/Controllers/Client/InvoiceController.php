@@ -3,9 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use App\Services\ProvisioningService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class InvoiceController extends Controller
 {
@@ -54,49 +52,17 @@ class InvoiceController extends Controller
             abort(403);
         }
 
+        $request->validate([
+            'gateway' => 'required|in:stripe,paypal',
+        ]);
+
         if ($invoice->status === 'paid') {
             return redirect()->back()->with('error', 'This invoice is already paid.');
         }
 
-        $gateway = $request->input('gateway');
-
-        // Setup auto-capture token (mock)
-        $user = $request->user();
-        if (!$user->stripe_id && $gateway === 'stripe') {
-            $user->stripe_id = 'cus_' . \Illuminate\Support\Str::random(14);
-            $user->save();
-        }
-
-        // Process payment
-        $invoice->markPaid();
-
-        \App\Models\Transaction::create([
-            'invoice_id' => $invoice->id,
-            'transaction_id' => 'txn_' . \Illuminate\Support\Str::random(16),
-            'gateway' => $gateway,
-            'amount' => $invoice->total,
-            'status' => 'success'
-        ]);
-
-        // Provision services associated with this order (if it's the first invoice)
-        $provisioning = app(ProvisioningService::class);
-        $invoice->loadMissing('items.service');
-
-        foreach ($invoice->items as $item) {
-            if ($item->service && $item->service->status === 'pending') {
-                try {
-                    if ($provisioning->provisionAccount($item->service)) {
-                        $item->service->update(['status' => 'active']);
-                    } else {
-                        Log::error("Provisioning failed for service #{$item->service->id}: provisioning service returned false");
-                    }
-                } catch (\Exception $e) {
-                    Log::error("Provisioning failed: " . $e->getMessage());
-                }
-            }
-        }
-
-        return redirect()->back()->with('success', 'Payment successful! Thank you.');
+        return redirect()
+            ->back()
+            ->with('error', 'Online payments are unavailable until gateway verification is configured. Please use the payment instructions on this invoice or contact support.');
     }
 
     public function download(\Illuminate\Http\Request $request, $invoice)

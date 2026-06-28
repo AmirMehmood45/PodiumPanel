@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Invoice;
 use App\Models\User;
+use App\Services\InvoicePaymentCompletionService;
+use App\Services\ProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Mockery;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -20,7 +23,7 @@ class InvoicePaidAtConsistencyTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_client_invoice_payment_sets_paid_at_and_reports_count_the_payment_month(): void
+    public function test_verified_invoice_payment_sets_paid_at_and_reports_count_the_payment_month(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-06-28 12:00:00'));
 
@@ -28,10 +31,14 @@ class InvoicePaidAtConsistencyTest extends TestCase
         $admin = $this->createAdmin();
         $invoice = $this->createUnpaidInvoice($client, 125);
 
-        $this->actingAs($client)
-            ->from(route('client.invoices.show', $invoice))
-            ->post(route('client.invoices.pay', $invoice), ['gateway' => 'stripe'])
-            ->assertRedirect(route('client.invoices.show', $invoice));
+        $provisioning = Mockery::mock(ProvisioningService::class);
+        $provisioning->shouldNotReceive('provisionAccount');
+        $this->app->instance(ProvisioningService::class, $provisioning);
+
+        $this->assertTrue(
+            app(InvoicePaymentCompletionService::class)
+                ->recordVerifiedPayment($invoice, 'stripe', 'txn_paid_at_report')
+        );
 
         $invoice = $invoice->fresh();
 

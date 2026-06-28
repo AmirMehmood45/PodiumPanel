@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\InvoicePaymentCompletionService;
 use App\Services\ProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
@@ -16,7 +17,7 @@ class ProvisioningServiceTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_invoice_payment_provisions_pending_service_via_adapter(): void
+    public function test_verified_invoice_payment_provisions_pending_service_via_adapter(): void
     {
         $user = User::factory()->create();
         $product = Product::create([
@@ -61,17 +62,49 @@ class ProvisioningServiceTest extends TestCase
 
         $this->app->instance(ProvisioningService::class, $provisioning);
 
-        $this->actingAs($user)
-            ->post(route('client.invoices.pay', $invoice), ['gateway' => 'stripe'])
-            ->assertRedirect();
+        $completed = app(InvoicePaymentCompletionService::class)
+            ->recordVerifiedPayment($invoice, 'stripe', 'txn_verified_123');
 
+        $this->assertTrue($completed);
         $this->assertSame('paid', $invoice->fresh()->status);
         $this->assertSame('active', $service->fresh()->status);
         $this->assertDatabaseHas('transactions', [
             'invoice_id' => $invoice->id,
             'gateway' => 'stripe',
             'amount' => 10,
-            'status' => 'success',
+            'status' => 'completed',
+        ]);
+    }
+
+    public function test_verified_payment_completion_is_idempotent_for_duplicate_transaction(): void
+    {
+        $user = User::factory()->create();
+        $invoice = Invoice::create([
+            'user_id' => $user->id,
+            'status' => 'unpaid',
+            'subtotal' => 10,
+            'tax' => 0,
+            'total' => 10,
+            'currency' => 'USD',
+            'due_date' => now()->toDateString(),
+        ]);
+
+        $provisioning = Mockery::mock(ProvisioningService::class);
+        $provisioning->shouldNotReceive('provisionAccount');
+
+        $this->app->instance(ProvisioningService::class, $provisioning);
+
+        $service = app(InvoicePaymentCompletionService::class);
+
+        $this->assertTrue($service->recordVerifiedPayment($invoice, 'stripe', 'txn_duplicate_safe'));
+        $this->assertFalse($service->recordVerifiedPayment($invoice->fresh(), 'stripe', 'txn_duplicate_safe'));
+
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertDatabaseCount('transactions', 1);
+        $this->assertDatabaseHas('transactions', [
+            'invoice_id' => $invoice->id,
+            'transaction_id' => 'txn_duplicate_safe',
+            'status' => 'completed',
         ]);
     }
 }
