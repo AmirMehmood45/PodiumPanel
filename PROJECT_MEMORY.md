@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 07:32:10 PKT
+Last updated: 2026-06-28 07:59:34 PKT
 
 ## What This App Is
 
@@ -22,6 +22,7 @@ User-provided run command: `cd /opt/lampp/htdocs/whmcs && /usr/bin/php8.3 artisa
 - Audit logs: OwenIt auditing package is present for selected models.
 - Backups: Spatie backup configured and scheduled.
 - Modules: `Modules/ExamplePlugin` exists as a starter/example module but is disabled in `modules_statuses.json`; AUD-033 route absence is tested.
+- Root repair/test artifacts from AUD-034 were removed from the project root after backup to `/tmp/whmcs-aud034-artifacts-20260628-075934`; absence is covered by `tests/Feature/RootArtifactCleanupTest.php`.
 
 ## Current Audit Status
 
@@ -95,6 +96,12 @@ AUD-024 tested:
 - Updated the client ticket close action to load the route-model-bound ticket, enforce owner access, set owned tickets to `closed`, and flash the same `status` key used by other client ticket actions.
 - Added feature regressions for closing an owned ticket and rejecting another client's ticket while preserving its `open` status.
 
+AUD-034 tested:
+
+- Backed up root-level development artifacts to `/tmp/whmcs-aud034-artifacts-20260628-075934`.
+- Removed `find_orphans.php`, `fix_methods.php`, `test_blade.php`, and `test_view*.html` from the project root.
+- Added a regression test that asserts those artifacts are absent from `base_path()`.
+
 Tracking system created:
 
 - `AUDIT_REPORT.md`
@@ -150,7 +157,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: `balance` vs `credit_balance` inconsistency.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed; broader domain pricing lookup remains AUD-018.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
-- `fix_methods.php`, `find_orphans.php`, `test_view*.html`, `test_blade.php`: likely non-production artifacts.
+- Root repair/test artifacts from AUD-034 are removed from the project root; backup lives outside the project root at `/tmp/whmcs-aud034-artifacts-20260628-075934`.
 
 ## Commands To Run Before Fixes
 
@@ -205,6 +212,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-034 - Root repair/test artifacts exist in project root** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-035 - Admin dashboard revenue growth is hardcoded** or another Phase 1/Phase 2 item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, and AUD-033 now have focused passing tests; the next Phase 1 risk is the leftover root repair/test artifact surface.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, and AUD-034 now have focused passing tests; the next recorded item is the hardcoded admin dashboard revenue growth placeholder.
