@@ -254,6 +254,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-026 - unused email templates** or another remaining High/Medium item.
+Continue with **AUD-028 - unused tax/coupon/quote/payment-method model/UI** or another remaining High/Medium item.
 
-Reason: AUD-001 through AUD-021, plus AUD-022 through AUD-025, AUD-027, and AUD-032 through AUD-036 now have focused passing tests or verification. The next support/email risk is that editable email templates are not used by the notification pipeline.
+Reason: AUD-001 through AUD-027, plus AUD-032 through AUD-036 now have focused passing tests or verification. The next billing completeness risk is that tax, coupon, quote, and payment-method tables/models exist without active business logic.

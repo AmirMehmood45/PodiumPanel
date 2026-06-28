@@ -80,14 +80,14 @@ Primary audit IDs:
 
 - AUD-024: Ticket close placeholder - tested.
 - AUD-025: Email piping schema mismatch - tested.
-- AUD-026: Email templates unused.
+- AUD-026: Email templates render and queue customer notifications - tested.
 - AUD-027: AI support role labeling - tested with Spatie role prompt regression.
 - Client-area checks from `TESTING_CHECKLIST.md`.
 
 Exit criteria:
 
 - Ticket lifecycle works from client and admin.
-- Email templates render and send through queued mail.
+- Email templates render and send through queued mail - done for invoice generation, staff ticket replies, and service suspensions.
 - Notification preferences are respected.
 - Inbound email parsing creates ticket replies safely.
 
