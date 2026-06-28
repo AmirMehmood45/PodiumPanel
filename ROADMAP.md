@@ -17,7 +17,7 @@ Primary audit IDs:
 - AUD-022: Wrong affiliate route name - tested with client nav Blade regression.
 - AUD-023: Wrong free-service redirect route - tested with free service order regression.
 - AUD-024: Ticket close does not close - tested with owned/unauthorized close regressions.
-- AUD-025: Email piping writes nonexistent ticket column.
+- AUD-025: Email piping writes nonexistent ticket column - tested with raw email command regressions.
 - AUD-032: Domain migration rollback is wrong.
 - AUD-033: Example plugin enabled.
 - AUD-034: Root repair/test artifacts exist.
@@ -77,7 +77,7 @@ Goal: make customer-facing workflows complete and trustworthy.
 Primary audit IDs:
 
 - AUD-024: Ticket close placeholder - tested.
-- AUD-025: Email piping schema mismatch.
+- AUD-025: Email piping schema mismatch - tested.
 - AUD-026: Email templates unused.
 - AUD-027: AI support undefined user role property.
 - Client-area checks from `TESTING_CHECKLIST.md`.
