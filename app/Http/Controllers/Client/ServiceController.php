@@ -69,6 +69,10 @@ class ServiceController extends Controller
             return redirect()->back()->with('error', 'Order declined: ' . $fraudCheck['reason']);
         }
 
+        if ($fraudCheck['requires_review'] ?? false) {
+            return redirect()->back()->with('status', 'Order held for manual review: ' . $fraudCheck['reason']);
+        }
+
         $product = \App\Models\Product::with('pricings')->findOrFail($validated['product_id']);
 
         $pricing = $product->pricings->first();

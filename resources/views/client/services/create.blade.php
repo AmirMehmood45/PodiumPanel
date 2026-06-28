@@ -5,6 +5,18 @@
 
     <div class="max-w-4xl mx-auto space-y-8">
 
+        @if(session('status'))
+        <div class="bg-emerald-50 text-emerald-700 p-4 rounded-xl border border-emerald-100 font-medium">
+            {{ session('status') }}
+        </div>
+        @endif
+
+        @if(session('error'))
+        <div class="bg-rose-50 text-rose-700 p-4 rounded-xl border border-rose-100 font-medium">
+            {{ session('error') }}
+        </div>
+        @endif
+
         <div class="text-center space-y-4 mb-12">
             <h2 class="text-3xl font-black text-slate-900 tracking-tight">Choose Your Plan</h2>
             <p class="text-lg text-slate-500">Premium hosting and domains to power your business.</p>
