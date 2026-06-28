@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 03:38:15 PKT
+Last updated: 2026-06-28 07:16:35 PKT
 
 ## What This App Is
 
@@ -31,7 +31,7 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, and AUD-017 have scoped code repairs with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, and AUD-022 have scoped code repairs with passing focused tests.
 
 ## What Has Already Been Fixed
 
@@ -79,6 +79,11 @@ AUD-017 tested:
 - Updated `tld:sync-pricing` to write `tld_pricings.extension` instead of nonexistent `tld`.
 - Normalized registrar TLD keys to lowercase dot-prefixed extensions before persistence.
 - Added command feature regressions for normalized insert and existing-row update.
+
+AUD-022 tested:
+
+- Updated the client top navigation affiliate link and active route pattern from singular `client.affiliate.*` to existing plural `client.affiliates.*`.
+- Added a Blade render regression proving authenticated client navigation resolves the Affiliates link to `client.affiliates.index`.
 
 Tracking system created:
 
@@ -186,6 +191,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-022 - Client affiliate navigation uses wrong route name** or another Phase 1 broken/orphaned code item.
+Continue with **AUD-023 - Free service order redirects to nonexistent `client.services` route** or another Phase 1 broken/orphaned code item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, and AUD-017 now have focused passing tests; the next Phase 1 risk is a direct client navigation route mismatch.
+Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, and AUD-022 now have focused passing tests; the next Phase 1 risk is another direct route-name mismatch in the client order flow.
