@@ -22,6 +22,7 @@ Primary audit IDs:
 - AUD-033: Example plugin disabled - tested with route absence regression.
 - AUD-034: Root repair/test artifacts removed - tested with root artifact absence regression.
 - AUD-035: Admin dashboard revenue growth placeholder replaced - tested with dashboard seeded-invoice regression.
+- AUD-036: Report paid date consistency - tested with paid/unpaid transition regressions.
 
 Exit criteria:
 
@@ -37,7 +38,7 @@ Goal: make invoices, transactions, credits, taxes, discounts, refunds, payment g
 
 Primary audit IDs:
 
-- AUD-001: Mock payment route marks invoices paid.
+- AUD-001: Mock payment route marks invoices paid - tested; client pay route no longer mutates invoice/payment/service state without verified completion.
 - AUD-002: Orphan gateway flow.
 - AUD-003: Local gateway callbacks lack verification.
 - AUD-013: Missing invoice number column.

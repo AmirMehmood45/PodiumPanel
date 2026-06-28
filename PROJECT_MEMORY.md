@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-28 07:59:34 PKT
+Last updated: 2026-06-28 08:22:11 PKT
 
 ## What This App Is
 
@@ -32,9 +32,17 @@ Verdict: not production ready and not a WHMCS alternative today.
 
 Current phase: **Phase 1 - Critical broken/orphaned code**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, and AUD-024 have scoped code repairs with passing focused tests.
+Open findings: AUD-001 through AUD-038 are currently Pending, Tested, or Needs Verification. AUD-001, AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 have scoped code repairs with passing focused tests.
 
 ## What Has Already Been Fixed
+
+AUD-001 tested:
+
+- Removed mock payment completion from the authenticated client invoice pay route.
+- The client pay route now validates the displayed gateway values but does not mark invoices paid, create transactions, set `paid_at`, or provision services without verified gateway completion.
+- Added `InvoicePaymentCompletionService` for verified payment completion with transaction idempotency, `paid_at` consistency, and provisioning through `ProvisioningService`.
+- Updated the prior provisioning/report regressions to exercise verified completion rather than the unsafe client form post.
+- Added client payment-start regressions for unpaid invoice non-mutation, unauthorized invoice access, and already-paid invoice rejection.
 
 AUD-004 tested:
 
@@ -143,7 +151,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 
 ## Known Risky Areas
 
-- `app/Http/Controllers/Client/InvoiceController.php`: mock payment path exposed to users.
+- `app/Http/Controllers/Client/InvoiceController.php`: AUD-001 removed mock payment completion from the client pay route; real gateway start/callback routing remains AUD-002/AUD-003.
 - `app/Http/Controllers/Client/PaymentController.php`: orphaned gateway implementation and unsafe local gateway callbacks.
 - `app/Console/Commands/DailyAutomation.php`: AUD-005 schema/runtime safety is tested; broader automation policy and any remaining abandoned order-model cleanup remain for later billing/architecture audit work.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
@@ -212,6 +220,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **AUD-001 - Mock payment route marks invoices paid**, **AUD-002 - Orphan gateway flow**, **AUD-003 - Local gateway callbacks lack verification**, or another Phase 1/Phase 2 item.
+Continue with **AUD-002 - Orphan gateway flow**, **AUD-003 - Local gateway callbacks lack verification**, **AUD-013 - Admin invoice `invoice_number` references missing column**, or another Phase 1/Phase 2 item.
 
-Reason: AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 now have focused passing tests; the next payment/report risks are unverified payment marking, orphan gateway flow, and local gateway callback verification.
+Reason: AUD-001, AUD-004, AUD-005, AUD-006, AUD-011, AUD-012, AUD-017, AUD-022, AUD-023, AUD-024, AUD-025, AUD-032, AUD-033, AUD-034, AUD-035, and AUD-036 now have focused passing tests; the next payment/report risks are orphan gateway flow, local gateway callback verification, and missing invoice numbers.
