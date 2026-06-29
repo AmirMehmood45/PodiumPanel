@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: Phase 1
+Current phase: Final coverage verification complete; next fix target is AUD-040
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -23,6 +23,7 @@ Primary audit IDs:
 - AUD-034: Root repair/test artifacts removed - tested with root artifact absence regression.
 - AUD-035: Admin dashboard revenue growth placeholder replaced - tested with dashboard seeded-invoice regression.
 - AUD-036: Report paid date consistency - tested with paid/unpaid transition regressions.
+- AUD-039: Reachable web/admin/client routes still return `501` or `Not implemented`. (Pending)
 
 Exit criteria:
 
@@ -47,10 +48,11 @@ Primary audit IDs:
 - AUD-018: Domain registration pricing collection - tested with priced and missing TLD order regressions.
 - AUD-028: Unused tax/coupon/quote/payment-method models - tested with shared tax/coupon billing calculation, stored payment method auto-capture prerequisite, quote/payment model relationships, and focused billing catalog regressions.
 - AUD-029: Currency accessors override stored value - tested with stored invoice, transaction, and product-pricing currency accessors preserved when the global currency setting changes.
+- AUD-040: Scheduled stored-payment auto-capture marks invoices paid without a verified gateway charge. (Pending - fix first)
 
 Exit criteria:
 
-- All payment state changes happen through verified, idempotent payment services.
+- All payment state changes happen through verified, idempotent payment services. AUD-040 must be fixed before this exit criterion is true.
 - Invoice totals are derived from item/tax/discount/credit rules.
 - Transactions are immutable enough for audit and reporting.
 - Reports reconcile with paid invoices.
@@ -120,12 +122,15 @@ Candidate work:
 
 - Upgrade/downgrade workflow.
 - AUD-031: Domain Premium DNS provider confirmation. (Tested)
+- AUD-041: Scheduled domain auto-renewal can renew registrar domains before invoice/payment policy. (Pending)
+- AUD-042: Domain DNS/contact/privacy/nameserver write paths still report success with dummy registrar credentials. (Pending)
 - Domain lifecycle polish: renewals, transfer status, DNS/contacts/privacy/Premium DNS accuracy.
 - Better reports and exports.
 - Staff dashboards and operational queues.
 - Client UX for invoices, services, domains, support, and notifications.
 - Backup restore drills.
 - Fraud/manual review queue.
+- AUD-043: Public API routes still share web controllers and lack stable JSON contracts. (Pending)
 - Public API contract review and documentation beyond the AUD-021 implemented endpoints.
 
 Exit criteria:
@@ -133,3 +138,17 @@ Exit criteria:
 - App can be honestly positioned as a WHMCS alternative for the specific business scope.
 - Production runbooks exist for payments, domains, WHM, backups, and incident response.
 - Critical and High audit findings are Fixed, Tested, and Verified or explicitly Deferred with business sign-off.
+
+## Final Coverage Verification Addendum
+
+Added on 2026-06-30 after comparing tracking files against routes, controllers, models, migrations, database status, views, middleware, commands, services, WHM/cPanel, registrar/domain, payment, email, admin, and client areas.
+
+New pending IDs:
+
+- AUD-039: route/controller placeholders still exposed.
+- AUD-040: scheduled stored-payment auto-capture is not gateway-verified.
+- AUD-041: scheduled domain auto-renewal can bypass billing/payment policy.
+- AUD-042: auxiliary registrar writes can return dummy success.
+- AUD-043: remaining public API routes need contract separation/review.
+
+Next issue to fix: **AUD-040**.

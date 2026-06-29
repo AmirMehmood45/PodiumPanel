@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-29 00:30:51 PKT
+Last updated: 2026-06-30 final coverage verification PKT
 
 ## What This App Is
 
@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **Phase 1 - Critical broken/orphaned code**.
+Current phase: **Final coverage verification complete; next fix target AUD-040**.
 
-Open findings: AUD-001 through AUD-038 are currently Pending, Tested, Verified, Needs Verification, or Reconciled. AUD-001 through AUD-038 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks.
+Open findings: AUD-001 through AUD-043 are tracked. AUD-001 through AUD-038 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039 through AUD-043 were added during final coverage verification and are Pending.
 
 ## What Has Already Been Fixed
 
@@ -199,6 +199,22 @@ Tracking system created:
 - `ROADMAP.md`
 - `.gitignore` safety update
 
+Final coverage verification added on 2026-06-30:
+
+- AUD-039: reachable web/admin/client/API routes still return `501` or `Not implemented`, including client invoice download, admin client CRUD placeholders, product/server/knowledgebase show placeholders, admin ticket CRUD placeholders, and client service upgrade.
+- AUD-040: `whmcs:daily` stored-payment auto-capture checks for a Stripe token but still marks invoices paid and creates a successful transaction without a verified gateway charge. This is the next recommended fix.
+- AUD-041: scheduled `domains:process-renewals` calls registrar renewal for auto-renew domains before creating/collecting a renewal invoice or applying a prepaid-credit policy.
+- AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers still return success with dummy registrar credentials.
+- AUD-043: public API routes still share web controllers and lack stable JSON contracts; some use mismatched route parameter names or route to placeholder behavior such as service upgrade.
+
+Verification commands run during final coverage audit:
+
+- `git status --short` was clean before documentation updates.
+- `/usr/bin/php8.3 artisan route:list --except-vendor` passed and showed 205 registered routes, including the newly documented placeholder route surface.
+- `/usr/bin/php8.3 artisan schedule:list` passed and confirmed `domains:process-renewals`, `whmcs:daily`, backups, TLD sync, domain sync, uptime, and currency schedules.
+- `/usr/bin/php8.3 artisan migrate:status` passed and showed all migrations as `Ran`.
+
+
 ## What Must Not Be Touched Without Explicit Plan
 
 - Production-like invoice, transaction, user, client service, server, domain, ticket, audit, and migration data.
@@ -248,6 +264,10 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal failures and AUD-031 Premium DNS provider-confirmation behavior are tested; Premium DNS no longer updates local state without service confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: AUD-016 standardized account credit on `users.balance`; production migration still needs a DB backup because it drops `users.credit_balance`.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed and AUD-018 client domain orders now consume synced pricing through the keyed pricing lookup.
+- `app/Console/Commands/DailyAutomation.php`: AUD-040 remains Pending because stored-payment auto-capture is token-gated but not gateway-charge verified.
+- `app/Console/Commands/ProcessDomainRenewals.php`: AUD-041 remains Pending because scheduled domain renewal can call the registrar before invoice/payment policy.
+- `app/Services/DomainRegistrationService.php`: AUD-042 remains Pending for auxiliary DNS/contact/privacy/nameserver dummy-success writes; AUD-008 only covered register/transfer/renew fail-closed behavior.
+- `routes/api.php`: AUD-043 remains Pending for public API contract separation and route-model/JSON behavior.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
 - Root repair/test artifacts from AUD-034 are removed from the project root; backup lives outside the project root at `/tmp/whmcs-aud034-artifacts-20260628-075934`.
 
@@ -304,6 +324,6 @@ npm run build
 
 ## Next Recommended Task
 
-Continue with **production-readiness items after AUD-038**; local schema/migration drift is reconciled.
+Fix **AUD-040** first.
 
-Reason: AUD-038 now has clean local migration history, no pending migrations, and an empty normalized schema diff against a fresh migration-built reference. Remaining production work should start with a production backup/staging dry run, then move to unresolved payment/security readiness items.
+Reason: it is Critical and can mark invoices paid without an actual verified gateway charge during scheduled automation. After AUD-040, address AUD-041 and AUD-042 before broader API polish.

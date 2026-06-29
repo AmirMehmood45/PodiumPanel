@@ -116,6 +116,22 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] Record commit hash in `FIX_LOG.md`.
 - [ ] Report remaining risk and next safe step.
 
+
+## Final Coverage Verification Checks Added 2026-06-30
+
+- [ ] AUD-039: Assert no registered production route returns `501` or placeholder `Not implemented` for normal web/admin/client/API actions.
+- [ ] AUD-040: Assert stored-payment auto-capture does not mark an invoice paid unless a gateway charge/capture is verified.
+- [ ] AUD-041: Assert scheduled domain renewal alerts do not renew domains before verified payment or explicit prepaid-credit policy.
+- [ ] AUD-042: Assert registrar DNS/contact/privacy/nameserver writes fail closed outside local/testing when credentials are dummy/missing.
+- [ ] AUD-043: Assert public API routes return stable JSON contracts or are not published.
+
+Current verification notes:
+
+- 2026-06-30: `/usr/bin/php8.3 artisan route:list --except-vendor` passed and showed 205 routes, including route surfaces now assigned to AUD-039 and AUD-043.
+- 2026-06-30: `/usr/bin/php8.3 artisan schedule:list` passed and confirmed scheduled `domains:process-renewals` and `whmcs:daily`, which are now assigned to AUD-041 and AUD-040 for remaining safety issues.
+- 2026-06-30: `/usr/bin/php8.3 artisan migrate:status` passed and showed all migrations as `Ran`.
+- 2026-06-30: `/usr/bin/php8.3 artisan test` passed after documentation updates with 115 tests and 497 assertions.
+
 ## Current Local Test Environment Notes
 
 - 2026-06-28: `/usr/bin/php8.3` has `pdo_mysql` but not `pdo_sqlite`; `phpunit.xml` now defaults to MySQL database `whmcs_test` over the XAMPP socket.
