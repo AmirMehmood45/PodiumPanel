@@ -83,7 +83,7 @@ D = Not required for this product
 
 | Capability | Current state | Category | Notes / Audit link |
 |---|---|---:|---|
-| Billing engine | Partial | A | Billing service exists, but AUD-040, AUD-045, refunds, invoices, and lifecycle consistency remain. |
+| Billing engine | Partial | A | Billing service exists and AUD-040 is fixed post-audit, but AUD-045, refunds, invoices, and lifecycle consistency remain. |
 | Recurring invoices | Partial/Risky | A | Service renewal invoices exist; cron policy and overlap risks remain. |
 | Credit balance | Partial/Risky | A | Ledger merged to `users.balance`; bulk credit payment bypass remains AUD-045. |
 | Refunds | Partial | A | Local manual refund exists; gateway-level refund execution and partial refund lifecycle need completion. |
@@ -98,7 +98,7 @@ D = Not required for this product
 | Team permissions | Partial | B | Spatie roles and sub-account permissions exist; granular admin workflow permissions need expansion. |
 | API completeness | Partial/Risky | A | AUD-043: mixed web/API controllers and unstable contracts. |
 | Webhooks/hooks | Missing | B | WHMCS has hooks for internal events; this app has Laravel events but no customer-facing webhook platform. |
-| Payment gateway framework | Partial/Risky | A | Stripe/PayPal/JazzCash/Easypaisa code exists but no mature gateway abstraction; AUD-040 applies. |
+| Payment gateway framework | Partial/Risky | A | Stripe/PayPal/JazzCash/Easypaisa code exists and AUD-040 is fixed post-audit, but no mature gateway abstraction exists yet. |
 | Module framework | Minimal | B | Starter module support exists but no production module lifecycle/marketplace/API. |
 | Provisioning framework | Partial | A | WHM adapter exists; no generalized module framework for DirectAdmin/Plesk/etc. |
 | cPanel/WHM | Partial | A | Main target exists; needs staging validation and safer automation policy. |
@@ -178,7 +178,7 @@ Gaps:
 - AUD-047: production security defaults are not enforced by deployment config.
 - CSP still permits `unsafe-inline` and `unsafe-eval`.
 - API routes need stable authorization and JSON error contracts.
-- Registrar dummy writes and unverified auto-capture are security/financial integrity risks.
+- Registrar dummy writes remain a security/financial integrity risk; unverified stored-payment auto-capture was fixed post-audit under AUD-040.
 - Sensitive lifecycle operations need complete audit logging and alerting.
 - Compliance posture is immature: PCI scope, GDPR/data export/delete, retention, security policy, and incident response are not documented.
 

@@ -132,7 +132,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 Current verification notes:
 
 - 2026-06-30: `/usr/bin/php8.3 artisan route:list --except-vendor` passed and showed 205 routes, including route surfaces now assigned to AUD-039 and AUD-043.
-- 2026-06-30: `/usr/bin/php8.3 artisan schedule:list` passed and confirmed scheduled `domains:process-renewals` and `whmcs:daily`, which are now assigned to AUD-041 and AUD-040 for remaining safety issues.
+- 2026-06-30: `/usr/bin/php8.3 artisan schedule:list` passed and confirmed scheduled `domains:process-renewals` and `whmcs:daily`; `domains:process-renewals` remains assigned to AUD-041, while `whmcs:daily` stored-payment auto-capture was fixed under AUD-040.
 - 2026-06-30: `/usr/bin/php8.3 artisan migrate:status` passed and showed all migrations as `Ran`.
 - 2026-06-30: `/usr/bin/php8.3 artisan test` passed after documentation updates with 115 tests and 497 assertions.
 - 2026-06-30 final enterprise audit: `composer audit --no-interaction` reported three medium advisories affecting installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0; now tracked as AUD-044.

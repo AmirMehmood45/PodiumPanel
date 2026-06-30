@@ -355,6 +355,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-040** first.
+Fix **AUD-045** next.
 
-Reason: it is Critical and can mark invoices paid without an actual verified gateway charge during scheduled automation. After AUD-040, address AUD-041 and AUD-042 before broader API polish.
+Reason: AUD-040 is fixed and tested, but bulk account-credit invoice payment still bypasses `InvoicePaymentCompletionService` and paid listeners. After AUD-045, address AUD-041 and AUD-042 before broader API polish.
