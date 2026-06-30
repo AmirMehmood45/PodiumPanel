@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-30 final coverage verification PKT
+Last updated: 2026-06-30 final enterprise readiness audit PKT
 
 ## What This App Is
 
@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **Final coverage verification complete; next fix target AUD-040**.
+Current phase: **Final enterprise readiness audit complete; next fix target AUD-040**.
 
-Open findings: AUD-001 through AUD-043 are tracked. AUD-001 through AUD-038 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039 through AUD-043 were added during final coverage verification and are Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039 through AUD-043 remain Pending from final coverage verification. AUD-044 through AUD-047 were added during final enterprise readiness audit and are Pending.
 
 ## What Has Already Been Fixed
 
@@ -214,6 +214,28 @@ Verification commands run during final coverage audit:
 - `/usr/bin/php8.3 artisan schedule:list` passed and confirmed `domains:process-renewals`, `whmcs:daily`, backups, TLD sync, domain sync, uptime, and currency schedules.
 - `/usr/bin/php8.3 artisan migrate:status` passed and showed all migrations as `Ran`.
 
+Final enterprise readiness audit completed on 2026-06-30:
+
+- Report created at `ENTERPRISE_READINESS_AUDIT.md`.
+- Enterprise readiness score: 38/100.
+- Production readiness decision: not production ready and not ready to market as a commercial WHMCS alternative.
+- No regression was found in already-tested AUD-001 through AUD-038 during this pass.
+- AUD-039 through AUD-043 remain unresolved despite the user's premise that all current findings were fixed.
+- AUD-044: `composer audit` reports medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0.
+- AUD-045: bulk account-credit invoice payment bypasses `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle.
+- AUD-046: scheduled automation lacks overlap protection, chunking, and single-server safety.
+- AUD-047: production security defaults are not enforced by deployment configuration.
+
+Verification commands run during final enterprise readiness audit:
+
+- `git status --short` was clean before documentation updates.
+- `/usr/bin/php8.3 artisan route:list --except-vendor` passed and showed 205 registered routes.
+- `/usr/bin/php8.3 artisan schedule:list` passed and showed the scheduled automation surface.
+- `/usr/bin/php8.3 artisan migrate:status` passed and showed all migrations as `Ran`.
+- PHP lint across `app`, `database/migrations`, `routes`, and `tests` passed.
+- `composer audit --no-interaction` failed with three medium advisories, now tracked as AUD-044.
+- `npm audit --omit=dev --json` reported zero production npm vulnerabilities.
+- `/usr/bin/php8.3 artisan test` passed with 115 tests and 497 assertions.
 
 ## What Must Not Be Touched Without Explicit Plan
 

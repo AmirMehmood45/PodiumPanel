@@ -124,6 +124,10 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] AUD-041: Assert scheduled domain renewal alerts do not renew domains before verified payment or explicit prepaid-credit policy.
 - [ ] AUD-042: Assert registrar DNS/contact/privacy/nameserver writes fail closed outside local/testing when credentials are dummy/missing.
 - [ ] AUD-043: Assert public API routes return stable JSON contracts or are not published.
+- [ ] AUD-044: Assert `composer audit --no-interaction` reports no dependency advisories.
+- [ ] AUD-045: Assert bulk account-credit invoice payment uses the same paid lifecycle as verified gateway payments, including listener side effects and duplicate-submit protection.
+- [ ] AUD-046: Assert scheduled commands use overlap/single-server safeguards where applicable and process large datasets in chunks or queued jobs.
+- [ ] AUD-047: Assert production deployment configuration fails unsafe defaults such as debug mode, local environment, unencrypted sessions, insecure cookies, debug logs, and missing backup encryption.
 
 Current verification notes:
 
@@ -131,6 +135,11 @@ Current verification notes:
 - 2026-06-30: `/usr/bin/php8.3 artisan schedule:list` passed and confirmed scheduled `domains:process-renewals` and `whmcs:daily`, which are now assigned to AUD-041 and AUD-040 for remaining safety issues.
 - 2026-06-30: `/usr/bin/php8.3 artisan migrate:status` passed and showed all migrations as `Ran`.
 - 2026-06-30: `/usr/bin/php8.3 artisan test` passed after documentation updates with 115 tests and 497 assertions.
+- 2026-06-30 final enterprise audit: `composer audit --no-interaction` reported three medium advisories affecting installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0; now tracked as AUD-044.
+- 2026-06-30 final enterprise audit: `npm audit --omit=dev --json` reported zero production npm vulnerabilities.
+- 2026-06-30 final enterprise audit: PHP lint across `app`, `database/migrations`, `routes`, and `tests` passed.
+- 2026-06-30 final enterprise audit: `/usr/bin/php8.3 artisan test` passed with 115 tests and 497 assertions.
+- 2026-06-30 final enterprise audit: report created at `ENTERPRISE_READINESS_AUDIT.md`; readiness score is 38/100 and production decision is not ready.
 
 ## Current Local Test Environment Notes
 

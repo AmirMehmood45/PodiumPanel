@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: Final coverage verification complete; next fix target is AUD-040
+Current phase: Final enterprise readiness audit complete; next fix target is AUD-040
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -49,6 +49,7 @@ Primary audit IDs:
 - AUD-028: Unused tax/coupon/quote/payment-method models - tested with shared tax/coupon billing calculation, stored payment method auto-capture prerequisite, quote/payment model relationships, and focused billing catalog regressions.
 - AUD-029: Currency accessors override stored value - tested with stored invoice, transaction, and product-pricing currency accessors preserved when the global currency setting changes.
 - AUD-040: Scheduled stored-payment auto-capture marks invoices paid without a verified gateway charge. (Pending - fix first)
+- AUD-045: Bulk account-credit invoice payment bypasses verified payment completion and paid listeners. (Pending)
 
 Exit criteria:
 
@@ -105,6 +106,8 @@ Primary audit IDs:
 - AUD-009: WHM TLS, if not completed.
 - AUD-010/AUD-037 verification work. (Verified)
 - AUD-038 live schema/data verification. (Reconciled locally)
+- AUD-044: Composer dependencies include known security advisories in Guzzle packages. (Pending)
+- AUD-047: Production security defaults are not enforced by deployment configuration. (Pending)
 
 Exit criteria:
 
@@ -113,6 +116,21 @@ Exit criteria:
 - Admin actions are CSRF-protected, audited, and authorized.
 - Secrets/logs/backups/uploads are not tracked.
 - DB/backup/scheduler status is verified; AUD-038 local schema drift is reconciled, with production backup/staging dry run still required before production DB changes.
+
+## Phase 5.5: Operations and Scalability
+
+Goal: make scheduled automation, queues, exports, and provider calls reliable at commercial scale.
+
+Primary audit IDs:
+
+- AUD-046: Scheduled automation lacks overlap protection, chunking, and single-server safety. (Pending)
+
+Exit criteria:
+
+- Scheduled commands use overlap/single-server safeguards appropriate to deployment topology.
+- Large datasets are processed with chunking, cursors, or queued jobs.
+- External provider calls are idempotent, retried safely, and observable.
+- Queue workers, failed jobs, and cron runbooks are documented and tested.
 
 ## Phase 6: WHMCS-Level Polish
 
@@ -150,5 +168,20 @@ New pending IDs:
 - AUD-041: scheduled domain auto-renewal can bypass billing/payment policy.
 - AUD-042: auxiliary registrar writes can return dummy success.
 - AUD-043: remaining public API routes need contract separation/review.
+
+## Final Enterprise Readiness Audit Addendum
+
+Added on 2026-06-30 in `ENTERPRISE_READINESS_AUDIT.md`.
+
+Enterprise decision: not production ready and not ready to market as a commercial WHMCS alternative.
+
+Enterprise readiness score: 38/100.
+
+Additional pending IDs:
+
+- AUD-044: Composer dependency advisories in installed Guzzle packages.
+- AUD-045: account-credit payment lifecycle bypass.
+- AUD-046: scheduled automation scaling/overlap risk.
+- AUD-047: production security defaults not enforced by deployment configuration.
 
 Next issue to fix: **AUD-040**.
