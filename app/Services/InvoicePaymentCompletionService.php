@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Events\InvoicePaid;
 use App\Models\Invoice;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class InvoicePaymentCompletionService
 {
@@ -56,11 +58,62 @@ class InvoicePaymentCompletionService
         }
 
         $invoice = $invoice->fresh(['items.service']);
+        $this->completePaidLifecycle($invoice);
+
+        return true;
+    }
+
+    public function recordAccountCreditPayment(Invoice $invoice, User $user): bool
+    {
+        $completed = DB::transaction(function () use ($invoice, $user): bool {
+            $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+
+            if ($invoice->user_id !== $user->id || $invoice->status === 'paid') {
+                return false;
+            }
+
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ((float) $user->balance < (float) $invoice->total) {
+                return false;
+            }
+
+            $user->decrement('balance', $invoice->total);
+            $invoice->markPaid();
+
+            Transaction::create([
+                'user_id' => $invoice->user_id,
+                'invoice_id' => $invoice->id,
+                'gateway' => 'credit',
+                'transaction_id' => $this->creditTransactionId($invoice),
+                'amount' => $invoice->total,
+                'currency' => $invoice->currency,
+                'status' => 'completed',
+            ]);
+
+            return true;
+        });
+
+        if (!$completed) {
+            return false;
+        }
+
+        $invoice = $invoice->fresh(['items.service']);
+        $this->completePaidLifecycle($invoice);
+
+        return true;
+    }
+
+    private function completePaidLifecycle(Invoice $invoice): void
+    {
         $this->provisionPendingServices($invoice);
 
         event(new InvoicePaid($invoice));
+    }
 
-        return true;
+    private function creditTransactionId(Invoice $invoice): string
+    {
+        return 'CREDIT-' . $invoice->id . '-' . Str::uuid();
     }
 
     private function provisionPendingServices(Invoice $invoice): void

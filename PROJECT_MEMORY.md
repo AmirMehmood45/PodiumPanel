@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-040 fixed and tested; next fix target AUD-045**.
+Current phase: **AUD-045 fixed and tested; next fix target AUD-041**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038 and AUD-040 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039, AUD-041, AUD-042, and AUD-043 remain Pending from final coverage verification. AUD-044 through AUD-047 were added during final enterprise readiness audit and are Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038, AUD-040, and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039, AUD-041, AUD-042, and AUD-043 remain Pending from final coverage verification. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
 
 ## What Has Already Been Fixed
 
@@ -231,7 +231,7 @@ Final enterprise readiness audit completed on 2026-06-30:
 - No regression was found in already-tested AUD-001 through AUD-038 during this pass.
 - AUD-039 through AUD-043 remain unresolved despite the user's premise that all current findings were fixed.
 - AUD-044: `composer audit` reports medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0.
-- AUD-045: bulk account-credit invoice payment bypasses `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle.
+- AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
 - AUD-046: scheduled automation lacks overlap protection, chunking, and single-server safety.
 - AUD-047: production security defaults are not enforced by deployment configuration.
 
@@ -355,6 +355,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-045** next.
+Fix **AUD-041** next.
 
-Reason: AUD-040 is fixed and tested, but bulk account-credit invoice payment still bypasses `InvoicePaymentCompletionService` and paid listeners. After AUD-045, address AUD-041 and AUD-042 before broader API polish.
+Reason: AUD-040 and AUD-045 are fixed and tested, but scheduled domain renewal can still call the registrar before verified billing/payment policy. After AUD-041, address AUD-042 before broader API polish.

@@ -24,16 +24,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(ClientService::class, ClientServicePolicy::class);
 
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\InvoicePaid::class,
-            \App\Listeners\ProvisionHostingAccount::class
-        );
-
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\InvoicePaid::class,
-            \App\Listeners\RegisterPaidDomain::class
-        );
-
         // API Rate Limiting (Redis Backed)
         \Illuminate\Support\Facades\RateLimiter::for('api', function (\Illuminate\Http\Request $request) {
             return \Illuminate\Cache\RateLimiting\Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

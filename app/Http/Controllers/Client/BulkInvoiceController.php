@@ -64,24 +64,19 @@ class BulkInvoiceController extends Controller
                 return back()->with('error', 'Insufficient account balance.');
             }
 
-            $user->balance -= $total;
-            $user->save();
+            $completed = 0;
 
             foreach ($invoices as $invoice) {
-                $invoice->markPaid();
-
-                \App\Models\Transaction::create([
-                    'invoice_id' => $invoice->id,
-                    'user_id' => $user->id,
-                    'gateway' => 'credit',
-                    'transaction_id' => 'CREDIT-' . uniqid(),
-                    'amount' => $invoice->total,
-                    'currency' => $invoice->currency,
-                    'status' => 'completed'
-                ]);
+                if ($this->payments->recordAccountCreditPayment($invoice, $user)) {
+                    $completed++;
+                }
             }
 
-            return redirect()->route('client.invoices.index')->with('success', 'Invoices paid successfully using account credit.');
+            if ($completed > 0) {
+                return redirect()->route('client.invoices.index')->with('success', 'Invoices paid successfully using account credit.');
+            }
+
+            return redirect()->route('client.invoices.index')->with('error', 'No invoices were paid using account credit.');
         }
 
         if ($request->gateway === 'stripe') {

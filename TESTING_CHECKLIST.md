@@ -125,7 +125,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] AUD-042: Assert registrar DNS/contact/privacy/nameserver writes fail closed outside local/testing when credentials are dummy/missing.
 - [ ] AUD-043: Assert public API routes return stable JSON contracts or are not published.
 - [ ] AUD-044: Assert `composer audit --no-interaction` reports no dependency advisories.
-- [ ] AUD-045: Assert bulk account-credit invoice payment uses the same paid lifecycle as verified gateway payments, including listener side effects and duplicate-submit protection.
+- [x] AUD-045: Assert bulk account-credit invoice payment uses the same paid lifecycle as verified gateway payments, including listener side effects and duplicate-submit protection.
 - [ ] AUD-046: Assert scheduled commands use overlap/single-server safeguards where applicable and process large datasets in chunks or queued jobs.
 - [ ] AUD-047: Assert production deployment configuration fails unsafe defaults such as debug mode, local environment, unencrypted sessions, insecure cookies, debug logs, and missing backup encryption.
 
@@ -141,6 +141,7 @@ Current verification notes:
 - 2026-06-30 final enterprise audit: `/usr/bin/php8.3 artisan test` passed with 115 tests and 497 assertions.
 - 2026-06-30 final enterprise audit: report created at `ENTERPRISE_READINESS_AUDIT.md`; readiness score is 38/100 and production decision is not ready.
 - 2026-06-30 AUD-040 repair: stored-payment auto-capture now uses a mockable Stripe stored-payment charge service plus `InvoicePaymentCompletionService`; focused billing catalog suite passed with 5 tests/30 assertions, related payment/provisioning suites passed with 17 tests/103 assertions, and full suite passed with 117 tests/509 assertions.
+- 2026-06-30 AUD-045 repair: bulk account-credit invoice payment now uses `InvoicePaymentCompletionService`; focused credit ledger suite passed with 6 tests/40 assertions, related billing/payment lifecycle suite passed with 16 tests/107 assertions, and full suite passed with 119 tests/529 assertions.
 
 ## Current Local Test Environment Notes
 

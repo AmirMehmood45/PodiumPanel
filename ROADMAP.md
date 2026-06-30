@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: AUD-040 fixed and tested; next fix target is AUD-045
+Current phase: AUD-045 fixed and tested; next fix target is AUD-041
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -49,11 +49,11 @@ Primary audit IDs:
 - AUD-028: Unused tax/coupon/quote/payment-method models - tested with shared tax/coupon billing calculation, stored payment method auto-capture prerequisite, quote/payment model relationships, and focused billing catalog regressions.
 - AUD-029: Currency accessors override stored value - tested with stored invoice, transaction, and product-pricing currency accessors preserved when the global currency setting changes.
 - AUD-040: Scheduled stored-payment auto-capture marks invoices paid without a verified gateway charge. (Tested)
-- AUD-045: Bulk account-credit invoice payment bypasses verified payment completion and paid listeners. (Pending - fix next)
+- AUD-045: Bulk account-credit invoice payment bypasses verified payment completion and paid listeners. (Tested)
 
 Exit criteria:
 
-- All payment state changes happen through verified, idempotent payment services. AUD-045 must be fixed before this exit criterion is true.
+- All payment state changes happen through verified, idempotent payment services. Domain renewal billing/payment policy remains tracked under AUD-041.
 - Invoice totals are derived from item/tax/discount/credit rules.
 - Transactions are immutable enough for audit and reporting.
 - Reports reconcile with paid invoices.
@@ -180,8 +180,8 @@ Enterprise readiness score: 38/100.
 Additional pending IDs:
 
 - AUD-044: Composer dependency advisories in installed Guzzle packages.
-- AUD-045: account-credit payment lifecycle bypass.
+- AUD-045: account-credit payment lifecycle bypass. (Tested)
 - AUD-046: scheduled automation scaling/overlap risk.
 - AUD-047: production security defaults not enforced by deployment configuration.
 
-Next issue to fix: **AUD-045**.
+Next issue to fix: **AUD-041**.

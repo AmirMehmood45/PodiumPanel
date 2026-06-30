@@ -37,7 +37,7 @@ New findings added by this enterprise audit:
 | ID | Severity | Title |
 |---|---:|---|
 | AUD-044 | Medium | Composer dependencies include known security advisories in Guzzle packages. |
-| AUD-045 | High | Bulk account-credit invoice payment bypasses the verified payment completion service and paid listeners. |
+| AUD-045 | High | Fixed after audit on 2026-06-30. Bulk account-credit invoice payment now uses the shared payment completion and paid listener lifecycle. |
 | AUD-046 | High | Scheduled automation lacks overlap protection, chunking, and single-server safety. |
 | AUD-047 | Medium | Production security defaults are not enforced by deployment configuration. |
 
@@ -83,9 +83,9 @@ D = Not required for this product
 
 | Capability | Current state | Category | Notes / Audit link |
 |---|---|---:|---|
-| Billing engine | Partial | A | Billing service exists and AUD-040 is fixed post-audit, but AUD-045, refunds, invoices, and lifecycle consistency remain. |
+| Billing engine | Partial | A | Billing service exists and AUD-040/AUD-045 are fixed post-audit, but refunds, invoices, and broader lifecycle consistency remain. |
 | Recurring invoices | Partial/Risky | A | Service renewal invoices exist; cron policy and overlap risks remain. |
-| Credit balance | Partial/Risky | A | Ledger merged to `users.balance`; bulk credit payment bypass remains AUD-045. |
+| Credit balance | Partial | A | Ledger merged to `users.balance`; bulk credit payments now use the shared paid lifecycle after AUD-045. |
 | Refunds | Partial | A | Local manual refund exists; gateway-level refund execution and partial refund lifecycle need completion. |
 | Partial payments | Missing/unclear | B | No mature partial payment workflow beyond account credit concepts. |
 | Tax engine | Partial | B | Basic tax rules exist; jurisdiction, VAT/GST, exemptions, reverse charge, and invoice snapshots are limited. |
@@ -134,7 +134,7 @@ Critical blockers before commercial release:
 - [ ] Fix AUD-042: registrar writes must fail closed outside local/testing with dummy or missing credentials.
 - [ ] Fix AUD-039: no production-visible route should return `501` or "Not implemented".
 - [ ] Fix AUD-043: split public API contracts from web controllers or remove unsupported API routes.
-- [ ] Fix AUD-045: account-credit payments must use the same paid lifecycle as gateway payments.
+- [x] Fix AUD-045: account-credit payments must use the same paid lifecycle as gateway payments.
 - [ ] Fix AUD-046: scheduled jobs must be chunked, overlap-safe, and deployment-safe.
 - [ ] Upgrade vulnerable Composer packages from AUD-044.
 - [ ] Define and test production deployment configuration from AUD-047.
@@ -202,6 +202,6 @@ Gaps:
 
 Decision: Not production ready. Not ready to market as a commercial WHMCS alternative.
 
-The application has useful foundations and several previously fixed items remain tested, but it still has Critical and High release blockers in billing automation, domain renewals, registrar writes, API contracts, visible placeholders, dependency advisories, account-credit lifecycle, cron reliability, deployment hardening, and WHMCS-level product completeness.
+The application has useful foundations and several previously fixed items remain tested, but it still has Critical and High release blockers in billing automation, domain renewals, registrar writes, API contracts, visible placeholders, dependency advisories, cron reliability, deployment hardening, and WHMCS-level product completeness.
 
 Do not onboard paying customers until all Category A checklist items are fixed, tested, documented, and verified in staging with real sandbox providers.
