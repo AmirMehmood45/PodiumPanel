@@ -22,12 +22,12 @@ Result: the premise that all current audit findings are fixed is not supported b
 
 Previously fixed items AUD-001 through AUD-038 were rechecked by source inspection, route/schedule/migration verification, PHP lint, dependency scans, and the full test suite. No clear regression was found in the already-tested fixes from AUD-001 through AUD-038.
 
-However, AUD-039 through AUD-043 are still present and remain Pending in `AUDIT_REPORT.md`. They were not regressions from fixed code; they are unresolved tracked findings:
+However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30; the other findings listed here remain open unless later tracking says otherwise.
 
 | ID | Current verification |
 |---|---|
 | AUD-039 | Still present. Route list exposes controller methods that abort with `501` or return "Not implemented". |
-| AUD-040 | Still present. `DailyAutomation` still calls `markPaid()` and creates a synthetic Stripe transaction without gateway capture verification. |
+| AUD-040 | Fixed after audit on 2026-06-30. `DailyAutomation` now requires a verified Stripe stored-payment charge and routes completion through `InvoicePaymentCompletionService`. |
 | AUD-041 | Still present. `domains:process-renewals` still calls registrar renewal before verified billing/payment policy. |
 | AUD-042 | Still present. Auxiliary registrar write methods still return success with dummy credentials. |
 | AUD-043 | Still present. Public API routes still point to Blade/redirect-oriented web controllers and mixed parameter contracts. |
@@ -129,7 +129,7 @@ D = Not required for this product
 
 Critical blockers before commercial release:
 
-- [ ] Fix AUD-040: no scheduled stored-payment invoice can be marked paid without verified gateway capture.
+- [x] Fix AUD-040: no scheduled stored-payment invoice can be marked paid without verified gateway capture.
 - [ ] Fix AUD-041: domain renewals must be invoice/payment driven.
 - [ ] Fix AUD-042: registrar writes must fail closed outside local/testing with dummy or missing credentials.
 - [ ] Fix AUD-039: no production-visible route should return `501` or "Not implemented".

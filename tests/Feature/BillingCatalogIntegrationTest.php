@@ -8,9 +8,12 @@ use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductPricing;
+use App\Models\Transaction;
 use App\Models\TaxRule;
 use App\Models\User;
 use App\Services\ProvisioningService;
+use App\Services\StoredPaymentChargeResult;
+use App\Services\StripeStoredPaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
@@ -89,7 +92,7 @@ class BillingCatalogIntegrationTest extends TestCase
         $this->assertEquals(43.30, $invoice->total);
     }
 
-    public function test_daily_auto_capture_requires_stored_payment_method_token(): void
+    public function test_daily_auto_capture_requires_successful_stored_payment_charge(): void
     {
         $userWithoutToken = User::factory()->create(['stripe_id' => 'cus_without_token']);
         $invoiceWithoutToken = $this->createDueInvoice($userWithoutToken, 25);
@@ -105,20 +108,113 @@ class BillingCatalogIntegrationTest extends TestCase
             'is_default' => true,
         ]);
 
+        config(['services.stripe.secret' => 'sk_test_auto_capture']);
+
+        $stripe = Mockery::mock(StripeStoredPaymentService::class);
+        $stripe->shouldReceive('chargeInvoice')
+            ->once()
+            ->with(
+                Mockery::on(fn (Invoice $invoice) => $invoice->is($invoiceWithToken)),
+                Mockery::on(fn (PaymentMethod $method) => $method->token === 'pm_card_visa'),
+                'sk_test_auto_capture',
+            )
+            ->andReturn(StoredPaymentChargeResult::failure('card declined'));
+
+        $this->app->instance(StripeStoredPaymentService::class, $stripe);
         $this->app->instance(ProvisioningService::class, Mockery::mock(ProvisioningService::class));
 
         $this->artisan('whmcs:daily')
-            ->expectsOutputToContain("Auto-Captured Payment for Invoice #{$invoiceWithToken->id}")
+            ->expectsOutputToContain("Failed to auto-capture Invoice #{$invoiceWithToken->id}: card declined")
             ->assertExitCode(0);
 
         $this->assertSame('unpaid', $invoiceWithoutToken->fresh()->status);
-        $this->assertSame('paid', $invoiceWithToken->fresh()->status);
+        $this->assertSame('unpaid', $invoiceWithToken->fresh()->status);
+        $this->assertDatabaseMissing('transactions', [
+            'invoice_id' => $invoiceWithToken->id,
+        ]);
+    }
+
+    public function test_daily_auto_capture_records_verified_stripe_payment_intent(): void
+    {
+        $user = User::factory()->create(['stripe_id' => 'cus_auto_capture']);
+        $invoice = $this->createDueInvoice($user, 30);
+
+        PaymentMethod::create([
+            'user_id' => $user->id,
+            'gateway' => 'stripe',
+            'token' => 'pm_card_visa',
+            'last4' => '4242',
+            'is_default' => true,
+        ]);
+
+        config(['services.stripe.secret' => 'sk_test_auto_capture']);
+
+        $stripe = Mockery::mock(StripeStoredPaymentService::class);
+        $stripe->shouldReceive('chargeInvoice')
+            ->once()
+            ->andReturn(StoredPaymentChargeResult::success('pi_auto_capture_123', 30, 'USD'));
+
+        $this->app->instance(StripeStoredPaymentService::class, $stripe);
+        $this->app->instance(ProvisioningService::class, Mockery::mock(ProvisioningService::class));
+
+        $this->artisan('whmcs:daily')
+            ->expectsOutputToContain("Auto-Captured Payment for Invoice #{$invoice->id}")
+            ->assertExitCode(0);
+
+        $this->assertSame('paid', $invoice->fresh()->status);
 
         $this->assertDatabaseHas('transactions', [
-            'invoice_id' => $invoiceWithToken->id,
+            'invoice_id' => $invoice->id,
             'gateway' => 'stripe',
+            'transaction_id' => 'pi_auto_capture_123',
             'amount' => 30,
-            'status' => 'success',
+            'currency' => 'USD',
+            'status' => 'completed',
+        ]);
+    }
+
+    public function test_daily_auto_capture_rejects_duplicate_gateway_transaction_id(): void
+    {
+        $user = User::factory()->create(['stripe_id' => 'cus_duplicate_auto_capture']);
+        $invoice = $this->createDueInvoice($user, 30);
+
+        PaymentMethod::create([
+            'user_id' => $user->id,
+            'gateway' => 'stripe',
+            'token' => 'pm_card_visa',
+            'last4' => '4242',
+            'is_default' => true,
+        ]);
+
+        Transaction::create([
+            'user_id' => $user->id,
+            'invoice_id' => null,
+            'gateway' => 'stripe',
+            'transaction_id' => 'pi_duplicate_auto_capture',
+            'amount' => 30,
+            'currency' => 'USD',
+            'status' => 'completed',
+        ]);
+
+        config(['services.stripe.secret' => 'sk_test_auto_capture']);
+
+        $stripe = Mockery::mock(StripeStoredPaymentService::class);
+        $stripe->shouldReceive('chargeInvoice')
+            ->once()
+            ->andReturn(StoredPaymentChargeResult::success('pi_duplicate_auto_capture', 30, 'USD'));
+
+        $this->app->instance(StripeStoredPaymentService::class, $stripe);
+        $this->app->instance(ProvisioningService::class, Mockery::mock(ProvisioningService::class));
+
+        $this->artisan('whmcs:daily')
+            ->expectsOutputToContain("Failed to auto-capture Invoice #{$invoice->id}: verified payment completion was rejected")
+            ->assertExitCode(0);
+
+        $this->assertSame('unpaid', $invoice->fresh()->status);
+        $this->assertSame(1, Transaction::where('transaction_id', 'pi_duplicate_auto_capture')->count());
+        $this->assertDatabaseMissing('transactions', [
+            'invoice_id' => $invoice->id,
+            'transaction_id' => 'pi_duplicate_auto_capture',
         ]);
     }
 

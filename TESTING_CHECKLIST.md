@@ -41,8 +41,8 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [x] Start payment flow without marking invoice paid prematurely.
 - [x] Verify successful payment creates one transaction.
 - [x] Verify successful bulk payment creates one transaction and paid event per invoice.
-- [ ] Verify duplicate callback does not duplicate transaction or event.
-- [ ] Verify failed/cancelled payment keeps invoice unpaid.
+- [x] Verify duplicate callback does not duplicate transaction or event.
+- [x] Verify failed/cancelled payment keeps invoice unpaid.
 - [x] Verify `paid_at` is set only when payment is verified.
 - [ ] Verify invoice totals equal item totals plus tax/discount/credit rules.
 - [x] Verify reports include paid invoices correctly.
@@ -120,7 +120,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 ## Final Coverage Verification Checks Added 2026-06-30
 
 - [ ] AUD-039: Assert no registered production route returns `501` or placeholder `Not implemented` for normal web/admin/client/API actions.
-- [ ] AUD-040: Assert stored-payment auto-capture does not mark an invoice paid unless a gateway charge/capture is verified.
+- [x] AUD-040: Assert stored-payment auto-capture does not mark an invoice paid unless a gateway charge/capture is verified.
 - [ ] AUD-041: Assert scheduled domain renewal alerts do not renew domains before verified payment or explicit prepaid-credit policy.
 - [ ] AUD-042: Assert registrar DNS/contact/privacy/nameserver writes fail closed outside local/testing when credentials are dummy/missing.
 - [ ] AUD-043: Assert public API routes return stable JSON contracts or are not published.
@@ -140,6 +140,7 @@ Current verification notes:
 - 2026-06-30 final enterprise audit: PHP lint across `app`, `database/migrations`, `routes`, and `tests` passed.
 - 2026-06-30 final enterprise audit: `/usr/bin/php8.3 artisan test` passed with 115 tests and 497 assertions.
 - 2026-06-30 final enterprise audit: report created at `ENTERPRISE_READINESS_AUDIT.md`; readiness score is 38/100 and production decision is not ready.
+- 2026-06-30 AUD-040 repair: stored-payment auto-capture now uses a mockable Stripe stored-payment charge service plus `InvoicePaymentCompletionService`; focused billing catalog suite passed with 5 tests/30 assertions, related payment/provisioning suites passed with 17 tests/103 assertions, and full suite passed with 117 tests/509 assertions.
 
 ## Current Local Test Environment Notes
 
@@ -150,6 +151,7 @@ Current verification notes:
 - 2026-06-28: AUD-022 client affiliate top navigation Blade regression passes and confirms the Affiliates link resolves to `client.affiliates.index`.
 - 2026-06-28: AUD-023 free service order regression passes and confirms free products redirect to `client.services.index`, create a service, and do not create an invoice.
 - 2026-06-28: AUD-028 billing catalog regressions pass with disposable MySQL database `whmcs_test`; coverage includes coupon plus tax invoice totals, taxed daily renewal invoices, and stored-token auto-capture requirements.
+- 2026-06-30: AUD-040 billing catalog regressions pass with disposable MySQL database `whmcs_test`; coverage confirms failed stored-payment charges leave invoices unpaid, successful Stripe stored-payment charges record the real PaymentIntent ID, and duplicate transaction IDs are rejected without paying the invoice.
 - 2026-06-29: AUD-029 historical currency accessor regression passes with disposable MySQL database `whmcs_test`; coverage confirms stored USD invoice, transaction, and product-pricing currency values are not overridden by a PKR global setting.
 - 2026-06-29: AUD-030 fraud failure policy regressions pass with disposable MySQL database `whmcs_test`; coverage confirms missing MaxMind credentials can hold orders for manual review, MaxMind API errors can fail closed, and manual-review service orders do not create services or invoices.
 - 2026-06-29: AUD-031 Premium DNS confirmation regressions pass with disposable MySQL database `whmcs_test`; coverage confirms provider failure preserves local state, mocked provider confirmation updates state, and the admin page no longer renders the local-only Premium DNS toggle form.

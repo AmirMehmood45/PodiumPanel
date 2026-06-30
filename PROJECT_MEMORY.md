@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-30 final enterprise readiness audit PKT
+Last updated: 2026-06-30 AUD-040 repair PKT
 
 ## What This App Is
 
@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **Final enterprise readiness audit complete; next fix target AUD-040**.
+Current phase: **AUD-040 fixed and tested; next fix target AUD-045**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039 through AUD-043 remain Pending from final coverage verification. AUD-044 through AUD-047 were added during final enterprise readiness audit and are Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038 and AUD-040 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039, AUD-041, AUD-042, and AUD-043 remain Pending from final coverage verification. AUD-044 through AUD-047 were added during final enterprise readiness audit and are Pending.
 
 ## What Has Already Been Fixed
 
@@ -144,6 +144,15 @@ AUD-028 tested:
 - Added casts/relationships for coupon, tax, quote, quote item, payment method, and user payment methods. Quote conversion/UI remains a dedicated deferred workflow, but quote models are now structurally usable.
 - Added focused regressions for coupon plus tax service order totals, taxed daily renewal invoice totals, and stored-token auto-capture requirements.
 
+AUD-040 tested:
+
+- Added `StripeStoredPaymentService` and `StoredPaymentChargeResult` for daily stored-payment auto-capture.
+- Stripe auto-capture now creates and confirms an off-session PaymentIntent against the stored payment method token, then verifies successful status, amount, currency, and transaction ID.
+- `whmcs:daily` no longer calls `Invoice::markPaid()` or creates synthetic Stripe transactions directly for stored-payment captures.
+- Successful stored-payment captures are completed through `InvoicePaymentCompletionService::recordVerifiedPayment()`, preserving transaction idempotency, `paid_at`, provisioning, and `InvoicePaid` listener behavior.
+- Failed charges, missing/invalid charge results, and duplicate transaction IDs leave invoices unpaid and do not create invoice transactions.
+- Focused tests cover failed stored-payment charge, successful verified PaymentIntent recording, and duplicate transaction ID rejection.
+
 AUD-029 tested:
 
 - Updated invoice, transaction, and product-pricing currency accessors to preserve stored historical currency values when present.
@@ -202,7 +211,7 @@ Tracking system created:
 Final coverage verification added on 2026-06-30:
 
 - AUD-039: reachable web/admin/client/API routes still return `501` or `Not implemented`, including client invoice download, admin client CRUD placeholders, product/server/knowledgebase show placeholders, admin ticket CRUD placeholders, and client service upgrade.
-- AUD-040: `whmcs:daily` stored-payment auto-capture checks for a Stripe token but still marks invoices paid and creates a successful transaction without a verified gateway charge. This is the next recommended fix.
+- AUD-040: `whmcs:daily` stored-payment auto-capture checked for a Stripe token but still marked invoices paid and created a successful transaction without a verified gateway charge. Fixed and tested on 2026-06-30.
 - AUD-041: scheduled `domains:process-renewals` calls registrar renewal for auto-renew domains before creating/collecting a renewal invoice or applying a prepaid-credit policy.
 - AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers still return success with dummy registrar credentials.
 - AUD-043: public API routes still share web controllers and lack stable JSON contracts; some use mismatched route parameter names or route to placeholder behavior such as service upgrade.
@@ -286,7 +295,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Http/Controllers/Admin/DomainController.php`: renewal failures and AUD-031 Premium DNS provider-confirmation behavior are tested; Premium DNS no longer updates local state without service confirmation.
 - `app/Http/Controllers/Client/FundController.php` and dashboard code: AUD-016 standardized account credit on `users.balance`; production migration still needs a DB backup because it drops `users.credit_balance`.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed and AUD-018 client domain orders now consume synced pricing through the keyed pricing lookup.
-- `app/Console/Commands/DailyAutomation.php`: AUD-040 remains Pending because stored-payment auto-capture is token-gated but not gateway-charge verified.
+- `app/Console/Commands/DailyAutomation.php`: AUD-040 is tested; stored-payment auto-capture now requires verified Stripe PaymentIntent success and shared payment completion before marking invoices paid.
 - `app/Console/Commands/ProcessDomainRenewals.php`: AUD-041 remains Pending because scheduled domain renewal can call the registrar before invoice/payment policy.
 - `app/Services/DomainRegistrationService.php`: AUD-042 remains Pending for auxiliary DNS/contact/privacy/nameserver dummy-success writes; AUD-008 only covered register/transfer/renew fail-closed behavior.
 - `routes/api.php`: AUD-043 remains Pending for public API contract separation and route-model/JSON behavior.

@@ -10,6 +10,8 @@ use App\Models\Setting;
 use App\Services\NotificationService;
 use App\Services\ProvisioningService;
 use App\Services\BillingService;
+use App\Services\InvoicePaymentCompletionService;
+use App\Services\StripeStoredPaymentService;
 use Carbon\Carbon;
 
 class DailyAutomation extends Command
@@ -17,8 +19,13 @@ class DailyAutomation extends Command
     protected $signature = 'whmcs:daily {--dry-run : Show work that would be performed without changing data or calling provisioning}';
     protected $description = 'Runs the WHMCS daily automation tasks (Invoices, Suspensions, Terminations)';
 
-    public function handle(ProvisioningService $provisioning, NotificationService $notifications, BillingService $billing)
-    {
+    public function handle(
+        ProvisioningService $provisioning,
+        NotificationService $notifications,
+        BillingService $billing,
+        StripeStoredPaymentService $stripePayments,
+        InvoicePaymentCompletionService $payments,
+    ) {
         $dryRun = (bool) $this->option('dry-run');
 
         $this->info('Starting Daily Automation...');
@@ -106,14 +113,28 @@ class DailyAutomation extends Command
                     continue;
                 }
 
-                $invoice->markPaid();
-                \App\Models\Transaction::create([
-                    'invoice_id' => $invoice->id,
-                    'transaction_id' => 'txn_auto_' . \Illuminate\Support\Str::random(12),
-                    'gateway' => 'stripe',
-                    'amount' => $invoice->total,
-                    'status' => 'success'
-                ]);
+                $stripeSecret = Setting::where('key', 'stripe_secret')->value('value') ?: config('services.stripe.secret');
+
+                $charge = $stripePayments->chargeInvoice($invoice, $paymentMethod, $stripeSecret);
+
+                if (!$charge->successful || !$charge->transactionId) {
+                    $this->error("Failed to auto-capture Invoice #{$invoice->id}: " . ($charge->failureMessage ?? 'Stripe charge failed'));
+                    continue;
+                }
+
+                $completed = $payments->recordVerifiedPayment(
+                    $invoice,
+                    'stripe',
+                    $charge->transactionId,
+                    $charge->amount,
+                    $charge->currency,
+                );
+
+                if (!$completed) {
+                    $this->error("Failed to auto-capture Invoice #{$invoice->id}: verified payment completion was rejected");
+                    continue;
+                }
+
                 $this->logAction($invoice->user_id, "Auto-Captured Payment for Invoice #{$invoice->id}");
                 $this->info("Auto-Captured Payment for Invoice #{$invoice->id}");
             } catch (\Exception $e) {

@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: Final enterprise readiness audit complete; next fix target is AUD-040
+Current phase: AUD-040 fixed and tested; next fix target is AUD-045
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -48,12 +48,12 @@ Primary audit IDs:
 - AUD-018: Domain registration pricing collection - tested with priced and missing TLD order regressions.
 - AUD-028: Unused tax/coupon/quote/payment-method models - tested with shared tax/coupon billing calculation, stored payment method auto-capture prerequisite, quote/payment model relationships, and focused billing catalog regressions.
 - AUD-029: Currency accessors override stored value - tested with stored invoice, transaction, and product-pricing currency accessors preserved when the global currency setting changes.
-- AUD-040: Scheduled stored-payment auto-capture marks invoices paid without a verified gateway charge. (Pending - fix first)
-- AUD-045: Bulk account-credit invoice payment bypasses verified payment completion and paid listeners. (Pending)
+- AUD-040: Scheduled stored-payment auto-capture marks invoices paid without a verified gateway charge. (Tested)
+- AUD-045: Bulk account-credit invoice payment bypasses verified payment completion and paid listeners. (Pending - fix next)
 
 Exit criteria:
 
-- All payment state changes happen through verified, idempotent payment services. AUD-040 must be fixed before this exit criterion is true.
+- All payment state changes happen through verified, idempotent payment services. AUD-045 must be fixed before this exit criterion is true.
 - Invoice totals are derived from item/tax/discount/credit rules.
 - Transactions are immutable enough for audit and reporting.
 - Reports reconcile with paid invoices.
@@ -164,7 +164,7 @@ Added on 2026-06-30 after comparing tracking files against routes, controllers, 
 New pending IDs:
 
 - AUD-039: route/controller placeholders still exposed.
-- AUD-040: scheduled stored-payment auto-capture is not gateway-verified.
+- AUD-040: scheduled stored-payment auto-capture was not gateway-verified; fixed and tested on 2026-06-30.
 - AUD-041: scheduled domain auto-renewal can bypass billing/payment policy.
 - AUD-042: auxiliary registrar writes can return dummy success.
 - AUD-043: remaining public API routes need contract separation/review.
@@ -184,4 +184,4 @@ Additional pending IDs:
 - AUD-046: scheduled automation scaling/overlap risk.
 - AUD-047: production security defaults not enforced by deployment configuration.
 
-Next issue to fix: **AUD-040**.
+Next issue to fix: **AUD-045**.
