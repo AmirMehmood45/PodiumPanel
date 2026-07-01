@@ -165,11 +165,6 @@ class ServerController extends Controller
         return number_format((float) ($monthly ?? 0), 2, '.', '');
     }
 
-    public function show($server)
-    {
-        abort(501, 'Not implemented');
-    }
-
     public function cphulk(Server $server, \App\Services\WhmProvisioningService $whmService)
     {
         if ($server->type !== 'cpanel') {

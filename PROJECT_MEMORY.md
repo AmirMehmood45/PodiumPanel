@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-042 fixed and tested; next fix target AUD-039**.
+Current phase: **AUD-039 fixed and tested; next fix target AUD-043**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038, AUD-040, AUD-041, AUD-042, and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039 and AUD-043 remain Pending from final coverage verification. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-042 and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-043 remains Pending from final coverage verification. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
 
 ## What Has Already Been Fixed
 
@@ -210,7 +210,7 @@ Tracking system created:
 
 Final coverage verification added on 2026-06-30:
 
-- AUD-039: reachable web/admin/client/API routes still return `501` or `Not implemented`, including client invoice download, admin client CRUD placeholders, product/server/knowledgebase show placeholders, admin ticket CRUD placeholders, and client service upgrade.
+- AUD-039: reachable web/admin/client/API routes no longer return `501` or `Not implemented`; unsupported placeholders were unpublished or implemented.
 - AUD-040: `whmcs:daily` stored-payment auto-capture checked for a Stripe token but still marked invoices paid and created a successful transaction without a verified gateway charge. Fixed and tested on 2026-06-30.
 - AUD-041: scheduled `domains:process-renewals` renewal-before-payment risk is fixed and tested; it now creates renewal invoices and renews domains only after paid renewal invoices.
 - AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers now fail closed outside local/testing with dummy registrar credentials.
@@ -229,7 +229,7 @@ Final enterprise readiness audit completed on 2026-06-30:
 - Enterprise readiness score: 38/100.
 - Production readiness decision: not production ready and not ready to market as a commercial WHMCS alternative.
 - No regression was found in already-tested AUD-001 through AUD-038 during this pass.
-- AUD-039 and AUD-043 remain unresolved despite the user's premise that all current findings were fixed.
+- AUD-043 remains unresolved despite the user's premise that all current findings were fixed.
 - AUD-044: `composer audit` reports medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0.
 - AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
 - AUD-046: scheduled automation lacks overlap protection, chunking, and single-server safety.
@@ -355,6 +355,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-039** next.
+Fix **AUD-043** next.
 
-Reason: AUD-040, AUD-041, AUD-042, and AUD-045 are fixed and tested, but production-visible routes can still return `501` or placeholder behavior. After AUD-039, address AUD-043 API contract polish.
+Reason: AUD-039 through AUD-042 and AUD-045 are fixed and tested, but public API routes still share web controllers and mixed contracts. After AUD-043, address dependency advisories or scheduler reliability.

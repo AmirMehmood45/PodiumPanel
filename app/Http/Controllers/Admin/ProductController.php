@@ -160,8 +160,4 @@ class ProductController extends Controller
         return redirect()->route('admin.products.index')->with('status', 'Product deleted successfully');
     }
 
-    public function show($product)
-    {
-        abort(501, 'Not implemented');
-    }
 }

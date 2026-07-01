@@ -22,11 +22,11 @@ Result: the premise that all current audit findings are fixed is not supported b
 
 Previously fixed items AUD-001 through AUD-038 were rechecked by source inspection, route/schedule/migration verification, PHP lint, dependency scans, and the full test suite. No clear regression was found in the already-tested fixes from AUD-001 through AUD-038.
 
-However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, and AUD-041/AUD-042 were fixed and tested on 2026-07-01; the other findings listed here remain open unless later tracking says otherwise.
+However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, and AUD-039/AUD-041/AUD-042 were fixed and tested on 2026-07-01; the other findings listed here remain open unless later tracking says otherwise.
 
 | ID | Current verification |
 |---|---|
-| AUD-039 | Still present. Route list exposes controller methods that abort with `501` or return "Not implemented". |
+| AUD-039 | Fixed after audit on 2026-07-01. Production-visible placeholder routes were unpublished or implemented. |
 | AUD-040 | Fixed after audit on 2026-06-30. `DailyAutomation` now requires a verified Stripe stored-payment charge and routes completion through `InvoicePaymentCompletionService`. |
 | AUD-041 | Fixed after audit on 2026-07-01. `domains:process-renewals` now generates renewal invoices and registrar renewal happens only after paid renewal invoices. |
 | AUD-042 | Fixed after audit on 2026-07-01. Auxiliary registrar write methods fail closed outside local/testing with dummy or missing credentials. |
@@ -92,8 +92,8 @@ D = Not required for this product
 | Promotions/coupons | Partial | B | Coupons apply to selected service-order invoices; broader promotion rules are missing. |
 | Multi-currency | Partial | B | Historical currency fix exists; pricing, FX update policy, reporting conversion, and gateway currency handling need hardening. |
 | Multi-language | Mostly missing | C | Laravel language structure exists, but product-level localization workflow is not complete. |
-| Client portal | Partial | A | Core pages exist; invoice download and several workflow gaps remain. |
-| Admin portal | Partial | A | Dashboards and management pages exist; placeholders remain in AUD-039. |
+| Client portal | Partial | A | Core pages exist; invoice download is fixed after AUD-039, but several workflow gaps remain. |
+| Admin portal | Partial | A | Dashboards and management pages exist; unsupported placeholder routes were unpublished in AUD-039. |
 | Reseller support | Missing | C | Not required for first release unless product targets resellers. |
 | Team permissions | Partial | B | Spatie roles and sub-account permissions exist; granular admin workflow permissions need expansion. |
 | API completeness | Partial/Risky | A | AUD-043: mixed web/API controllers and unstable contracts. |
@@ -132,7 +132,7 @@ Critical blockers before commercial release:
 - [x] Fix AUD-040: no scheduled stored-payment invoice can be marked paid without verified gateway capture.
 - [x] Fix AUD-041: domain renewals must be invoice/payment driven.
 - [x] Fix AUD-042: registrar writes must fail closed outside local/testing with dummy or missing credentials.
-- [ ] Fix AUD-039: no production-visible route should return `501` or "Not implemented".
+- [x] Fix AUD-039: no production-visible route should return `501` or "Not implemented".
 - [ ] Fix AUD-043: split public API contracts from web controllers or remove unsupported API routes.
 - [x] Fix AUD-045: account-credit payments must use the same paid lifecycle as gateway payments.
 - [ ] Fix AUD-046: scheduled jobs must be chunked, overlap-safe, and deployment-safe.

@@ -143,28 +143,4 @@ class ClientController extends Controller
         return back()->with('error', 'Invalid action.');
     }
 
-    public function create()
-    {
-        abort(501, 'Not implemented');
-    }
-
-    public function store(\Illuminate\Http\Request $request)
-    {
-        return back()->with('error', 'Not implemented');
-    }
-
-    public function edit($client)
-    {
-        abort(501, 'Not implemented');
-    }
-
-    public function update(\Illuminate\Http\Request $request, $client)
-    {
-        return back()->with('error', 'Not implemented');
-    }
-
-    public function destroy($client)
-    {
-        return back()->with('error', 'Not implemented');
-    }
 }

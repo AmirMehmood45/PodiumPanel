@@ -79,7 +79,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
             
             // Domains
             Route::get('/domains/search', [\App\Http\Controllers\Client\DomainController::class, 'search'])->name('domains.search');
-            Route::resource('domains', \App\Http\Controllers\Client\DomainController::class);
+            Route::resource('domains', \App\Http\Controllers\Client\DomainController::class)->only(['index', 'store', 'show']);
             Route::get('/domains/{domain}/dns', [\App\Http\Controllers\Client\DomainController::class, 'manageDns'])->name('domains.dns');
             Route::put('/domains/{domain}/dns', [\App\Http\Controllers\Client\DomainController::class, 'updateDns'])->name('domains.dns.update');
         });
@@ -203,13 +203,13 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('servers/{server}/sync-accounts', [\App\Http\Controllers\Admin\ServerController::class, 'syncAccounts'])->name('servers.sync-accounts');
         Route::get('servers/{server}/cphulk', [\App\Http\Controllers\Admin\ServerController::class, 'cphulk'])->name('servers.cphulk');
         Route::post('servers/{server}/cphulk', [\App\Http\Controllers\Admin\ServerController::class, 'cphulkAction'])->name('servers.cphulk.action');
-        Route::resource('servers', \App\Http\Controllers\Admin\ServerController::class);
+        Route::resource('servers', \App\Http\Controllers\Admin\ServerController::class)->except(['show']);
         
         Route::post('/clients/bulk', [\App\Http\Controllers\Admin\ClientController::class, 'bulk'])->name('clients.bulk');
         Route::get('/clients/export', [\App\Http\Controllers\Admin\ClientController::class, 'export'])->name('clients.export');
         Route::get('/clients/{client}/cphulk', [\App\Http\Controllers\Admin\ClientController::class, 'cphulk'])->name('clients.cphulk');
         Route::post('/clients/{client}/cphulk', [\App\Http\Controllers\Admin\ClientController::class, 'cphulkAction'])->name('clients.cphulk.action');
-        Route::resource('clients', \App\Http\Controllers\Admin\ClientController::class);
+        Route::resource('clients', \App\Http\Controllers\Admin\ClientController::class)->only(['index', 'show']);
 
         Route::resource('domains', \App\Http\Controllers\Admin\DomainController::class);
         Route::post('domains/{domain}/sync', [\App\Http\Controllers\Admin\DomainController::class, 'sync'])->name('domains.sync');
@@ -245,7 +245,8 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('/tickets/{ticket}/reply', [\App\Http\Controllers\Admin\TicketController::class, 'reply'])->name('tickets.reply');
         Route::post('/tickets/{ticket}/ai/summarize', [\App\Http\Controllers\Admin\TicketController::class, 'aiSummarize'])->name('tickets.ai.summarize');
         Route::post('/tickets/{ticket}/ai/draft', [\App\Http\Controllers\Admin\TicketController::class, 'aiDraft'])->name('tickets.ai.draft');
-        Route::resource('tickets', \App\Http\Controllers\Admin\TicketController::class);
+        Route::patch('/tickets/{ticket}/status', [\App\Http\Controllers\Admin\TicketController::class, 'updateStatus'])->name('tickets.updateStatus');
+        Route::resource('tickets', \App\Http\Controllers\Admin\TicketController::class)->only(['index', 'show']);
 
         Route::get('/invoices/export', [\App\Http\Controllers\Admin\InvoiceController::class, 'export'])->name('invoices.export');
         Route::post('/invoices/bulk', [\App\Http\Controllers\Admin\InvoiceController::class, 'bulk'])->name('invoices.bulk');
@@ -253,9 +254,9 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('/invoices/{invoice}/share', [\App\Http\Controllers\Admin\InvoiceController::class, 'share'])->name('invoices.share');
         Route::resource('invoices', \App\Http\Controllers\Admin\InvoiceController::class)->only(['index', 'show', 'update']);
         
-        Route::resource('products', \App\Http\Controllers\Admin\ProductController::class);
+        Route::resource('products', \App\Http\Controllers\Admin\ProductController::class)->except(['show']);
         
-        Route::resource('knowledgebase', \App\Http\Controllers\Admin\KnowledgebaseController::class);
+        Route::resource('knowledgebase', \App\Http\Controllers\Admin\KnowledgebaseController::class)->except(['show']);
         
         Route::get('domains/transfer', [\App\Http\Controllers\Admin\DomainController::class, 'createTransfer'])->name('domains.transfer.create');
         Route::post('domains/transfer', [\App\Http\Controllers\Admin\DomainController::class, 'processTransfer'])->name('domains.transfer.process');

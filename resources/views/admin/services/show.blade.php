@@ -184,7 +184,11 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Server</label>
                             <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg p-3">
-                                <code class="text-sm font-bold text-slate-700"><a href="{{ route('admin.servers.show', $service->server->id ?? 1) }}" class="text-indigo-600 hover:underline">{{ optional($service->server)->name ?? 'Unassigned' }}</a></code>
+                                @if($service->server)
+                                    <code class="text-sm font-bold text-slate-700"><a href="{{ route('admin.servers.edit', $service->server) }}" class="text-indigo-600 hover:underline">{{ $service->server->name }}</a></code>
+                                @else
+                                    <code class="text-sm font-bold text-slate-700">Unassigned</code>
+                                @endif
                             </div>
                         </div>
                         <div>

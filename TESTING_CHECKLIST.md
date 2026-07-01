@@ -119,7 +119,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 
 ## Final Coverage Verification Checks Added 2026-06-30
 
-- [ ] AUD-039: Assert no registered production route returns `501` or placeholder `Not implemented` for normal web/admin/client/API actions.
+- [x] AUD-039: Assert no registered production route returns `501` or placeholder `Not implemented` for normal web/admin/client/API actions.
 - [x] AUD-040: Assert stored-payment auto-capture does not mark an invoice paid unless a gateway charge/capture is verified.
 - [x] AUD-041: Assert scheduled domain renewal alerts do not renew domains before verified payment or explicit prepaid-credit policy.
 - [x] AUD-042: Assert registrar DNS/contact/privacy/nameserver writes fail closed outside local/testing when credentials are dummy/missing.
@@ -144,6 +144,7 @@ Current verification notes:
 - 2026-06-30 AUD-045 repair: bulk account-credit invoice payment now uses `InvoicePaymentCompletionService`; focused credit ledger suite passed with 6 tests/40 assertions, related billing/payment lifecycle suite passed with 16 tests/107 assertions, and full suite passed with 119 tests/529 assertions.
 - 2026-07-01 AUD-041 repair: scheduled domain auto-renewal now generates renewal invoices and paid renewal invoices trigger registrar renewal; focused domain renewal suite passed with 5 tests/30 assertions, notification/AUD-041 suite passed with 9 tests/40 assertions, related domain/payment/notification suite passed with 29 tests/162 assertions, and full suite passed with 125 tests/561 assertions.
 - 2026-07-01 AUD-042 repair: auxiliary registrar writes now fail closed outside local/testing with dummy credentials; focused registrar safety suite passed with 12 tests/64 assertions, related domain suite passed with 28 tests/165 assertions, and full suite passed with 129 tests/587 assertions.
+- 2026-07-01 AUD-039 repair: production-visible placeholder routes were unpublished or implemented; focused route-placeholder suite passed with 4 tests/24 assertions, related route/client/admin suite passed with 29 tests/138 assertions, full suite passed with 133 tests/611 assertions, route list showed 188 routes, schedule list and migrate status passed, and code scan found no remaining `501`/`Not implemented` controller route surface.
 
 ## Current Local Test Environment Notes
 

@@ -34,7 +34,6 @@ Route::middleware(['auth:sanctum', 'zero.trust'])->group(function () {
         // Services & Provisioning
         Route::get('services', [\App\Http\Controllers\Client\ServiceController::class, 'index']);
         Route::get('services/{id}', [\App\Http\Controllers\Client\ServiceController::class, 'show']);
-        Route::post('services/{id}/upgrade', [\App\Http\Controllers\Client\ServiceController::class, 'upgrade']);
         Route::post('services/order', [\App\Http\Controllers\Client\ServiceController::class, 'order']);
 
         // Support Tickets

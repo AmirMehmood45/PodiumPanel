@@ -80,8 +80,4 @@ class KnowledgebaseController extends Controller
         return redirect()->route('admin.knowledgebase.index')->with('success', 'Article deleted successfully.');
     }
 
-    public function show($knowledgebase)
-    {
-        abort(501, 'Not implemented');
-    }
 }

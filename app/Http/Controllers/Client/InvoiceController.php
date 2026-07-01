@@ -70,8 +70,16 @@ class InvoiceController extends Controller
             ->with('error', 'Online payments are unavailable until gateway verification is configured. Please use the payment instructions on this invoice or contact support.');
     }
 
-    public function download(\Illuminate\Http\Request $request, $invoice)
+    public function download(\Illuminate\Http\Request $request, \App\Models\Invoice $invoice)
     {
-        abort(501, 'Not implemented');
+        if ($invoice->user_id !== $request->user()->getOwnerId()) {
+            abort(403);
+        }
+
+        $invoice->load(['user', 'items', 'transactions']);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.invoices.pdf', compact('invoice'));
+
+        return $pdf->download('invoice_' . $invoice->invoice_number . '.pdf');
     }
 }

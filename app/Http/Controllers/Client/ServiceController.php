@@ -218,11 +218,6 @@ class ServiceController extends Controller
         return redirect()->back()->with('status', 'Your cancellation request has been submitted successfully.');
     }
 
-    public function upgrade(\Illuminate\Http\Request $request, $id)
-    {
-        return back()->with('error', 'Not implemented');
-    }
-
     public function whitelistIp(Request $request, $id)
     {
         $validated = $request->validate([

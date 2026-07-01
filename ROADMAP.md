@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: AUD-042 fixed and tested; next fix target is AUD-039
+Current phase: AUD-039 fixed and tested; next fix target is AUD-043
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -23,7 +23,7 @@ Primary audit IDs:
 - AUD-034: Root repair/test artifacts removed - tested with root artifact absence regression.
 - AUD-035: Admin dashboard revenue growth placeholder replaced - tested with dashboard seeded-invoice regression.
 - AUD-036: Report paid date consistency - tested with paid/unpaid transition regressions.
-- AUD-039: Reachable web/admin/client routes still return `501` or `Not implemented`. (Pending)
+- AUD-039: Reachable web/admin/client routes still return `501` or `Not implemented`. (Tested)
 
 Exit criteria:
 
@@ -163,7 +163,7 @@ Added on 2026-06-30 after comparing tracking files against routes, controllers, 
 
 New pending IDs:
 
-- AUD-039: route/controller placeholders still exposed.
+- AUD-039: route/controller placeholders still exposed. (Tested)
 - AUD-040: scheduled stored-payment auto-capture was not gateway-verified; fixed and tested on 2026-06-30.
 - AUD-041: scheduled domain auto-renewal can bypass billing/payment policy. (Tested)
 - AUD-042: auxiliary registrar writes can return dummy success. (Tested fail-closed outside local/testing)
@@ -184,4 +184,4 @@ Additional pending IDs:
 - AUD-046: scheduled automation scaling/overlap risk.
 - AUD-047: production security defaults not enforced by deployment configuration.
 
-Next issue to fix: **AUD-039**.
+Next issue to fix: **AUD-043**.

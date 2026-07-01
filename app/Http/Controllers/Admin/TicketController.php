@@ -188,28 +188,4 @@ class TicketController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        abort(501, 'Not implemented');
-    }
-
-    public function store(\Illuminate\Http\Request $request)
-    {
-        return back()->with('error', 'Not implemented');
-    }
-
-    public function edit($ticket)
-    {
-        abort(501, 'Not implemented');
-    }
-
-    public function update(\Illuminate\Http\Request $request, $ticket)
-    {
-        return back()->with('error', 'Not implemented');
-    }
-
-    public function destroy($ticket)
-    {
-        return back()->with('error', 'Not implemented');
-    }
 }
