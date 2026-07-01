@@ -126,7 +126,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [x] AUD-043: Assert public API routes return stable JSON contracts or are not published.
 - [ ] AUD-044: Assert `composer audit --no-interaction` reports no dependency advisories.
 - [x] AUD-045: Assert bulk account-credit invoice payment uses the same paid lifecycle as verified gateway payments, including listener side effects and duplicate-submit protection.
-- [ ] AUD-046: Assert scheduled commands use overlap/single-server safeguards where applicable and process large datasets in chunks or queued jobs.
+- [x] AUD-046: Assert scheduled commands use overlap/single-server safeguards where applicable and process large datasets in chunks or queued jobs.
 - [ ] AUD-047: Assert production deployment configuration fails unsafe defaults such as debug mode, local environment, unencrypted sessions, insecure cookies, debug logs, and missing backup encryption.
 
 Current verification notes:
@@ -146,6 +146,7 @@ Current verification notes:
 - 2026-07-01 AUD-042 repair: auxiliary registrar writes now fail closed outside local/testing with dummy credentials; focused registrar safety suite passed with 12 tests/64 assertions, related domain suite passed with 28 tests/165 assertions, and full suite passed with 129 tests/587 assertions.
 - 2026-07-01 AUD-039 repair: production-visible placeholder routes were unpublished or implemented; focused route-placeholder suite passed with 4 tests/24 assertions, related route/client/admin suite passed with 29 tests/138 assertions, full suite passed with 133 tests/611 assertions, route list showed 188 routes, schedule list and migrate status passed, and code scan found no remaining `501`/`Not implemented` controller route surface.
 - 2026-07-02 AUD-043 repair: published public API routes now use dedicated JSON controllers and stable route parameters; focused public API contract suite passed with 5 tests/64 assertions, related API/permission suite passed with 15 tests/135 assertions, full suite passed with 138 tests/675 assertions, route list showed 188 routes, schedule list and migrate status passed, static API route scan found no web client/admin controllers in `routes/api.php`, and code scan found no remaining `501`/`Not implemented` controller route surface.
+- 2026-07-02 AUD-046 repair: scheduled commands now use `withoutOverlapping()`/`onOneServer()` guards and chunked `lazyById(100)` scans for large scheduled datasets; focused scheduler safety suite passed with 2 tests/18 assertions, related automation suite passed with 23 tests/126 assertions, full suite passed with 140 tests/693 assertions, route list showed 192 routes, schedule list and migrate status passed, full PHP lint passed, `git diff --check` passed, and static scan found no eager `->get();` calls in the covered scheduled commands.
 
 ## Current Local Test Environment Notes
 

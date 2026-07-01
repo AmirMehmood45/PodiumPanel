@@ -44,7 +44,7 @@ class ProcessDomainRenewals extends Command
                 ->whereNotNull('expiry_date')
                 ->whereDate('expiry_date', now()->addDays($days)->toDateString())
                 ->with('user')
-                ->get();
+                ->lazyById(100);
 
             foreach ($domainsToAlert as $domain) {
                 $notifications->sendDomainExpiryAlert($domain, $days);
@@ -58,7 +58,7 @@ class ProcessDomainRenewals extends Command
             ->whereNotNull('expiry_date')
             ->whereDate('expiry_date', now()->addDays(7)->toDateString())
             ->with('user')
-            ->get();
+            ->lazyById(100);
 
         foreach ($domainsToRenew as $domain) {
             if ($this->hasOpenRenewalInvoice($domain)) {

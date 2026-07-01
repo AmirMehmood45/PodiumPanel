@@ -22,7 +22,7 @@ Result: the premise that all current audit findings are fixed is not supported b
 
 Previously fixed items AUD-001 through AUD-038 were rechecked by source inspection, route/schedule/migration verification, PHP lint, dependency scans, and the full test suite. No clear regression was found in the already-tested fixes from AUD-001 through AUD-038.
 
-However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, AUD-039/AUD-041/AUD-042 were fixed and tested on 2026-07-01, and AUD-043 was fixed and tested on 2026-07-02; the other findings listed here remain open unless later tracking says otherwise.
+However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, AUD-039/AUD-041/AUD-042 were fixed and tested on 2026-07-01, AUD-043 was fixed and tested on 2026-07-02, and AUD-046 was fixed and tested on 2026-07-02; the other findings listed here remain open unless later tracking says otherwise.
 
 | ID | Current verification |
 |---|---|
@@ -38,7 +38,7 @@ New findings added by this enterprise audit:
 |---|---:|---|
 | AUD-044 | Medium | Composer dependencies include known security advisories in Guzzle packages. |
 | AUD-045 | High | Fixed after audit on 2026-06-30. Bulk account-credit invoice payment now uses the shared payment completion and paid listener lifecycle. |
-| AUD-046 | High | Scheduled automation lacks overlap protection, chunking, and single-server safety. |
+| AUD-046 | High | Fixed after audit on 2026-07-02. Scheduled automation now uses overlap locks, single-server guards, and chunked scheduled scans. |
 | AUD-047 | Medium | Production security defaults are not enforced by deployment configuration. |
 
 Verification commands run:
@@ -70,7 +70,7 @@ Rationale:
 | Admin/client portals | 45 | Useful screens exist, but production-visible placeholder routes remain. |
 | API/platform extensibility | 25 | WHMCS-level APIs, hooks/webhooks, modules, and JSON contracts are not mature. |
 | Security maturity | 45 | 2FA, role middleware, secure headers, Sanctum, and TLS fixes exist, but dependency advisories and production defaults remain. |
-| Scalability/operations | 30 | Schedules and backups exist, but cron overlap, chunking, queue operations, observability, and restore drills are not enterprise-ready. |
+| Scalability/operations | 40 | Schedules and backups exist, and AUD-046 added scheduler overlap/single-server guards plus chunked scheduled scans; queue operations, observability, provider retry policy, and restore drills are still not enterprise-ready. |
 | Test/maintenance posture | 55 | Full suite passes, but tests do not cover several critical production paths. |
 
 ## 3. WHMCS Feature Gap Matrix
@@ -84,7 +84,7 @@ D = Not required for this product
 | Capability | Current state | Category | Notes / Audit link |
 |---|---|---:|---|
 | Billing engine | Partial | A | Billing service exists and AUD-040/AUD-045 are fixed post-audit, but refunds, invoices, and broader lifecycle consistency remain. |
-| Recurring invoices | Partial/Risky | A | Service renewal invoices exist; cron policy and overlap risks remain. |
+| Recurring invoices | Partial/Tested | A | Service renewal invoices exist and AUD-046 added scheduler/chunking safeguards; provider retry policy and production runbooks still need work. |
 | Credit balance | Partial | A | Ledger merged to `users.balance`; bulk credit payments now use the shared paid lifecycle after AUD-045. |
 | Refunds | Partial | A | Local manual refund exists; gateway-level refund execution and partial refund lifecycle need completion. |
 | Partial payments | Missing/unclear | B | No mature partial payment workflow beyond account credit concepts. |
@@ -112,7 +112,7 @@ D = Not required for this product
 | Activity logs | Partial | B | ActivityLog plus OwenIt auditing exist; financial/admin lifecycle coverage inconsistent. |
 | Audit logs | Partial | B | Selected models audited; not all sensitive actions are covered. |
 | Queue system | Partial | A | Database queue configured; no production worker/supervisor/runbook evidence. |
-| Cron reliability | Risky | A | AUD-046: no overlap/single-server/chunking safety. |
+| Cron reliability | Partial/Tested | A | AUD-046 added overlap/single-server/chunking safeguards; queue fan-out, retry/backoff, observability, and runbooks remain. |
 | Reporting | Partial | B | Basic reports only; finance, MRR, churn, AR aging, tax, gateway reconciliation missing. |
 | Analytics | Partial/Missing | C | Basic dashboards exist; product analytics and event telemetry missing. |
 | Backup/export | Partial | A | Local DB-only backup verified; production offsite backup and restore drill missing. |
@@ -135,7 +135,7 @@ Critical blockers before commercial release:
 - [x] Fix AUD-039: no production-visible route should return `501` or "Not implemented".
 - [x] Fix AUD-043: split public API contracts from web controllers or remove unsupported API routes.
 - [x] Fix AUD-045: account-credit payments must use the same paid lifecycle as gateway payments.
-- [ ] Fix AUD-046: scheduled jobs must be chunked, overlap-safe, and deployment-safe.
+- [x] Fix AUD-046: scheduled jobs must be chunked, overlap-safe, and deployment-safe.
 - [ ] Upgrade vulnerable Composer packages from AUD-044.
 - [ ] Define and test production deployment configuration from AUD-047.
 - [ ] Run staging WHM/cPanel, registrar sandbox, payment sandbox, queue-worker, backup, and restore drills.
@@ -148,7 +148,7 @@ High-impact debt:
 - Web controllers are reused as API controllers, creating mixed response modes and route-model binding mismatches.
 - Billing/payment state changes are scattered across controllers, commands, and services instead of one strict ledger/lifecycle boundary.
 - Domain operations are Namecheap-specific and mix real provider calls with local/test dummy fallbacks.
-- Cron commands use synchronous all-row loops and provider calls in request-like code paths.
+- Cron commands now use chunked scheduled scans and scheduler locks for core automation; provider calls still run synchronously and need queue fan-out/retry policy for larger commercial scale.
 - Product features were created ahead of domain models and workflows: orders, configurable options, addons, quotes, client groups, network issues, and several WHMCS-like records are not fully integrated.
 - Admin actions often rely on broad role middleware rather than explicit per-action policies and audit requirements.
 - Environment/deployment assumptions live in examples and local `.env` instead of an enforced production checklist or config validation command.
@@ -157,8 +157,8 @@ High-impact debt:
 
 Main scaling risks:
 
-- `uptime:check`, `domains:sync`, `domains:process-renewals`, `billing:automation`, and `whmcs:daily` use unbounded `get()` calls for eligible rows.
-- Scheduler entries do not use `withoutOverlapping()` or `onOneServer()`.
+- `uptime:check`, `domains:sync`, `domains:process-renewals`, `billing:automation`, and `whmcs:daily` now use chunked `lazyById(100)` scans after AUD-046; remaining risk is synchronous provider work inside those chunks.
+- Scheduler entries now use `withoutOverlapping()` and `onOneServer()` after AUD-046; production cache/cron topology still needs deployment validation.
 - External provider calls are mostly synchronous loops without concurrency limits, retry/backoff policy, circuit breaking, or dead-letter handling.
 - Database queue is acceptable for small deployments, but commercial scale needs worker supervision, queue partitioning, failed-job operations, and provider-specific retry policies.
 - Export endpoints call `get()` over full result sets, which will become memory-heavy for clients, invoices, and tickets.
@@ -192,7 +192,7 @@ Strengths:
 
 Gaps:
 
-- Scheduler and export paths are not designed for large data volume.
+- Scheduler paths now use chunked scans for core automation after AUD-046; export paths are still not designed for large data volume.
 - Provider calls lack timeout consistency, retry strategy, backoff, and bulkhead isolation.
 - No APM, tracing, database slow-query monitoring, queue latency metrics, or performance budgets are documented.
 - Search uses broad `LIKE '%term%'` patterns that will degrade without full-text/search indexing.
@@ -202,6 +202,6 @@ Gaps:
 
 Decision: Not production ready. Not ready to market as a commercial WHMCS alternative.
 
-The application has useful foundations and several previously fixed items remain tested, but it still has Critical and High release blockers in billing automation, domain renewals, registrar writes, API contracts, visible placeholders, dependency advisories, cron reliability, deployment hardening, and WHMCS-level product completeness.
+The application has useful foundations and several previously fixed items remain tested, but it still has release blockers in dependency advisories, deployment hardening, provider staging validation, operations runbooks, and WHMCS-level product completeness.
 
 Do not onboard paying customers until all Category A checklist items are fixed, tested, documented, and verified in staging with real sandbox providers.

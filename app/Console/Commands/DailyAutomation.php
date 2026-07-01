@@ -34,7 +34,7 @@ class DailyAutomation extends Command
         $suspendDate = Carbon::now()->subDays(7)->toDateString();
         $overdueToSuspend = ClientService::where('status', 'active')
             ->whereDate('next_due_date', '<=', $suspendDate)
-            ->get();
+            ->lazyById(100);
 
         foreach ($overdueToSuspend as $service) {
             try {
@@ -61,7 +61,7 @@ class DailyAutomation extends Command
         $terminateDate = Carbon::now()->subDays(30)->toDateString();
         $overdueToTerminate = ClientService::where('status', 'suspended')
             ->whereDate('next_due_date', '<=', $terminateDate)
-            ->get();
+            ->lazyById(100);
 
         foreach ($overdueToTerminate as $service) {
             try {
@@ -98,7 +98,7 @@ class DailyAutomation extends Command
                     ->orderByDesc('is_default')
                     ->orderBy('id');
             }])
-            ->get();
+            ->lazyById(100);
 
         foreach ($dueInvoices as $invoice) {
             try {
@@ -154,7 +154,7 @@ class DailyAutomation extends Command
                     });
             })
             ->with(['product'])
-            ->get();
+            ->lazyById(100);
 
         foreach ($servicesNeedingInvoices as $service) {
             // Check if there is an unpaid invoice for this period
@@ -185,7 +185,7 @@ class DailyAutomation extends Command
             ->where('type', 'end_of_billing_period')
             ->whereHas('clientService', function($q) {
                 $q->whereDate('next_due_date', '<=', Carbon::now()->toDateString());
-            })->get();
+            })->lazyById(100);
 
         foreach ($pendingEndBillingCancellations as $cancellation) {
             try {

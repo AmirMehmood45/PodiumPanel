@@ -16,7 +16,7 @@ class CheckUptimeMonitors extends Command
     public function handle(NotificationService $notificationService)
     {
         $this->info('Starting uptime checks...');
-        $monitors = UptimeMonitor::with('service.user')->where('status', '!=', 'paused')->get();
+        $monitors = UptimeMonitor::with('service.user')->where('status', '!=', 'paused')->lazyById(100);
 
         foreach ($monitors as $monitor) {
             try {

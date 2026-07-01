@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-06-30 AUD-040 repair PKT
+Last updated: 2026-07-02 AUD-046 repair PKT
 
 ## What This App Is
 
@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-043 fixed and tested; next fix target AUD-046**.
+Current phase: **AUD-046 fixed and tested; next fix target AUD-044**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-043 and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-043, AUD-045, and AUD-046 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-044 and AUD-047 remain Pending.
 
 ## What Has Already Been Fixed
 
@@ -215,6 +215,7 @@ Final coverage verification added on 2026-06-30:
 - AUD-041: scheduled `domains:process-renewals` renewal-before-payment risk is fixed and tested; it now creates renewal invoices and renews domains only after paid renewal invoices.
 - AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers now fail closed outside local/testing with dummy registrar credentials.
 - AUD-043: public API routes now use dedicated JSON controllers and stable route parameters for published client/admin API surfaces.
+- AUD-046: scheduled automation now uses `withoutOverlapping()` and `onOneServer()` scheduler guards plus `lazyById(100)` chunked scans in the covered scheduled command datasets.
 
 Verification commands run during final coverage audit:
 
@@ -229,10 +230,9 @@ Final enterprise readiness audit completed on 2026-06-30:
 - Enterprise readiness score: 38/100.
 - Production readiness decision: not production ready and not ready to market as a commercial WHMCS alternative.
 - No regression was found in already-tested AUD-001 through AUD-038 during this pass.
-- AUD-043 was fixed and tested after the final coverage audit; remaining open items are AUD-044, AUD-046, and AUD-047.
+- AUD-043 was fixed and tested after the final coverage audit; remaining open items are AUD-044 and AUD-047.
 - AUD-044: `composer audit` reports medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0.
 - AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
-- AUD-046: scheduled automation lacks overlap protection, chunking, and single-server safety.
 - AUD-047: production security defaults are not enforced by deployment configuration.
 
 Verification commands run during final enterprise readiness audit:
@@ -355,6 +355,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-046** next.
+Fix **AUD-044** next.
 
-Reason: AUD-039 through AUD-043 and AUD-045 are fixed and tested. AUD-046 is the remaining High-severity operational blocker for scheduled automation overlap, chunking, and single-server safety; AUD-044 and AUD-047 remain pending Medium items.
+Reason: AUD-039 through AUD-043, AUD-045, and AUD-046 are fixed and tested. AUD-044 is the next pending item and removes known Composer security advisories before AUD-047 deployment hardening.

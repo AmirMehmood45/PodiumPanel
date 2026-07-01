@@ -29,7 +29,7 @@ class SyncDomains extends Command
     {
         $this->info('Starting Domain Synchronization...');
 
-        $domains = \App\Models\Domain::whereIn('status', ['active', 'pending'])->get();
+        $domains = \App\Models\Domain::whereIn('status', ['active', 'pending'])->lazyById(100);
         $synced = 0;
 
         foreach ($domains as $domain) {

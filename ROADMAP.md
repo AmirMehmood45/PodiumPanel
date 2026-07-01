@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: AUD-043 fixed and tested; next fix target is AUD-046
+Current phase: AUD-046 fixed and tested; next fix target is AUD-044
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -124,12 +124,12 @@ Goal: make scheduled automation, queues, exports, and provider calls reliable at
 
 Primary audit IDs:
 
-- AUD-046: Scheduled automation lacks overlap protection, chunking, and single-server safety. (Pending)
+- AUD-046: Scheduled automation lacks overlap protection, chunking, and single-server safety. (Tested)
 
 Exit criteria:
 
 - Scheduled commands use overlap/single-server safeguards appropriate to deployment topology.
-- Large datasets are processed with chunking, cursors, or queued jobs.
+- Large scheduled datasets are processed with chunking, cursors, or queued jobs.
 - External provider calls are idempotent, retried safely, and observable.
 - Queue workers, failed jobs, and cron runbooks are documented and tested.
 
@@ -182,7 +182,7 @@ Additional pending IDs:
 
 - AUD-044: Composer dependency advisories in installed Guzzle packages.
 - AUD-045: account-credit payment lifecycle bypass. (Tested)
-- AUD-046: scheduled automation scaling/overlap risk.
+- AUD-046: scheduled automation scaling/overlap risk. (Tested)
 - AUD-047: production security defaults not enforced by deployment configuration.
 
-Next issue to fix: **AUD-046**.
+Next issue to fix: **AUD-044**.

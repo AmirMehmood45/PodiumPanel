@@ -52,7 +52,7 @@ class ProcessBillingAutomation extends Command
             ->whereNotIn('billing_cycle', ['free', 'one-time'])
             ->where('status', 'active')
             ->whereDate('next_due_date', '<=', $targetDate->toDateString())
-            ->get();
+            ->lazyById(100);
 
         foreach ($services as $service) {
             // Check if an unpaid invoice already exists for this service
@@ -101,7 +101,7 @@ class ProcessBillingAutomation extends Command
         $overdueInvoices = Invoice::with(['items.service', 'user'])
             ->where('status', 'unpaid')
             ->whereDate('due_date', '<=', $suspensionDate->toDateString())
-            ->get();
+            ->lazyById(100);
 
         foreach ($overdueInvoices as $invoice) {
             foreach ($invoice->items as $item) {
@@ -157,7 +157,7 @@ class ProcessBillingAutomation extends Command
             ->whereDoesntHave('items', function ($query) {
                 $query->where('description', 'like', '%Late Fee%');
             })
-            ->get();
+            ->lazyById(100);
 
         foreach ($overdueInvoices as $invoice) {
             $baseAmount = $invoice->subtotal > 0 ? $invoice->subtotal : $invoice->total;
