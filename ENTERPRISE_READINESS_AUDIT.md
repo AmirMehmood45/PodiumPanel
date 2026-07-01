@@ -22,7 +22,7 @@ Result: the premise that all current audit findings are fixed is not supported b
 
 Previously fixed items AUD-001 through AUD-038 were rechecked by source inspection, route/schedule/migration verification, PHP lint, dependency scans, and the full test suite. No clear regression was found in the already-tested fixes from AUD-001 through AUD-038.
 
-However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, AUD-039/AUD-041/AUD-042 were fixed and tested on 2026-07-01, AUD-043 was fixed and tested on 2026-07-02, and AUD-046 was fixed and tested on 2026-07-02; the other findings listed here remain open unless later tracking says otherwise.
+However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, AUD-039/AUD-041/AUD-042 were fixed and tested on 2026-07-01, and AUD-043/AUD-044/AUD-046 were fixed and tested on 2026-07-02; the other findings listed here remain open unless later tracking says otherwise.
 
 | ID | Current verification |
 |---|---|
@@ -31,12 +31,13 @@ However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT
 | AUD-041 | Fixed after audit on 2026-07-01. `domains:process-renewals` now generates renewal invoices and registrar renewal happens only after paid renewal invoices. |
 | AUD-042 | Fixed after audit on 2026-07-01. Auxiliary registrar write methods fail closed outside local/testing with dummy or missing credentials. |
 | AUD-043 | Fixed after audit on 2026-07-02. Published API routes now use dedicated JSON controllers and stable route parameters. |
+| AUD-044 | Fixed after audit on 2026-07-02. Guzzle packages were upgraded to patched versions and `composer audit` reports no advisories. |
 
 New findings added by this enterprise audit:
 
 | ID | Severity | Title |
 |---|---:|---|
-| AUD-044 | Medium | Composer dependencies include known security advisories in Guzzle packages. |
+| AUD-044 | Medium | Fixed after audit on 2026-07-02. Composer Guzzle dependency advisories are resolved. |
 | AUD-045 | High | Fixed after audit on 2026-06-30. Bulk account-credit invoice payment now uses the shared payment completion and paid listener lifecycle. |
 | AUD-046 | High | Fixed after audit on 2026-07-02. Scheduled automation now uses overlap locks, single-server guards, and chunked scheduled scans. |
 | AUD-047 | Medium | Production security defaults are not enforced by deployment configuration. |
@@ -136,7 +137,7 @@ Critical blockers before commercial release:
 - [x] Fix AUD-043: split public API contracts from web controllers or remove unsupported API routes.
 - [x] Fix AUD-045: account-credit payments must use the same paid lifecycle as gateway payments.
 - [x] Fix AUD-046: scheduled jobs must be chunked, overlap-safe, and deployment-safe.
-- [ ] Upgrade vulnerable Composer packages from AUD-044.
+- [x] Upgrade vulnerable Composer packages from AUD-044.
 - [ ] Define and test production deployment configuration from AUD-047.
 - [ ] Run staging WHM/cPanel, registrar sandbox, payment sandbox, queue-worker, backup, and restore drills.
 - [ ] Add release runbooks for cron, queues, payments, domains, WHM failures, backups, incidents, and rollbacks.
@@ -174,7 +175,7 @@ Strengths:
 
 Gaps:
 
-- AUD-044: Composer advisories affect currently installed Guzzle packages.
+- AUD-044: Composer advisories in Guzzle packages were fixed after audit by upgrading `guzzlehttp/guzzle` and `guzzlehttp/psr7`.
 - AUD-047: production security defaults are not enforced by deployment config.
 - CSP still permits `unsafe-inline` and `unsafe-eval`.
 - API routes need stable authorization and JSON error contracts.
@@ -202,6 +203,6 @@ Gaps:
 
 Decision: Not production ready. Not ready to market as a commercial WHMCS alternative.
 
-The application has useful foundations and several previously fixed items remain tested, but it still has release blockers in dependency advisories, deployment hardening, provider staging validation, operations runbooks, and WHMCS-level product completeness.
+The application has useful foundations and several previously fixed items remain tested, but it still has release blockers in deployment hardening, provider staging validation, operations runbooks, and WHMCS-level product completeness.
 
 Do not onboard paying customers until all Category A checklist items are fixed, tested, documented, and verified in staging with real sandbox providers.

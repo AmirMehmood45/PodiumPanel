@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-07-02 AUD-046 repair PKT
+Last updated: 2026-07-02 AUD-044 repair PKT
 
 ## What This App Is
 
@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-046 fixed and tested; next fix target AUD-044**.
+Current phase: **AUD-044 fixed and tested; next fix target AUD-047**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-043, AUD-045, and AUD-046 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-044 and AUD-047 remain Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-046 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-047 remains Pending.
 
 ## What Has Already Been Fixed
 
@@ -216,6 +216,7 @@ Final coverage verification added on 2026-06-30:
 - AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers now fail closed outside local/testing with dummy registrar credentials.
 - AUD-043: public API routes now use dedicated JSON controllers and stable route parameters for published client/admin API surfaces.
 - AUD-046: scheduled automation now uses `withoutOverlapping()` and `onOneServer()` scheduler guards plus `lazyById(100)` chunked scans in the covered scheduled command datasets.
+- AUD-044: Composer Guzzle advisories are fixed; `guzzlehttp/guzzle` is upgraded to 7.13.1 and `guzzlehttp/psr7` to 2.12.3.
 
 Verification commands run during final coverage audit:
 
@@ -230,8 +231,8 @@ Final enterprise readiness audit completed on 2026-06-30:
 - Enterprise readiness score: 38/100.
 - Production readiness decision: not production ready and not ready to market as a commercial WHMCS alternative.
 - No regression was found in already-tested AUD-001 through AUD-038 during this pass.
-- AUD-043 was fixed and tested after the final coverage audit; remaining open items are AUD-044 and AUD-047.
-- AUD-044: `composer audit` reports medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0.
+- AUD-043 and AUD-044 were fixed and tested after the final coverage audit; remaining open item is AUD-047.
+- AUD-044: `composer audit` previously reported medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0; fixed on 2026-07-02 by upgrading to patched versions.
 - AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
 - AUD-047: production security defaults are not enforced by deployment configuration.
 
@@ -299,6 +300,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/ProcessDomainRenewals.php`: AUD-041 is fixed and tested; scheduled domain renewal is now invoice/payment driven.
 - `app/Services/DomainRegistrationService.php`: AUD-042 is fixed and tested for auxiliary DNS/contact/privacy/nameserver dummy-success writes; AUD-008 covered register/transfer/renew fail-closed behavior.
 - `routes/api.php`: AUD-043 is fixed; published API routes now point to dedicated JSON controllers with stable `{invoice}`, `{service}`, and `{ticket}` route parameters.
+- `composer.lock`: AUD-044 is fixed; Guzzle security advisories are resolved by `guzzlehttp/guzzle` 7.13.1 and `guzzlehttp/psr7` 2.12.3.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
 - Root repair/test artifacts from AUD-034 are removed from the project root; backup lives outside the project root at `/tmp/whmcs-aud034-artifacts-20260628-075934`.
 
@@ -355,6 +357,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-044** next.
+Fix **AUD-047** next.
 
-Reason: AUD-039 through AUD-043, AUD-045, and AUD-046 are fixed and tested. AUD-044 is the next pending item and removes known Composer security advisories before AUD-047 deployment hardening.
+Reason: AUD-039 through AUD-046 are fixed and tested. AUD-047 is the remaining pending item from the enterprise audit and should enforce production-safe deployment defaults.

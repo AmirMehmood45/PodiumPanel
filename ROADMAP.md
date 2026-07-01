@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: AUD-046 fixed and tested; next fix target is AUD-044
+Current phase: AUD-044 fixed and tested; next fix target is AUD-047
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -106,7 +106,7 @@ Primary audit IDs:
 - AUD-009: WHM TLS, if not completed.
 - AUD-010/AUD-037 verification work. (Verified)
 - AUD-038 live schema/data verification. (Reconciled locally)
-- AUD-044: Composer dependencies include known security advisories in Guzzle packages. (Pending)
+- AUD-044: Composer dependencies include known security advisories in Guzzle packages. (Tested)
 - AUD-047: Production security defaults are not enforced by deployment configuration. (Pending)
 - AUD-043: Public API routes now use dedicated JSON controllers and stable route parameters. (Tested)
 
@@ -180,9 +180,9 @@ Enterprise readiness score: 38/100.
 
 Additional pending IDs:
 
-- AUD-044: Composer dependency advisories in installed Guzzle packages.
+- AUD-044: Composer dependency advisories in installed Guzzle packages. (Tested)
 - AUD-045: account-credit payment lifecycle bypass. (Tested)
 - AUD-046: scheduled automation scaling/overlap risk. (Tested)
 - AUD-047: production security defaults not enforced by deployment configuration.
 
-Next issue to fix: **AUD-044**.
+Next issue to fix: **AUD-047**.
