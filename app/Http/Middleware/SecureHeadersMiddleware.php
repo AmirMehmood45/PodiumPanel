@@ -23,10 +23,10 @@ class SecureHeadersMiddleware
             $response->header('X-Frame-Options', 'SAMEORIGIN');
             
             // Strict-Transport-Security (HSTS)
-            $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $response->header('Strict-Transport-Security', config('security.headers.hsts'));
             
             // Content Security Policy
-            $response->header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data:; connect-src 'self' wss:; frame-src 'self'; frame-ancestors 'self'; form-action 'self';");
+            $response->header('Content-Security-Policy', config('security.headers.content_security_policy'));
 
             // Prevent MIME-sniffing
             $response->header('X-Content-Type-Options', 'nosniff');

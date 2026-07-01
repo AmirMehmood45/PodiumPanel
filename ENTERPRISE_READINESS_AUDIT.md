@@ -40,7 +40,7 @@ New findings added by this enterprise audit:
 | AUD-044 | Medium | Fixed after audit on 2026-07-02. Composer Guzzle dependency advisories are resolved. |
 | AUD-045 | High | Fixed after audit on 2026-06-30. Bulk account-credit invoice payment now uses the shared payment completion and paid listener lifecycle. |
 | AUD-046 | High | Fixed after audit on 2026-07-02. Scheduled automation now uses overlap locks, single-server guards, and chunked scheduled scans. |
-| AUD-047 | Medium | Production security defaults are not enforced by deployment configuration. |
+| AUD-047 | Medium | Fixed after audit on 2026-07-02. Production security defaults are enforced by deployment configuration checks. |
 
 Verification commands run:
 
@@ -138,7 +138,7 @@ Critical blockers before commercial release:
 - [x] Fix AUD-045: account-credit payments must use the same paid lifecycle as gateway payments.
 - [x] Fix AUD-046: scheduled jobs must be chunked, overlap-safe, and deployment-safe.
 - [x] Upgrade vulnerable Composer packages from AUD-044.
-- [ ] Define and test production deployment configuration from AUD-047.
+- [x] Define and test production deployment configuration from AUD-047.
 - [ ] Run staging WHM/cPanel, registrar sandbox, payment sandbox, queue-worker, backup, and restore drills.
 - [ ] Add release runbooks for cron, queues, payments, domains, WHM failures, backups, incidents, and rollbacks.
 
@@ -176,8 +176,8 @@ Strengths:
 Gaps:
 
 - AUD-044: Composer advisories in Guzzle packages were fixed after audit by upgrading `guzzlehttp/guzzle` and `guzzlehttp/psr7`.
-- AUD-047: production security defaults are not enforced by deployment config.
-- CSP still permits `unsafe-inline` and `unsafe-eval`.
+- AUD-047: production security defaults are enforced by `deploy:check-production` and production environment examples.
+- CSP still permits `unsafe-inline` because existing Blade views use inline scripts/styles; `unsafe-eval` is removed from the default CSP and rejected by the production deployment check.
 - API routes need stable authorization and JSON error contracts.
 - Registrar dummy writes remain a security/financial integrity risk; unverified stored-payment auto-capture was fixed post-audit under AUD-040.
 - Sensitive lifecycle operations need complete audit logging and alerting.

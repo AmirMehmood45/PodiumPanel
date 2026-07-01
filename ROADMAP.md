@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: AUD-044 fixed and tested; next fix target is AUD-047
+Current phase: AUD-047 fixed and tested; audit repair queue complete through AUD-047
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -107,7 +107,7 @@ Primary audit IDs:
 - AUD-010/AUD-037 verification work. (Verified)
 - AUD-038 live schema/data verification. (Reconciled locally)
 - AUD-044: Composer dependencies include known security advisories in Guzzle packages. (Tested)
-- AUD-047: Production security defaults are not enforced by deployment configuration. (Pending)
+- AUD-047: Production security defaults are enforced by deployment configuration checks. (Tested)
 - AUD-043: Public API routes now use dedicated JSON controllers and stable route parameters. (Tested)
 
 Exit criteria:
@@ -183,6 +183,6 @@ Additional pending IDs:
 - AUD-044: Composer dependency advisories in installed Guzzle packages. (Tested)
 - AUD-045: account-credit payment lifecycle bypass. (Tested)
 - AUD-046: scheduled automation scaling/overlap risk. (Tested)
-- AUD-047: production security defaults not enforced by deployment configuration.
+- AUD-047: production security defaults enforced by deployment configuration checks. (Tested)
 
-Next issue to fix: **AUD-047**.
+Next issue to address: staging provider, queue-worker, backup, and restore drills before production launch.

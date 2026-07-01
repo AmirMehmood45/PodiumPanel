@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-044 fixed and tested; next fix target AUD-047**.
+Current phase: **AUD-047 fixed and tested; audit repair queue is complete through AUD-047**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-046 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-047 remains Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 
 ## What Has Already Been Fixed
 
@@ -217,6 +217,7 @@ Final coverage verification added on 2026-06-30:
 - AUD-043: public API routes now use dedicated JSON controllers and stable route parameters for published client/admin API surfaces.
 - AUD-046: scheduled automation now uses `withoutOverlapping()` and `onOneServer()` scheduler guards plus `lazyById(100)` chunked scans in the covered scheduled command datasets.
 - AUD-044: Composer Guzzle advisories are fixed; `guzzlehttp/guzzle` is upgraded to 7.13.1 and `guzzlehttp/psr7` to 2.12.3.
+- AUD-047: production deployment configuration is now enforced by `deploy:check-production`, production environment examples, configurable secure headers, and `PRODUCTION_DEPLOYMENT.md`.
 
 Verification commands run during final coverage audit:
 
@@ -231,10 +232,10 @@ Final enterprise readiness audit completed on 2026-06-30:
 - Enterprise readiness score: 38/100.
 - Production readiness decision: not production ready and not ready to market as a commercial WHMCS alternative.
 - No regression was found in already-tested AUD-001 through AUD-038 during this pass.
-- AUD-043 and AUD-044 were fixed and tested after the final coverage audit; remaining open item is AUD-047.
+- AUD-043, AUD-044, and AUD-047 were fixed and tested after the final coverage audit.
 - AUD-044: `composer audit` previously reported medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0; fixed on 2026-07-02 by upgrading to patched versions.
 - AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
-- AUD-047: production security defaults are not enforced by deployment configuration.
+- AUD-047: production deployment checks now fail unsafe production defaults such as debug mode, local URLs, unencrypted/insecure sessions, debug logs, missing backup encryption, synchronous queues, and unreviewed or `unsafe-eval` CSP.
 
 Verification commands run during final enterprise readiness audit:
 
@@ -301,6 +302,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Services/DomainRegistrationService.php`: AUD-042 is fixed and tested for auxiliary DNS/contact/privacy/nameserver dummy-success writes; AUD-008 covered register/transfer/renew fail-closed behavior.
 - `routes/api.php`: AUD-043 is fixed; published API routes now point to dedicated JSON controllers with stable `{invoice}`, `{service}`, and `{ticket}` route parameters.
 - `composer.lock`: AUD-044 is fixed; Guzzle security advisories are resolved by `guzzlehttp/guzzle` 7.13.1 and `guzzlehttp/psr7` 2.12.3.
+- `app/Console/Commands/ValidateProductionConfiguration.php`: AUD-047 is fixed; `deploy:check-production` enforces production-safe environment, session, logging, queue, backup, and CSP settings before deployment.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
 - Root repair/test artifacts from AUD-034 are removed from the project root; backup lives outside the project root at `/tmp/whmcs-aud034-artifacts-20260628-075934`.
 
@@ -357,6 +359,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-047** next.
+Run staging release drills before production launch.
 
-Reason: AUD-039 through AUD-046 are fixed and tested. AUD-047 is the remaining pending item from the enterprise audit and should enforce production-safe deployment defaults.
+Reason: AUD-001 through AUD-047 are fixed, tested, verified, or locally reconciled. The next risk is operational validation with real staging provider integrations, supervised queue workers, scheduled backups, and restore drills.
