@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: AUD-039 fixed and tested; next fix target is AUD-043
+Current phase: AUD-043 fixed and tested; next fix target is AUD-046
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -108,6 +108,7 @@ Primary audit IDs:
 - AUD-038 live schema/data verification. (Reconciled locally)
 - AUD-044: Composer dependencies include known security advisories in Guzzle packages. (Pending)
 - AUD-047: Production security defaults are not enforced by deployment configuration. (Pending)
+- AUD-043: Public API routes now use dedicated JSON controllers and stable route parameters. (Tested)
 
 Exit criteria:
 
@@ -148,8 +149,8 @@ Candidate work:
 - Client UX for invoices, services, domains, support, and notifications.
 - Backup restore drills.
 - Fraud/manual review queue.
-- AUD-043: Public API routes still share web controllers and lack stable JSON contracts. (Pending)
-- Public API contract review and documentation beyond the AUD-021 implemented endpoints.
+- AUD-043: Public API routes use dedicated JSON controllers and stable route parameters. (Tested)
+- Public API documentation, versioning, webhooks, and broader WHMCS-level API completeness remain future product polish.
 
 Exit criteria:
 
@@ -167,7 +168,7 @@ Tracked IDs from this addendum:
 - AUD-040: scheduled stored-payment auto-capture was not gateway-verified; fixed and tested on 2026-06-30.
 - AUD-041: scheduled domain auto-renewal can bypass billing/payment policy. (Tested)
 - AUD-042: auxiliary registrar writes can return dummy success. (Tested fail-closed outside local/testing)
-- AUD-043: remaining public API routes need contract separation/review.
+- AUD-043: remaining public API routes now use dedicated JSON controllers and stable route parameters. (Tested)
 
 ## Final Enterprise Readiness Audit Addendum
 
@@ -184,4 +185,4 @@ Additional pending IDs:
 - AUD-046: scheduled automation scaling/overlap risk.
 - AUD-047: production security defaults not enforced by deployment configuration.
 
-Next issue to fix: **AUD-043**.
+Next issue to fix: **AUD-046**.

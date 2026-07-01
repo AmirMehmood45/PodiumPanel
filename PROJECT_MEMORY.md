@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-039 fixed and tested; next fix target AUD-043**.
+Current phase: **AUD-043 fixed and tested; next fix target AUD-046**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-042 and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-043 remains Pending from final coverage verification. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-043 and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
 
 ## What Has Already Been Fixed
 
@@ -214,7 +214,7 @@ Final coverage verification added on 2026-06-30:
 - AUD-040: `whmcs:daily` stored-payment auto-capture checked for a Stripe token but still marked invoices paid and created a successful transaction without a verified gateway charge. Fixed and tested on 2026-06-30.
 - AUD-041: scheduled `domains:process-renewals` renewal-before-payment risk is fixed and tested; it now creates renewal invoices and renews domains only after paid renewal invoices.
 - AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers now fail closed outside local/testing with dummy registrar credentials.
-- AUD-043: public API routes still share web controllers and lack stable JSON contracts; some use mismatched route parameter names or route to placeholder behavior such as service upgrade.
+- AUD-043: public API routes now use dedicated JSON controllers and stable route parameters for published client/admin API surfaces.
 
 Verification commands run during final coverage audit:
 
@@ -229,7 +229,7 @@ Final enterprise readiness audit completed on 2026-06-30:
 - Enterprise readiness score: 38/100.
 - Production readiness decision: not production ready and not ready to market as a commercial WHMCS alternative.
 - No regression was found in already-tested AUD-001 through AUD-038 during this pass.
-- AUD-043 remains unresolved despite the user's premise that all current findings were fixed.
+- AUD-043 was fixed and tested after the final coverage audit; remaining open items are AUD-044, AUD-046, and AUD-047.
 - AUD-044: `composer audit` reports medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0.
 - AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
 - AUD-046: scheduled automation lacks overlap protection, chunking, and single-server safety.
@@ -285,7 +285,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/ProcessBillingAutomation.php`: AUD-006 fixed; deeper invoice generation/late-fee policy still needs broader automation review.
 - `app/Services/WhmProvisioningService.php`: WHM TLS verification disabled; mock behavior for `mockhost`.
 - `database/seeders/InitialDataSeeder.php`: AUD-020 seeds the current route permission matrix; future protected routes should add permissions and role assignments here with a focused seeder/access test.
-- `app/Http/Controllers/AuthController.php`, `app/Http/Controllers/Admin/InvoiceController.php`, and `app/Http/Controllers/Admin/TicketController.php`: AUD-021 removed the API 501s for login, admin invoice create/refund, and ticket AI summary/draft. Other API routes still share web controllers and need separate public API contract review before production exposure.
+- `app/Http/Controllers/AuthController.php` still handles API login; AUD-043 moved the other published client/admin API surfaces to dedicated `App\Http\Controllers\Api` controllers with JSON contracts.
 - `app/Services/DomainRegistrationService.php`: dummy registrar fallback simulates success; AUD-018 fixed client-facing TLD pricing to return active rows keyed by lowercase extension with `register`, `renew`, and `transfer` values.
 - `app/Http/Controllers/Admin/ClientServiceController.php`: AUD-011 lifecycle actions and AUD-012 admin SSO are tested; broader WHM TLS/staging safety remains AUD-009.
 - `app/Http/Controllers/Client/ServiceController.php`: AUD-023 free service redirect and AUD-030 fraud manual-review hold behavior are tested; broader service order/payment/provisioning behavior remains covered by separate billing and WHM audit items.
@@ -298,7 +298,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/DailyAutomation.php`: AUD-040 is tested; stored-payment auto-capture now requires verified Stripe PaymentIntent success and shared payment completion before marking invoices paid.
 - `app/Console/Commands/ProcessDomainRenewals.php`: AUD-041 is fixed and tested; scheduled domain renewal is now invoice/payment driven.
 - `app/Services/DomainRegistrationService.php`: AUD-042 is fixed and tested for auxiliary DNS/contact/privacy/nameserver dummy-success writes; AUD-008 covered register/transfer/renew fail-closed behavior.
-- `routes/api.php`: AUD-043 remains Pending for public API contract separation and route-model/JSON behavior.
+- `routes/api.php`: AUD-043 is fixed; published API routes now point to dedicated JSON controllers with stable `{invoice}`, `{service}`, and `{ticket}` route parameters.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
 - Root repair/test artifacts from AUD-034 are removed from the project root; backup lives outside the project root at `/tmp/whmcs-aud034-artifacts-20260628-075934`.
 
@@ -355,6 +355,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-043** next.
+Fix **AUD-046** next.
 
-Reason: AUD-039 through AUD-042 and AUD-045 are fixed and tested, but public API routes still share web controllers and mixed contracts. After AUD-043, address dependency advisories or scheduler reliability.
+Reason: AUD-039 through AUD-043 and AUD-045 are fixed and tested. AUD-046 is the remaining High-severity operational blocker for scheduled automation overlap, chunking, and single-server safety; AUD-044 and AUD-047 remain pending Medium items.
