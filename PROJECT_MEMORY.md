@@ -30,7 +30,7 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-047 fixed and tested; audit repair queue is complete through AUD-047**.
+Current phase: **AUD-047 fixed and tested; audit repair queue is complete through AUD-047; OPS-001 queue and local backup/restore drill prep is tested**.
 
 Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 
@@ -236,6 +236,7 @@ Final enterprise readiness audit completed on 2026-06-30:
 - AUD-044: `composer audit` previously reported medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0; fixed on 2026-07-02 by upgrading to patched versions.
 - AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
 - AUD-047: production deployment checks now fail unsafe production defaults such as debug mode, local URLs, unencrypted/insecure sessions, debug logs, missing backup encryption, synchronous queues, and unreviewed or `unsafe-eval` CSP.
+- OPS-001: `deploy:probe-queue` dispatches a harmless queued job and verifies that a worker consumes it; production should pass without `--run-worker-once`, while local/staging smoke tests can use `--run-worker-once`. The local database queue probe passed with `--run-worker-once`, and a DB-only encrypted backup was restored into disposable `whmcs_ops001_restore` with 56 base tables and 57 migration rows before cleanup. Remaining launch validation requires staging WHM/cPanel, registrar, and payment-provider credentials.
 
 Verification commands run during final enterprise readiness audit:
 

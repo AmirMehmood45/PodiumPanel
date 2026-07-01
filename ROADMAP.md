@@ -185,4 +185,4 @@ Additional pending IDs:
 - AUD-046: scheduled automation scaling/overlap risk. (Tested)
 - AUD-047: production security defaults enforced by deployment configuration checks. (Tested)
 
-Next issue to address: staging provider, queue-worker, backup, and restore drills before production launch.
+Next issue to address: external staging-provider drills before production launch. Queue-worker probe tooling and local backup/restore rehearsal are in place; WHM/cPanel, registrar, and payment-provider drills still require non-production credentials.

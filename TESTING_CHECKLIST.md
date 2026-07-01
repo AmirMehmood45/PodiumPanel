@@ -94,6 +94,8 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 - [ ] Verify termination rules do not run without explicit policy.
 - [ ] Verify domain renewal alerts do not renew without payment policy.
 - [ ] Run queue worker once for queued listeners: `/usr/bin/php8.3 artisan queue:work --once`.
+- [ ] Run deployment queue probe against the supervised worker: `/usr/bin/php8.3 artisan deploy:probe-queue --timeout=60`.
+- [ ] Run DB-only backup and restore into a disposable database before production launch.
 
 ## Security Checks
 
@@ -149,6 +151,7 @@ Current verification notes:
 - 2026-07-02 AUD-046 repair: scheduled commands now use `withoutOverlapping()`/`onOneServer()` guards and chunked `lazyById(100)` scans for large scheduled datasets; focused scheduler safety suite passed with 2 tests/18 assertions, related automation suite passed with 23 tests/126 assertions, full suite passed with 140 tests/693 assertions, route list showed 192 routes, schedule list and migrate status passed, full PHP lint passed, `git diff --check` passed, and static scan found no eager `->get();` calls in the covered scheduled commands.
 - 2026-07-02 AUD-044 repair: `guzzlehttp/guzzle` was upgraded from 7.11.1 to 7.13.1 and `guzzlehttp/psr7` from 2.11.0 to 2.12.3; `composer audit --no-interaction` reports no advisories, focused HTTP/provider suite passed with 21 tests/96 assertions, full suite passed with 140 tests/693 assertions, route list showed 188 routes, and composer validate, schedule list, migrate status, full PHP lint, and `git diff --check` passed.
 - 2026-07-02 AUD-047 repair: `deploy:check-production` now fails unsafe production defaults and passes explicit safe production overrides; focused deployment configuration suite passed with 2 tests/7 assertions, full suite passed with 142 tests/700 assertions, route list showed 188 routes, schedule list and migrate status passed, full PHP lint passed, and `git diff --check` passed.
+- 2026-07-02 OPS-001 drill prep: `deploy:probe-queue` was added and tested; focused queue probe suite passed with 3 tests/10 assertions, local database queue probe passed with `--run-worker-once`, encrypted DB-only backup creation passed, restore into disposable `whmcs_ops001_restore` passed with 56 base tables and 57 migration rows, full suite passed with 145 tests/710 assertions, route list showed 188 routes, schedule list and migrate status passed, full PHP lint passed, and `git diff --check` passed. System `unzip` can list but not extract the AES encrypted backup, so the runbook uses PHP `ZipArchive` for restore extraction.
 
 ## Current Local Test Environment Notes
 

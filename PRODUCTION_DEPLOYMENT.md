@@ -12,3 +12,64 @@ Before enabling a commercial deployment, copy `.env.production.example`, replace
 The deployment check must pass before traffic is routed to the app. It fails unsafe production settings including local environment mode, debug mode, non-HTTPS URLs, placeholder app keys, unencrypted or insecure session cookies, debug logging, synchronous queues, missing backup archive encryption, and an unreviewed or `unsafe-eval` CSP.
 
 Production queue workers and the scheduler must be supervised outside PHP-FPM, for example with Supervisor or systemd. Backups must use a generated `BACKUP_ARCHIVE_PASSWORD`; store that password outside the application repository and include it in restore drills.
+
+## Runtime Drills
+
+Run these checks in staging with production-like services before launch, then repeat them after production deployment before routing customer traffic.
+
+### Queue Worker
+
+Use an asynchronous queue driver such as `database`, `redis`, or `sqs`; never launch production with `sync` or `null`.
+
+```bash
+/usr/bin/php8.3 artisan deploy:probe-queue --timeout=60
+```
+
+The command dispatches a harmless job and waits for an already-running worker to consume it. For a local smoke test where no external worker is supervised yet, process one job inline:
+
+```bash
+/usr/bin/php8.3 artisan deploy:probe-queue --run-worker-once --timeout=15
+```
+
+Production should pass without `--run-worker-once`; otherwise Supervisor/systemd, queue connection, cache sharing, or database/Redis connectivity is not ready.
+
+### Backup And Restore
+
+Create a DB-only backup to a drill-specific destination, inspect the archive, and restore it into a disposable database before relying on scheduled backups.
+
+```bash
+BACKUP_ARCHIVE_PASSWORD="${BACKUP_ARCHIVE_PASSWORD}" \
+    /usr/bin/php8.3 artisan backup:run \
+    --only-db \
+    --only-to-disk=local \
+    --destination-path=deployment-drills \
+    --filename=deployment-db-only.zip \
+    --disable-notifications
+
+unzip -l storage/app/private/deployment-drills/deployment-db-only.zip
+```
+
+Restore into a new database, never over the live database:
+
+```bash
+/opt/lampp/bin/mysql --socket=/opt/lampp/var/mysql/mysql.sock -uroot \
+    -e "DROP DATABASE IF EXISTS whmcs_restore_drill; CREATE DATABASE whmcs_restore_drill CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+/usr/bin/php8.3 -r '$zip = new ZipArchive(); $zip->open("storage/app/private/deployment-drills/deployment-db-only.zip"); $zip->setPassword(getenv("BACKUP_ARCHIVE_PASSWORD")); for ($i = 0; $i < $zip->numFiles; $i++) { $name = $zip->getNameIndex($i); if (str_starts_with($name, "db-dumps/") && str_ends_with($name, ".sql")) { echo $zip->getFromName($name); exit(0); } } exit(1);' \
+    | /opt/lampp/bin/mysql --socket=/opt/lampp/var/mysql/mysql.sock -uroot whmcs_restore_drill
+
+DB_DATABASE=whmcs_restore_drill DB_SOCKET=/opt/lampp/var/mysql/mysql.sock \
+    /usr/bin/php8.3 artisan migrate:status
+```
+
+The encrypted archives use AES; use a compatible extraction tool or PHP `ZipArchive` as shown above. After the drill, remove the disposable database and drill archive.
+
+### Staging Providers
+
+Before production launch, verify provider behavior against non-production accounts:
+
+- WHM/cPanel: `whm:test`, package list retrieval, create, suspend, unsuspend, SSO, and terminate on a staging account.
+- Registrar: domain availability/pricing sync, register or transfer in sandbox where available, renewal, nameserver update, DNS update, lock/privacy/contact writes, and failure handling.
+- Payments: Stripe/PayPal/JazzCash callbacks with signed success, failed, duplicate, and amount-mismatch events.
+
+Do not use live customer domains, live hosting accounts, or live payment credentials for these drills.
