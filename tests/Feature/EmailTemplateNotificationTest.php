@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\TemplatedEmail;
 use App\Models\ClientService;
+use App\Models\Domain;
 use App\Models\EmailTemplate;
 use App\Models\Invoice;
 use App\Models\Product;
@@ -82,6 +83,37 @@ class EmailTemplateNotificationTest extends TestCase
             return $mail->hasTo($service->user->email)
                 && $mail->subjectLine === "Renewal invoice {$invoice->invoice_number}"
                 && str_contains($mail->bodyText, 'USD 25.00 is due.');
+        });
+    }
+
+    public function test_domain_expiry_alert_template_is_rendered_and_queued(): void
+    {
+        Mail::fake();
+
+        EmailTemplate::create([
+            'name' => 'domain_expiry_alert',
+            'subject' => '{{ domain.name }} expires in {{ domain.days }} days',
+            'body' => 'Renew {{ domain.name }} before {{ domain.expiry_date }}.',
+        ]);
+
+        $client = User::factory()->create();
+        $domain = Domain::create([
+            'user_id' => $client->id,
+            'domain_name' => 'template-alert.test',
+            'status' => 'active',
+            'expiry_date' => '2026-07-31',
+            'auto_renew' => true,
+            'recurring_amount' => 12,
+        ]);
+
+        $sent = app(NotificationService::class)->sendDomainExpiryAlert($domain, 30);
+
+        $this->assertTrue($sent);
+
+        Mail::assertQueued(TemplatedEmail::class, function (TemplatedEmail $mail) use ($client): bool {
+            return $mail->hasTo($client->email)
+                && $mail->subjectLine === 'template-alert.test expires in 30 days'
+                && str_contains($mail->bodyText, 'Renew template-alert.test before Jul 31, 2026.');
         });
     }
 

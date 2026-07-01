@@ -41,6 +41,24 @@ class RegisterPaidDomain implements ShouldQueue
                     }
                 }
             }
+
+            if (str_starts_with($item->description, 'Domain Renewal - ')) {
+                preg_match('/Domain Renewal - (.*) \((\d+) Year/', $item->description, $matches);
+
+                if (isset($matches[1])) {
+                    $domainName = trim($matches[1]);
+                    $years = (int) $matches[2];
+
+                    $domain = Domain::where('domain_name', $domainName)
+                        ->where('user_id', $invoice->user_id)
+                        ->first();
+
+                    if ($domain && $domain->status === 'active') {
+                        Log::info("Renewing paid domain: {$domainName}");
+                        $this->domainService->renewDomain($domain, $years);
+                    }
+                }
+            }
         }
     }
 }

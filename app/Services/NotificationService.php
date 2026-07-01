@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\TemplatedEmail;
 use App\Models\ClientService;
+use App\Models\Domain;
 use App\Models\EmailTemplate;
 use App\Models\Invoice;
 use App\Models\Ticket;
@@ -32,6 +33,24 @@ class NotificationService
                 'total' => number_format((float) $invoice->total, 2),
                 'currency' => $invoice->currency,
                 'due_date' => optional($invoice->due_date ? \Illuminate\Support\Carbon::parse($invoice->due_date) : null)->format('M d, Y'),
+            ],
+        ]);
+    }
+
+    public function sendDomainExpiryAlert(Domain $domain, int $days): bool
+    {
+        $domain->loadMissing('user');
+
+        if (!$domain->user) {
+            return false;
+        }
+
+        return $this->sendTemplate($domain->user, 'domain_expiry_alert', [
+            'client' => $this->clientContext($domain->user),
+            'domain' => [
+                'name' => $domain->domain_name,
+                'expiry_date' => optional($domain->expiry_date)->format('M d, Y'),
+                'days' => $days,
             ],
         ]);
     }

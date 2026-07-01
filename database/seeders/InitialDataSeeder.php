@@ -131,6 +131,12 @@ class InitialDataSeeder extends Seeder
                 'description' => 'Sent when an invoice is generated for a client.',
             ],
             [
+                'name' => 'domain_expiry_alert',
+                'subject' => 'Domain {{ domain.name }} expires in {{ domain.days }} days',
+                'body' => "Hello {{ client.name }},\n\nYour domain {{ domain.name }} expires on {{ domain.expiry_date }}.\n\nPlease review renewal settings and any open invoices in your client area.",
+                'description' => 'Sent before a domain reaches its expiry date.',
+            ],
+            [
                 'name' => 'ticket_reply',
                 'subject' => 'Ticket #{{ ticket.id }} has a new reply',
                 'body' => "Hello {{ client.name }},\n\nYour ticket \"{{ ticket.subject }}\" has been updated. Current status: {{ ticket.status }}.\n\nReply:\n{{ reply.message }}\n\nPlease log in to your client area to continue the conversation.",

@@ -22,13 +22,13 @@ Result: the premise that all current audit findings are fixed is not supported b
 
 Previously fixed items AUD-001 through AUD-038 were rechecked by source inspection, route/schedule/migration verification, PHP lint, dependency scans, and the full test suite. No clear regression was found in the already-tested fixes from AUD-001 through AUD-038.
 
-However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30; the other findings listed here remain open unless later tracking says otherwise.
+However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, and AUD-041 was fixed and tested on 2026-07-01; the other findings listed here remain open unless later tracking says otherwise.
 
 | ID | Current verification |
 |---|---|
 | AUD-039 | Still present. Route list exposes controller methods that abort with `501` or return "Not implemented". |
 | AUD-040 | Fixed after audit on 2026-06-30. `DailyAutomation` now requires a verified Stripe stored-payment charge and routes completion through `InvoicePaymentCompletionService`. |
-| AUD-041 | Still present. `domains:process-renewals` still calls registrar renewal before verified billing/payment policy. |
+| AUD-041 | Fixed after audit on 2026-07-01. `domains:process-renewals` now generates renewal invoices and registrar renewal happens only after paid renewal invoices. |
 | AUD-042 | Still present. Auxiliary registrar write methods still return success with dummy credentials. |
 | AUD-043 | Still present. Public API routes still point to Blade/redirect-oriented web controllers and mixed parameter contracts. |
 
@@ -104,7 +104,7 @@ D = Not required for this product
 | cPanel/WHM | Partial | A | Main target exists; needs staging validation and safer automation policy. |
 | DirectAdmin | Config enum only | B | Server type appears in validation, but no real adapter implementation. |
 | Plesk | Config enum only | B | Server type appears in validation, but no real adapter implementation. |
-| Domain registrar framework | Partial/Risky | A | Namecheap-oriented service; AUD-041/AUD-042 remain blockers. |
+| Domain registrar framework | Partial/Risky | A | Namecheap-oriented service; scheduled renewal is invoice/payment driven after AUD-041, but AUD-042 remains a registrar-write blocker. |
 | DNS management | Risky partial | A | UI/service exists; dummy write success remains AUD-042. |
 | SSL automation | Missing | B | No certificate issuance/renewal automation comparable to WHMCS ecosystem. |
 | Email templates | Partial | B | Templated mail exists for selected events; preference/channel coverage incomplete. |
@@ -130,7 +130,7 @@ D = Not required for this product
 Critical blockers before commercial release:
 
 - [x] Fix AUD-040: no scheduled stored-payment invoice can be marked paid without verified gateway capture.
-- [ ] Fix AUD-041: domain renewals must be invoice/payment driven.
+- [x] Fix AUD-041: domain renewals must be invoice/payment driven.
 - [ ] Fix AUD-042: registrar writes must fail closed outside local/testing with dummy or missing credentials.
 - [ ] Fix AUD-039: no production-visible route should return `501` or "Not implemented".
 - [ ] Fix AUD-043: split public API contracts from web controllers or remove unsupported API routes.
