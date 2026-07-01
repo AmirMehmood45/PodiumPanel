@@ -30,9 +30,9 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-041 fixed and tested; next fix target AUD-042**.
+Current phase: **AUD-042 fixed and tested; next fix target AUD-039**.
 
-Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038, AUD-040, AUD-041, and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039, AUD-042, and AUD-043 remain Pending from final coverage verification. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
+Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-038, AUD-040, AUD-041, AUD-042, and AUD-045 have scoped code repairs, verification, or local reconciliation with passing focused tests or environment-backed checks. AUD-039 and AUD-043 remain Pending from final coverage verification. AUD-044, AUD-046, and AUD-047 were added during final enterprise readiness audit and are Pending.
 
 ## What Has Already Been Fixed
 
@@ -213,7 +213,7 @@ Final coverage verification added on 2026-06-30:
 - AUD-039: reachable web/admin/client/API routes still return `501` or `Not implemented`, including client invoice download, admin client CRUD placeholders, product/server/knowledgebase show placeholders, admin ticket CRUD placeholders, and client service upgrade.
 - AUD-040: `whmcs:daily` stored-payment auto-capture checked for a Stripe token but still marked invoices paid and created a successful transaction without a verified gateway charge. Fixed and tested on 2026-06-30.
 - AUD-041: scheduled `domains:process-renewals` renewal-before-payment risk is fixed and tested; it now creates renewal invoices and renews domains only after paid renewal invoices.
-- AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers still return success with dummy registrar credentials.
+- AUD-042: auxiliary domain writes for nameservers, DNS records, registrar lock, WHOIS privacy, contacts, email forwarding, and private nameservers now fail closed outside local/testing with dummy registrar credentials.
 - AUD-043: public API routes still share web controllers and lack stable JSON contracts; some use mismatched route parameter names or route to placeholder behavior such as service upgrade.
 
 Verification commands run during final coverage audit:
@@ -229,7 +229,7 @@ Final enterprise readiness audit completed on 2026-06-30:
 - Enterprise readiness score: 38/100.
 - Production readiness decision: not production ready and not ready to market as a commercial WHMCS alternative.
 - No regression was found in already-tested AUD-001 through AUD-038 during this pass.
-- AUD-039, AUD-042, and AUD-043 remain unresolved despite the user's premise that all current findings were fixed.
+- AUD-039 and AUD-043 remain unresolved despite the user's premise that all current findings were fixed.
 - AUD-044: `composer audit` reports medium advisories in installed `guzzlehttp/guzzle` 7.11.1 and `guzzlehttp/psr7` 2.11.0.
 - AUD-045: bulk account-credit invoice payment bypass through `InvoicePaymentCompletionService` and the `InvoicePaid` listener lifecycle is fixed and tested.
 - AUD-046: scheduled automation lacks overlap protection, chunking, and single-server safety.
@@ -297,7 +297,7 @@ Never mark an issue Fixed, Tested, or Verified unless tests/checks pass.
 - `app/Console/Commands/SyncTldPricing.php`: AUD-017 fixed and AUD-018 client domain orders now consume synced pricing through the keyed pricing lookup.
 - `app/Console/Commands/DailyAutomation.php`: AUD-040 is tested; stored-payment auto-capture now requires verified Stripe PaymentIntent success and shared payment completion before marking invoices paid.
 - `app/Console/Commands/ProcessDomainRenewals.php`: AUD-041 is fixed and tested; scheduled domain renewal is now invoice/payment driven.
-- `app/Services/DomainRegistrationService.php`: AUD-042 remains Pending for auxiliary DNS/contact/privacy/nameserver dummy-success writes; AUD-008 only covered register/transfer/renew fail-closed behavior.
+- `app/Services/DomainRegistrationService.php`: AUD-042 is fixed and tested for auxiliary DNS/contact/privacy/nameserver dummy-success writes; AUD-008 covered register/transfer/renew fail-closed behavior.
 - `routes/api.php`: AUD-043 remains Pending for public API contract separation and route-model/JSON behavior.
 - `Modules/ExamplePlugin`: starter module kept in the tree but disabled; route absence is covered by `tests/Feature/ExamplePluginDisabledTest.php`.
 - Root repair/test artifacts from AUD-034 are removed from the project root; backup lives outside the project root at `/tmp/whmcs-aud034-artifacts-20260628-075934`.
@@ -355,6 +355,6 @@ npm run build
 
 ## Next Recommended Task
 
-Fix **AUD-042** next.
+Fix **AUD-039** next.
 
-Reason: AUD-040, AUD-041, and AUD-045 are fixed and tested, but auxiliary registrar writes can still report success with dummy credentials. After AUD-042, address AUD-039/AUD-043 route and API polish.
+Reason: AUD-040, AUD-041, AUD-042, and AUD-045 are fixed and tested, but production-visible routes can still return `501` or placeholder behavior. After AUD-039, address AUD-043 API contract polish.

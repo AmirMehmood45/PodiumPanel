@@ -1,6 +1,6 @@
 # Repair Roadmap
 
-Current phase: AUD-041 fixed and tested; next fix target is AUD-042
+Current phase: AUD-042 fixed and tested; next fix target is AUD-039
 
 ## Phase 1: Critical Broken / Orphaned Code
 
@@ -141,7 +141,7 @@ Candidate work:
 - Upgrade/downgrade workflow.
 - AUD-031: Domain Premium DNS provider confirmation. (Tested)
 - AUD-041: Scheduled domain auto-renewal can renew registrar domains before invoice/payment policy. (Tested)
-- AUD-042: Domain DNS/contact/privacy/nameserver write paths still report success with dummy registrar credentials. (Pending)
+- AUD-042: Domain DNS/contact/privacy/nameserver write paths still report success with dummy registrar credentials. (Tested)
 - Domain lifecycle polish: renewals, transfer status, DNS/contacts/privacy/Premium DNS accuracy.
 - Better reports and exports.
 - Staff dashboards and operational queues.
@@ -166,7 +166,7 @@ New pending IDs:
 - AUD-039: route/controller placeholders still exposed.
 - AUD-040: scheduled stored-payment auto-capture was not gateway-verified; fixed and tested on 2026-06-30.
 - AUD-041: scheduled domain auto-renewal can bypass billing/payment policy. (Tested)
-- AUD-042: auxiliary registrar writes can return dummy success.
+- AUD-042: auxiliary registrar writes can return dummy success. (Tested fail-closed outside local/testing)
 - AUD-043: remaining public API routes need contract separation/review.
 
 ## Final Enterprise Readiness Audit Addendum
@@ -184,4 +184,4 @@ Additional pending IDs:
 - AUD-046: scheduled automation scaling/overlap risk.
 - AUD-047: production security defaults not enforced by deployment configuration.
 
-Next issue to fix: **AUD-042**.
+Next issue to fix: **AUD-039**.

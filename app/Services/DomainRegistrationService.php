@@ -40,6 +40,23 @@ class DomainRegistrationService
         return false;
     }
 
+    protected function allowDummyWrite(string $action, string $domainName): bool
+    {
+        if ($this->hasRegistrarCredentials()) {
+            return false;
+        }
+
+        if (!$this->canUseDummyRegistrar()) {
+            Log::error("Domain registrar API credentials missing. Refusing to {$action} {$domainName} outside local/testing.");
+
+            return false;
+        }
+
+        Log::warning("Domain Registrar API missing. Simulating successful {$action} for {$domainName}.");
+
+        return true;
+    }
+
     protected function callApi($command, $params = [])
     {
         $url = $this->sandbox 
@@ -287,7 +304,9 @@ class DomainRegistrationService
      */
     public function setNameservers($domainName, array $nameservers)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite('set nameservers', $domainName);
+        }
 
         list($sld, $tld) = explode('.', $domainName, 2);
         $response = $this->callApi('namecheap.domains.dns.setCustom', [
@@ -338,7 +357,9 @@ class DomainRegistrationService
      */
     public function setDnsRecords($domainName, array $records)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite('set DNS records', $domainName);
+        }
 
         list($sld, $tld) = explode('.', $domainName, 2);
         
@@ -406,7 +427,9 @@ class DomainRegistrationService
      */
     public function toggleRegistrarLock($domainName, $lockStatus)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite($lockStatus ? 'lock domain' : 'unlock domain', $domainName);
+        }
 
         $response = $this->callApi('namecheap.domains.setRegistrarLock', [
             'DomainName' => $domainName,
@@ -421,7 +444,9 @@ class DomainRegistrationService
      */
     public function togglePrivacyProtection($domainName, $enable)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite($enable ? 'enable WHOIS privacy' : 'disable WHOIS privacy', $domainName);
+        }
 
         // In Namecheap, privacy uses the whoisguard API
         // For simplicity we use the legacy enable/disable or dummy
@@ -510,7 +535,9 @@ class DomainRegistrationService
      */
     public function setContacts($domainName, array $contactData)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite('set WHOIS contacts', $domainName);
+        }
 
         $params = ['DomainName' => $domainName];
         $types = ['Registrant', 'Tech', 'Admin', 'AuxBilling'];
@@ -561,7 +588,9 @@ class DomainRegistrationService
      */
     public function setEmailForwarding($domainName, array $forwards)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite('set email forwarding', $domainName);
+        }
 
         $params = ['DomainName' => $domainName];
         $i = 1;
@@ -599,7 +628,9 @@ class DomainRegistrationService
      */
     public function createNameserver($domainName, $nameserver, $ip)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite('create private nameserver', $domainName);
+        }
         
         $response = $this->callApi('namecheap.domains.ns.create', [
             'DomainName' => $domainName,
@@ -614,7 +645,9 @@ class DomainRegistrationService
      */
     public function deleteNameserver($domainName, $nameserver)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite('delete private nameserver', $domainName);
+        }
         
         $response = $this->callApi('namecheap.domains.ns.delete', [
             'DomainName' => $domainName,
@@ -628,7 +661,9 @@ class DomainRegistrationService
      */
     public function updateNameserver($domainName, $nameserver, $oldIp, $newIp)
     {
-        if ($this->apiKey === 'dummy_key') return true;
+        if (!$this->hasRegistrarCredentials()) {
+            return $this->allowDummyWrite('update private nameserver', $domainName);
+        }
         
         $response = $this->callApi('namecheap.domains.ns.update', [
             'DomainName' => $domainName,

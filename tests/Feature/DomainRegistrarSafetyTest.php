@@ -110,6 +110,106 @@ class DomainRegistrarSafetyTest extends TestCase
         $this->assertSame('2026-07-01', $domain->fresh()->expiry_date->toDateString());
     }
 
+    public function test_auxiliary_registrar_writes_fail_closed_with_dummy_credentials_in_production(): void
+    {
+        $this->setApplicationEnvironment('production');
+
+        $service = new DomainRegistrationService();
+
+        $this->assertFalse($service->setNameservers('example.test', ['ns1.example.test', 'ns2.example.test']));
+        $this->assertFalse($service->setDnsRecords('example.test', [[
+            'Name' => '@',
+            'Type' => 'A',
+            'Address' => '192.0.2.10',
+        ]]));
+        $this->assertFalse($service->toggleRegistrarLock('example.test', true));
+        $this->assertFalse($service->togglePrivacyProtection('example.test', true));
+        $this->assertFalse($service->setContacts('example.test', ['Registrant' => ['FirstName' => 'Test']]));
+        $this->assertFalse($service->setEmailForwarding('example.test', [[
+            'MailBox' => 'hello',
+            'ForwardTo' => 'client@example.test',
+        ]]));
+        $this->assertFalse($service->createNameserver('example.test', 'ns1.example.test', '192.0.2.10'));
+        $this->assertFalse($service->updateNameserver('example.test', 'ns1.example.test', '192.0.2.10', '192.0.2.11'));
+        $this->assertFalse($service->deleteNameserver('example.test', 'ns1.example.test'));
+    }
+
+    public function test_auxiliary_registrar_writes_can_simulate_success_in_testing_environment(): void
+    {
+        $this->setApplicationEnvironment('testing');
+
+        $service = new DomainRegistrationService();
+
+        $this->assertTrue($service->setNameservers('example.test', ['ns1.example.test', 'ns2.example.test']));
+        $this->assertTrue($service->setDnsRecords('example.test', [[
+            'Name' => '@',
+            'Type' => 'A',
+            'Address' => '192.0.2.10',
+        ]]));
+        $this->assertTrue($service->toggleRegistrarLock('example.test', true));
+        $this->assertTrue($service->togglePrivacyProtection('example.test', true));
+        $this->assertTrue($service->setContacts('example.test', ['Registrant' => ['FirstName' => 'Test']]));
+        $this->assertTrue($service->setEmailForwarding('example.test', [[
+            'MailBox' => 'hello',
+            'ForwardTo' => 'client@example.test',
+        ]]));
+        $this->assertTrue($service->createNameserver('example.test', 'ns1.example.test', '192.0.2.10'));
+        $this->assertTrue($service->updateNameserver('example.test', 'ns1.example.test', '192.0.2.10', '192.0.2.11'));
+        $this->assertTrue($service->deleteNameserver('example.test', 'ns1.example.test'));
+    }
+
+    public function test_admin_lock_and_privacy_do_not_mutate_local_state_when_dummy_credentials_fail(): void
+    {
+        $this->setApplicationEnvironment('production');
+
+        $admin = $this->createAdmin();
+        $domain = $this->createDomain([
+            'status' => 'active',
+            'registrar_lock' => false,
+            'privacy_protection' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->withSession(['_token' => 'test-token'])
+            ->put(route('admin.domains.lock.toggle', $domain), [
+                '_token' => 'test-token',
+                'registrar_lock' => '1',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Failed to update Registrar Lock status via API.');
+
+        $this->assertFalse($domain->fresh()->registrar_lock);
+
+        $this->actingAs($admin)
+            ->withSession(['_token' => 'test-token'])
+            ->put(route('admin.domains.privacy.toggle', $domain), ['_token' => 'test-token'])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Failed to update WHOIS Privacy via API.');
+
+        $this->assertFalse($domain->fresh()->privacy_protection);
+    }
+
+    public function test_client_nameserver_update_does_not_report_success_with_dummy_credentials_in_production(): void
+    {
+        $this->setApplicationEnvironment('production');
+
+        $client = User::factory()->create();
+        $domain = $this->createDomain([
+            'user_id' => $client->id,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($client)
+            ->withSession(['_token' => 'test-token'])
+            ->put(route('client.domains.dns.update', $domain), [
+                '_token' => 'test-token',
+                'ns1' => 'ns1.example.test',
+                'ns2' => 'ns2.example.test',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Failed to update nameservers via API.');
+    }
+
     public function test_admin_premium_dns_failure_does_not_update_local_state(): void
     {
         $admin = $this->createAdmin();
