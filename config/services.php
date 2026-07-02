@@ -58,6 +58,13 @@ return [
         'sandbox' => env('JAZZCASH_SANDBOX', true),
     ],
 
+    'registrar' => [
+        'default' => env('DEFAULT_REGISTRAR', 'namecheap'),
+        'username' => env('REGISTRAR_USERNAME', 'dummy_user'),
+        'api_key' => env('REGISTRAR_API_KEY', 'dummy_key'),
+        'sandbox' => env('REGISTRAR_SANDBOX', true),
+    ],
+
     'whm' => [
         'ca_bundle' => env('WHM_CA_BUNDLE'),
     ],

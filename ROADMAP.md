@@ -1,19 +1,19 @@
 # Repair Roadmap
 
-Current phase: BLOCKER-001 and BLOCKER-003 fixed and tested; launch remains blocked by BLOCKER-002 external staging-provider validation
+Current phase: BLOCKER-001 and BLOCKER-003 fixed and tested; BLOCKER-002 local harness implemented; launch remains blocked until external staging-provider validation passes
 
 ## Final Readiness Decision 2026-07-02
 
 Decision: **Not ready**.
 
-Enterprise readiness score: **82/100** after BLOCKER-001 and BLOCKER-003.
+Enterprise readiness score: **86/100** after BLOCKER-001 through BLOCKER-003 local work.
 
 The app is technically credible and close to an internal scoped hosting launch, but it is not production-ready today. It cannot be called a public WHMCS SaaS/commercial competitor.
 
 Launch blockers:
 
 - BLOCKER-001: Fixed/Tested. Paid suspended-service restoration now uses `ProvisioningService::unsuspendAccount()` and fails closed when WHM unsuspend fails.
-- BLOCKER-002: Complete external staging-provider validation with non-production WHM/cPanel, registrar, and payment credentials.
+- BLOCKER-002: Local validation harness implemented; external staging-provider validation remains pending real non-production WHM/cPanel, registrar, PayPal, and JazzCash credentials.
 - BLOCKER-003: Fixed/Tested. Admin server-level cPHulk write actions now fail closed when WHM API responses fail instead of always reporting success.
 
 Business feature gaps:

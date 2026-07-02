@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-07-02 BLOCKER-003 repair PKT
+Last updated: 2026-07-02 BLOCKER-002 harness PKT
 
 ## What This App Is
 
@@ -30,21 +30,21 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **BLOCKER-001 and BLOCKER-003 are fixed and tested; production launch remains blocked by BLOCKER-002 external staging-provider validation**.
+Current phase: **BLOCKER-001 and BLOCKER-003 are fixed and tested; BLOCKER-002 local harness is implemented, but production launch remains blocked until external staging-provider validation passes with real non-production credentials**.
 
 Final decision from 2026-07-02 readiness review:
 
 - Technically enterprise-level: Partially.
 - Production-ready: No.
-- WHMCS replacement for this hosting business: Partially, only after remaining launch blockers are fixed and staging-provider validation passes.
+- WHMCS replacement for this hosting business: Partially, only after external staging-provider validation passes.
 - Public WHMCS SaaS/commercial competitor: Not yet.
-- Enterprise readiness score: 82/100 after BLOCKER-001 and BLOCKER-003.
+- Enterprise readiness score: 86/100 after BLOCKER-001 through BLOCKER-003 local work.
 - Decision: Not ready.
 
 Launch blockers created:
 
 - BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now uses `ProvisioningService::unsuspendAccount()` during queued `InvoicePaid` suspended-service restoration, and regression coverage verifies both successful restore and failed WHM unsuspend preserving local suspended state.
-- BLOCKER-002: Staging-provider validation remains incomplete for non-production WHM/cPanel, registrar, and payment credentials.
+- BLOCKER-002: Local harness implemented; external validation remains pending credentials. `deploy:validate-staging-providers` safely reports credential readiness and fails with `--require-credentials` while required staging/sandbox credentials are missing.
 - BLOCKER-003: Fixed/Tested. Admin server-level cPHulk write actions now check WHM API response metadata and return an error with the WHM reason instead of false success when flush/add/delete writes fail.
 
 Feature/commercial gaps created:
@@ -64,6 +64,14 @@ BLOCKER-003 tested:
 - Repaired `Admin\ServerController::cphulkAction()` so server-level cPHulk flush, add whitelist, add blacklist, and delete actions require WHM `metadata.result = 1` before flashing success.
 - Failed WHM responses now show a session error with the provider reason and do not set a success message.
 - Verification passed: focused cPHulk suite, related WHM/admin lifecycle suites, full suite with 152 tests / 739 assertions, PHP lint, route list, schedule list, event list, migrate status, and `git diff --check`.
+
+BLOCKER-002 harness tested:
+
+- Added `deploy:validate-staging-providers` to check WHM/cPanel, Namecheap sandbox registrar, Stripe, PayPal, JazzCash, and Easypaisa fail-closed readiness without provider write mutations.
+- Added `tests/Feature/StagingProviderValidationTest.php`.
+- Updated `.env.example`, `.env.production.example`, `config/services.php`, and `PRODUCTION_DEPLOYMENT.md` with exact staging credential variables and commands.
+- Local run reports `PENDING external credentials` for WHM/cPanel, registrar, PayPal, and JazzCash; Stripe test credentials are present; Easypaisa remains fail-closed.
+- `--require-credentials` returns a failing exit code while external credentials are missing.
 
 Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 

@@ -17,6 +17,30 @@ Production queue workers and the scheduler must be supervised outside PHP-FPM, f
 
 Run these checks in staging with production-like services before launch, then repeat them after production deployment before routing customer traffic.
 
+### Provider Credential Gate
+
+Run the non-mutating provider credential gate before any staging write drills:
+
+```bash
+/usr/bin/php8.3 artisan deploy:validate-staging-providers
+```
+
+Missing credentials are reported as `PENDING external credentials`; this is not a pass. In CI or launch checklists, require credentials with a failing exit code for pending items:
+
+```bash
+/usr/bin/php8.3 artisan deploy:validate-staging-providers --require-credentials
+```
+
+After staging credentials are configured, run read-only provider checks:
+
+```bash
+/usr/bin/php8.3 artisan deploy:validate-staging-providers --require-credentials --run-read-checks
+/usr/bin/php8.3 artisan whm:test
+/usr/bin/php8.3 artisan tld:sync-pricing
+```
+
+These commands do not create hosting accounts, register domains, renew domains, or capture payments. Manual write drills below must use disposable staging accounts/domains and payment sandbox invoices only.
+
 ### Queue Worker
 
 Use an asynchronous queue driver such as `database`, `redis`, or `sqs`; never launch production with `sync` or `null`.
@@ -68,8 +92,9 @@ The encrypted archives use AES; use a compatible extraction tool or PHP `ZipArch
 
 Before production launch, verify provider behavior against non-production accounts:
 
-- WHM/cPanel: `whm:test`, package list retrieval, create, suspend, unsuspend, SSO, and terminate on a staging account.
+- WHM/cPanel: `deploy:validate-staging-providers --require-credentials --run-read-checks`, `whm:test`, package list retrieval, create, suspend, unsuspend, SSO, and terminate on a disposable staging account.
 - Registrar: domain availability/pricing sync, register or transfer in sandbox where available, renewal, nameserver update, DNS update, lock/privacy/contact writes, and failure handling.
-- Payments: Stripe/PayPal/JazzCash callbacks with signed success, failed, duplicate, and amount-mismatch events.
+- Payments: Stripe/PayPal/JazzCash callbacks with signed success, failed, duplicate, amount mismatch, and currency mismatch events.
+- Queue/provider lifecycle: `deploy:probe-queue --timeout=60`, then verify paid invoice provisioning and paid overdue suspended-service restoration through the queued `InvoicePaid` listener.
 
 Do not use live customer domains, live hosting accounts, or live payment credentials for these drills.

@@ -28,19 +28,19 @@ Added: 2026-07-02 PKT.
 
 Final decision: **Not ready**.
 
-Current enterprise readiness score: **82/100** after BLOCKER-001 and BLOCKER-003.
+Current enterprise readiness score: **86/100** after BLOCKER-001 through BLOCKER-003 local work.
 
 Verdicts:
 
 - Technically enterprise-level: Partially.
 - Production-ready: No.
-- WHMCS replacement for this hosting business: Partially, only after remaining blockers are fixed and staging validation passes.
+- WHMCS replacement for this hosting business: Partially, only after external staging validation passes with real non-production credentials.
 - Public WHMCS SaaS/commercial competitor: Not yet.
 
 New launch blockers:
 
 - BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now restores paid suspended hosting services through `ProvisioningService::unsuspendAccount()` and does not mark the service active when WHM unsuspend fails.
-- BLOCKER-002: External staging-provider validation remains incomplete for non-production WHM/cPanel, registrar, and payment credentials.
+- BLOCKER-002: Local harness implemented; external validation remains pending credentials. `deploy:validate-staging-providers` reports missing provider credential sets as `PENDING external credentials` and fails with `--require-credentials`, but real non-production WHM/cPanel, registrar, PayPal, and JazzCash credentials are not configured locally.
 - BLOCKER-003: Fixed/Tested. `Admin\ServerController::cphulkAction()` now verifies WHM `metadata.result` before reporting success for server-level cPHulk flush/add/delete operations and reports provider failure reasons to the admin.
 
 New gap IDs:

@@ -15,7 +15,7 @@ Scope: current tracking files, ops/runbook docs, tests, routes, controllers, mod
 
 Strict summary: the app is much stronger than the earlier enterprise audit. The core audit repair queue is complete through OPS-001, and local verification is broad: 147 tests / 714 assertions, route/schedule/migration checks, PHP lint, queue probe, encrypted DB backup, and restore drill.
 
-It is still not production-ready today. BLOCKER-001 and BLOCKER-003 have been fixed and tested: paid suspended hosting-service restoration now uses the existing provisioning adapter `unsuspendAccount()` path, and admin server-level cPHulk write actions now require WHM success metadata before showing success. The remaining launch blocker is external staging-provider validation.
+It is still not production-ready today. BLOCKER-001 and BLOCKER-003 have been fixed and tested, and BLOCKER-002 now has a non-mutating staging-provider validation harness. The remaining production gate is external execution with real non-production WHM/cPanel, registrar, and payment sandbox credentials. Local status is explicitly `PENDING external credentials`, not passed.
 
 The known external blocker also remains: staging-provider validation has not been completed with non-production WHM/cPanel, registrar, and payment credentials.
 
@@ -73,7 +73,7 @@ The known external blocker also remains: staging-provider validation has not bee
 | Public order forms | Mature cart/order forms | Service/domain order pages | Partial | Basic internal ordering works | No |
 | Fraud prevention | Fraud modules and manual review | MaxMind risk check with failure policy; no review queue | Partial | Can gate orders; operations workflow incomplete | No |
 | Tax/compliance reports | Tax/compliance exports | Basic tax calculation, no tax/compliance reports | Missing | Finance/compliance work remains manual | No |
-| Staging/provider validation | Expected before production | Not completed for WHM/cPanel, registrar, payment credentials | Needs External Validation | Cannot trust real provider behavior yet | Yes |
+| Staging/provider validation | Expected before production | Non-mutating validation command and runbook exist; local run reports pending WHM/cPanel, registrar, PayPal, and JazzCash credentials | Pending External Credentials | Cannot trust real provider behavior until staging credentials are supplied and drills pass | Yes |
 
 ## 3. Enterprise Readiness Score
 
@@ -85,14 +85,14 @@ The known external blocker also remains: staging-provider validation has not bee
 | Payment safety | 78 | Gateway callbacks are verified and Easypaisa fails closed; sandbox credentials and webhook drills still missing. |
 | Security | 84 | Auth, roles, 2FA, Sanctum, CSP/HSTS, deploy checks, dependency audit fixed, and admin cPHulk false-success behavior is covered; compliance and complete audit coverage lag. |
 | Testing | 86 | 152 tests / 739 assertions now cover paid restoration and server cPHulk write response handling; external provider drills still need staging credentials. |
-| DevOps/backup/restore | 82 | Queue probe and encrypted local restore drill are strong; staging/prod supervised-worker, offsite, rollback proof remain. |
+| DevOps/backup/restore | 84 | Queue probe, encrypted local restore drill, and staging-provider validation harness are strong; external provider credentials, offsite, and production rollback proof remain. |
 | Maintainability | 78 | Tracking is disciplined; some duplicate/legacy paths remain, including unused `BillingService::capturePayment()`. |
 | Scalability | 70 | Scheduler locking/chunking exists; provider calls are still synchronous and exports/reporting are not scale-optimized. |
 | WHMCS feature parity | 58 | Solid internal-hosting baseline, but many commercial WHMCS features are partial or missing. |
 
-Interim weighted score after BLOCKER-001 and BLOCKER-003: **82 / 100**.
+Interim weighted score after BLOCKER-001 through BLOCKER-003 local work: **86 / 100**.
 
-Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because BLOCKER-002 remains.
+Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because external staging validation remains pending credentials.
 
 ## 4. Remaining Gaps
 
@@ -101,7 +101,7 @@ Interpretation: technically credible and close to an internal scoped launch, but
 | ID | Title | Evidence | Required action |
 |---|---|---|---|
 | BLOCKER-001 | Paid suspended-service restoration can fail | Fixed in code: `ProvisionHostingAccount` now uses the provisioning adapter `unsuspendAccount()` path and leaves hosting services suspended when WHM returns failure. Focused regressions cover success and failure. | Fixed/Tested locally; staging WHM unsuspend remains part of BLOCKER-002. |
-| BLOCKER-002 | External staging-provider validation is incomplete | No completed non-production WHM/cPanel, registrar, or payment-provider drill is recorded. | Complete the staging validation checklist below with real sandbox/non-production credentials. |
+| BLOCKER-002 | External staging-provider validation is incomplete | Local harness added: `deploy:validate-staging-providers` reports provider credential readiness without write mutations and fails with `--require-credentials` while required credentials are missing. Local run on 2026-07-02 reports WHM/cPanel, registrar, PayPal, and JazzCash pending; Stripe test credentials present; Easypaisa fail-closed. | Pending External Credentials. Configure non-production provider credentials, run the exact staging commands, then complete manual write drills on disposable staging resources. |
 | BLOCKER-003 | Admin server-level cPHulk write actions report success without checking WHM API result | Fixed in code: `Admin\ServerController::cphulkAction()` now checks WHM `metadata.result` for flush/add/delete actions and flashes an error with the WHM reason when the provider rejects the write. | Fixed/Tested locally; staging WHM cPHulk write validation remains part of BLOCKER-002. |
 
 ### Business Feature Gaps
@@ -173,6 +173,6 @@ Interpretation: technically credible and close to an internal scoped launch, but
 
 Decision: **Not ready**.
 
-The app is not a public WHMCS competitor. It is also not ready for production for the internal hosting business today because BLOCKER-002 is an external validation blocker.
+The app is not a public WHMCS competitor. It is also not ready for production for the internal hosting business today because external staging-provider validation is still pending real non-production credentials and completed drills.
 
 After those blockers are fixed and staging validation passes, the app can be considered a **WHMCS alternative for this specific hosting business scope**, not a general commercial WHMCS replacement.
