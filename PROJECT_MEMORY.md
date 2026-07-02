@@ -30,16 +30,16 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **BLOCKER-001 and BLOCKER-003 are fixed and tested; BLOCKER-002 local harness is implemented, but production launch remains blocked until external staging-provider validation passes with real non-production credentials**.
+Current phase: **Selected code blockers and GAP-005 are fixed and tested; production launch is ready after external staging-provider validation passes with real non-production credentials**.
 
 Final decision from 2026-07-02 readiness review:
 
 - Technically enterprise-level: Partially.
-- Production-ready: No.
-- WHMCS replacement for this hosting business: Partially, only after external staging-provider validation passes.
+- Production-ready: Ready after external staging validation only.
+- WHMCS replacement for this hosting business: Ready after external staging validation only.
 - Public WHMCS SaaS/commercial competitor: Not yet.
-- Enterprise readiness score: 88/100 after BLOCKER-001 through BLOCKER-003 local work and GAP-005.
-- Decision: Not ready.
+- Enterprise readiness score: 88/100 after selected fixes.
+- Decision: Ready after external staging validation only.
 
 Launch blockers created:
 

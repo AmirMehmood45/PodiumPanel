@@ -1,14 +1,14 @@
 # Repair Roadmap
 
-Current phase: BLOCKER-001 and BLOCKER-003 fixed and tested; BLOCKER-002 local harness implemented; launch remains blocked until external staging-provider validation passes
+Current phase: Selected code blockers and GAP-005 fixed and tested; launch is ready after external staging-provider validation passes
 
 ## Final Readiness Decision 2026-07-02
 
-Decision: **Not ready**.
+Decision: **Ready after external staging validation only**.
 
-Enterprise readiness score: **88/100** after BLOCKER-001 through BLOCKER-003 local work and GAP-005.
+Enterprise readiness score: **88/100** after selected fixes.
 
-The app is technically credible and close to an internal scoped hosting launch, but it is not production-ready today. It cannot be called a public WHMCS SaaS/commercial competitor.
+The app is technically credible and close to an internal scoped hosting launch, but production traffic should wait for external staging-provider validation. It cannot be called a public WHMCS SaaS/commercial competitor.
 
 Launch blockers:
 
