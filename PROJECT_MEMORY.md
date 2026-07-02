@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-07-02 AUD-044 repair PKT
+Last updated: 2026-07-02 final WHMCS enterprise readiness review PKT
 
 ## What This App Is
 
@@ -30,7 +30,26 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **AUD-047 fixed and tested; audit repair queue is complete through AUD-047; OPS-001 queue and local backup/restore drill prep is tested**.
+Current phase: **Final WHMCS enterprise readiness review complete; audit repair queue is complete through OPS-001, but production launch is blocked by BLOCKER-001 through BLOCKER-003**.
+
+Final decision from 2026-07-02 readiness review:
+
+- Technically enterprise-level: Partially.
+- Production-ready: No.
+- WHMCS replacement for this hosting business: Partially, only after launch blockers are fixed and staging-provider validation passes.
+- Public WHMCS SaaS/commercial competitor: Not yet.
+- Enterprise readiness score: 76/100.
+- Decision: Not ready.
+
+Launch blockers created:
+
+- BLOCKER-001: `app/Listeners/ProvisionHostingAccount.php` calls nonexistent `WhmProvisioningService::unsuspend()` during the queued `InvoicePaid` suspended-service restoration path. The service method is `unsuspendAccount()`.
+- BLOCKER-002: Staging-provider validation remains incomplete for non-production WHM/cPanel, registrar, and payment credentials.
+- BLOCKER-003: Admin server-level cPHulk write actions report success without checking WHM API response metadata.
+
+Feature/commercial gaps created:
+
+- GAP-001 through GAP-020 are recorded in `ENTERPRISE_READINESS_AUDIT.md` and summarized in `ROADMAP.md`.
 
 Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 

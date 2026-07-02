@@ -1,208 +1,178 @@
-# Final Enterprise Readiness Audit
+# Final WHMCS Alternative & Enterprise Readiness Review
 
-Audit date: 2026-06-30 PKT
+Audit date: 2026-07-02 PKT
 Application: Laravel 13 / PHP 8.3 WHMCS-like billing and hosting management app
-Scope: full repository re-scan, prior audit verification, product comparison against WHMCS-level capabilities, architecture, scaling, security, performance, maintainability, and production risk.
+Scope: current tracking files, ops/runbook docs, tests, routes, controllers, models, migrations, services, jobs, listeners, scheduler, payment, WHM/cPanel, domain, API, and module surfaces.
 
-## Source Notes
+## 1. Final Verdict
 
-WHMCS product comparison was checked against current official WHMCS developer/docs pages on 2026-06-30:
-
-- WHMCS Developer Documentation: https://developers.whmcs.com/
-- WHMCS API documentation: https://developers.whmcs.com/api/
-- WHMCS Hooks documentation: https://developers.whmcs.com/hooks/
-- WHMCS Provisioning Modules documentation: https://developers.whmcs.com/provisioning-modules/
-- WHMCS Domain Registrar Modules documentation: https://developers.whmcs.com/domain-registrars/
-- WHMCS Payment Gateway Modules documentation: https://developers.whmcs.com/payment-gateways/
-- WHMCS currencies and docs navigation: https://docs.whmcs.com/8-13/payments/currencies/
-
-## 1. Regression Report
-
-Result: the premise that all current audit findings are fixed is not supported by the codebase.
-
-Previously fixed items AUD-001 through AUD-038 were rechecked by source inspection, route/schedule/migration verification, PHP lint, dependency scans, and the full test suite. No clear regression was found in the already-tested fixes from AUD-001 through AUD-038.
-
-However, AUD-039 through AUD-043 were still present and Pending in `AUDIT_REPORT.md` at audit time. They were not regressions from fixed code; they were unresolved tracked findings. Post-audit status: AUD-040 was fixed and tested on 2026-06-30, AUD-039/AUD-041/AUD-042 were fixed and tested on 2026-07-01, and AUD-043/AUD-044/AUD-046 were fixed and tested on 2026-07-02; the other findings listed here remain open unless later tracking says otherwise.
-
-| ID | Current verification |
+| Question | Verdict |
 |---|---|
-| AUD-039 | Fixed after audit on 2026-07-01. Production-visible placeholder routes were unpublished or implemented. |
-| AUD-040 | Fixed after audit on 2026-06-30. `DailyAutomation` now requires a verified Stripe stored-payment charge and routes completion through `InvoicePaymentCompletionService`. |
-| AUD-041 | Fixed after audit on 2026-07-01. `domains:process-renewals` now generates renewal invoices and registrar renewal happens only after paid renewal invoices. |
-| AUD-042 | Fixed after audit on 2026-07-01. Auxiliary registrar write methods fail closed outside local/testing with dummy or missing credentials. |
-| AUD-043 | Fixed after audit on 2026-07-02. Published API routes now use dedicated JSON controllers and stable route parameters. |
-| AUD-044 | Fixed after audit on 2026-07-02. Guzzle packages were upgraded to patched versions and `composer audit` reports no advisories. |
+| Is the app technically enterprise-level now? | Partially |
+| Is it production-ready? | No |
+| Can it replace WHMCS for our own hosting business? | Partially |
+| Can it replace WHMCS as a public SaaS/commercial competitor? | Not yet |
 
-New findings added by this enterprise audit:
+Strict summary: the app is much stronger than the earlier enterprise audit. The core audit repair queue is complete through OPS-001, and local verification is broad: 145 tests / 710 assertions, route/schedule/migration checks, PHP lint, queue probe, encrypted DB backup, and restore drill.
 
-| ID | Severity | Title |
+It is still not production-ready today. I found a current launch blocker in the paid service restoration lifecycle: `app/Listeners/ProvisionHostingAccount.php` calls `WhmProvisioningService::unsuspend($service)`, but the WHM service exposes `unsuspendAccount()`. `InvoicePaid` listeners are discovered and queued, so this can fail when a suspended hosting service is paid and should be restored.
+
+The known external blocker also remains: staging-provider validation has not been completed with non-production WHM/cPanel, registrar, and payment credentials.
+
+## 2. WHMCS Feature Comparison Matrix
+
+| Area | WHMCS Has | Our App Has | Status | Business Impact | Required Before Launch? |
+| ---- | --------- | ----------- | ------ | --------------- | ----------------------- |
+| Client management | Mature client profiles, contacts, groups, notes | Client records, profiles, sub-accounts, client groups table, admin list/show/export | Partial | Usable for small internal operation; less complete account administration | No |
+| Admin management | Multi-admin operations | Admin routes/dashboard/settings | Partial | Works, but admin management is role-based and not fully granular | No |
+| Staff roles/permissions | Granular staff roles/permissions | Spatie roles/permissions seeded and tested | Partial | Good baseline; not WHMCS-depth per-action controls everywhere | No |
+| Product/service catalog | Products, groups, configurable options, addons | Products/pricing and addon/configurable tables; limited workflow wiring | Partial | Sell standard hosting plans; advanced ordering is limited | No |
+| Hosting packages | Server package mapping and package sync | WHM package field/listing and product mapping | Partial | cPanel packages can be mapped; needs staging proof | Yes |
+| Recurring billing | Mature recurring invoice engine | Scheduled invoice generation, due-date advancement, late fees, auto-capture | Partial | Core exists; edge cases need production burn-in | Yes |
+| Invoice lifecycle | Draft/unpaid/paid/refunded/cancelled, PDF, email | Invoice numbers, PDF/download, status changes, payment completion service | Partial | Usable; manual admin paid/refund paths are less controlled than gateway lifecycle | No |
+| Partial payments | Native partial payment/credit behavior | No mature partial payment workflow | Missing | Customers cannot pay invoices in installments | No |
+| Credit balance | Account credit balance and ledger | Canonical `users.balance`, add funds, credit invoice payment | Complete | Internal credit workflow is usable | No |
+| Refunds | Gateway and manual refund lifecycle | Manual/local refund records; no live gateway refund execution | Partial | Staff can record refunds, but gateway reconciliation remains manual | No |
+| Tax handling | Configurable tax/VAT/GST rules and reports | Active tax rules applied to core invoices | Partial | Basic tax works; compliance reporting is not complete | No |
+| Coupons/promotions | Rich promotion system | Coupons for selected order invoices | Partial | Basic discounts work; WHMCS-level promotion rules missing | No |
+| Multi-currency | Multi-currency pricing and conversion | Currency records, switcher, historical accessors, update command | Partial | Good baseline; FX policy/reporting still limited | No |
+| Payment gateways | Many gateways and gateway modules | Stripe, PayPal, JazzCash; Easypaisa fails closed; Stripe stored payment | Partial | Can launch only with validated configured gateways | Yes |
+| Payment webhooks/callbacks | Verified callbacks and webhooks | Verified Stripe/PayPal/JazzCash callback paths, callback route tests | Partial | Safer than before; sandbox callback drill still required | Yes |
+| WHM/cPanel provisioning | Create/suspend/unsuspend/terminate/SSO/import | WHM adapter and lifecycle routes; current paid-restoration bug | Partial | Core hosting lifecycle exists but has BLOCKER-001 | Yes |
+| Account suspension | Automated/manual suspension | Admin and scheduled suspension through adapter | Complete | Production validation still required | Yes |
+| Account unsuspension | Manual/automatic restore after payment | Admin unsuspend works; queued paid restore calls wrong method | Partial | Paid overdue service may remain suspended or queue job may fail | Yes |
+| Account termination | Manual/scheduled termination | Admin/scheduled termination paths | Partial | Functional but needs provider dry-run and policy sign-off | Yes |
+| Upgrade/downgrade | Plan change workflow and prorated invoices | Unsupported route removed; no real workflow | Missing | Clients cannot self-change plans | No |
+| Domain registration | Registrar modules and paid registration | Pending domain invoice then paid listener registration | Partial | Works in model; needs registrar sandbox validation | Yes |
+| Domain renewal | Renewal notices, invoices, registrar renewals | Invoice-first auto-renewal and paid renewal listener | Partial | Safer policy; needs registrar dry-run | Yes |
+| Registrar integration | Multiple registrar modules | Namecheap-oriented service | Partial | Provider lock-in and limited module breadth | Yes |
+| DNS management | Registrar/DNS module support | Namecheap DNS/nameserver/private NS/email forwarding paths | Partial | Useful with Namecheap; provider limits apply | No |
+| Nameserver management | Nameserver updates and private NS | Nameserver and private nameserver methods/UI | Partial | Needs registrar validation | No |
+| SSL automation | Certificate automation/module ecosystem | No SSL issuance/renewal automation | Missing | Manual SSL handling or cPanel-native AutoSSL reliance | No |
+| Support tickets | Ticket departments, replies, email piping, attachments | Client/admin tickets, replies, close, email pipe, attachments, AI draft | Partial | Good internal baseline; not WHMCS-depth SLA/escalation | No |
+| Knowledgebase | Categories/articles/public portal | Knowledgebase articles and client/admin views | Partial | Usable basic KB | No |
+| Announcements | Announcement system | Dashboard shows latest KB/news; no separate announcement module | Partial | Low operational impact | No |
+| Email templates | Template editor and broad event templates | Editable templates for selected events | Partial | Important lifecycle emails covered; broad template set missing | No |
+| Notification logs | Mail/activity history | Activity logs and queued mail, no full notification log | Partial | Troubleshooting delivery is limited | No |
+| Client portal | Client dashboard, services, invoices, domains, tickets | Client portal with core workflows | Partial | Usable for internal clients | No |
+| Admin dashboard | Operational dashboard/reports | Admin dashboard, stats, recent tickets/audits | Partial | Baseline visibility only | No |
+| Reports | Finance, tax, client, product reports | Basic income/client/ticket reports | Partial | Not enough for finance/compliance at scale | No |
+| Audit logs | Admin/activity/audit records | OwenIt auditing on selected models plus ActivityLog | Partial | Sensitive action coverage is incomplete | No |
+| API | Broad API | Sanctum API for selected client/admin routes | Partial | Useful integration baseline, not WHMCS-level API parity | No |
+| Webhooks | Hook/webhook ecosystem | Laravel events only; no customer-facing webhook platform | Missing | Required for public platform integrations | No |
+| Cron/automation | Mature daily automation | Scheduler, locks, chunks, billing/domain/backup/currency jobs | Partial | Strong baseline; provider dry-run still required | Yes |
+| Queue reliability | Queued jobs, worker operations | DB queue, failed jobs, deploy queue probe, local worker probe | Partial | Staging supervised-worker probe still required | Yes |
+| Backup/restore | Backup integrations and DR processes | Encrypted DB backup and local restore drill | Partial | Good local proof; staging/prod destination and rollback drill required | Yes |
+| Security hardening | Auth, roles, 2FA, CSRF, secure config | Auth, Sanctum, roles, 2FA, secure headers, deploy check, TLS verification | Partial | Good baseline; commercial compliance still incomplete | Yes |
+| 2FA | Admin/client 2FA options | 2FA flow and middleware | Partial | Needs policy decision for admin enforcement | No |
+| Rate limiting | Login/API throttles | Login/API rate limiters | Partial | Basic protection | No |
+| Session security | Secure session options | Production deploy check enforces secure/encrypted sessions | Complete | Strong if deploy check is used | Yes |
+| Activity logs | Admin/client activity | ActivityLog plus model auditing | Partial | Useful but not complete for every sensitive action | No |
+| Module/plugin system | Provisioning/registrar/gateway/addon modules/hooks | Disabled ExamplePlugin and Nwidart module skeleton | Partial | Not a real WHMCS module ecosystem | No |
+| Multi-language | Language packs | Laravel localization structure only; no product localization workflow | Missing | Needed for commercial SaaS | No |
+| Public order forms | Mature cart/order forms | Service/domain order pages | Partial | Basic internal ordering works | No |
+| Fraud prevention | Fraud modules and manual review | MaxMind risk check with failure policy; no review queue | Partial | Can gate orders; operations workflow incomplete | No |
+| Tax/compliance reports | Tax/compliance exports | Basic tax calculation, no tax/compliance reports | Missing | Finance/compliance work remains manual | No |
+| Staging/provider validation | Expected before production | Not completed for WHM/cPanel, registrar, payment credentials | Needs External Validation | Cannot trust real provider behavior yet | Yes |
+
+## 3. Enterprise Readiness Score
+
+| Area | Score / 100 | Rationale |
 |---|---:|---|
-| AUD-044 | Medium | Fixed after audit on 2026-07-02. Composer Guzzle dependency advisories are resolved. |
-| AUD-045 | High | Fixed after audit on 2026-06-30. Bulk account-credit invoice payment now uses the shared payment completion and paid listener lifecycle. |
-| AUD-046 | High | Fixed after audit on 2026-07-02. Scheduled automation now uses overlap locks, single-server guards, and chunked scheduled scans. |
-| AUD-047 | Medium | Fixed after audit on 2026-07-02. Production security defaults are enforced by deployment configuration checks. |
+| Architecture | 80 | Laravel conventions, services, policies, events, queues, modules skeleton; some lifecycle logic is still scattered. |
+| Billing correctness | 78 | Verified payment service, credit lifecycle, paid dates, recurring invoices, tax/coupons; manual refund/admin paid paths and partial payments remain weaker. |
+| Hosting automation | 68 | WHM lifecycle exists, TLS fixed, SSO/import present; BLOCKER-001 and staging WHM validation prevent production confidence. |
+| Payment safety | 78 | Gateway callbacks are verified and Easypaisa fails closed; sandbox credentials and webhook drills still missing. |
+| Security | 82 | Auth, roles, 2FA, Sanctum, CSP/HSTS, deploy checks, dependency audit fixed; compliance and complete audit coverage lag. |
+| Testing | 84 | 145 tests / 710 assertions and focused regressions are strong; missing coverage let BLOCKER-001 survive. |
+| DevOps/backup/restore | 82 | Queue probe and encrypted local restore drill are strong; staging/prod supervised-worker, offsite, rollback proof remain. |
+| Maintainability | 78 | Tracking is disciplined; some duplicate/legacy paths remain, including unused `BillingService::capturePayment()`. |
+| Scalability | 70 | Scheduler locking/chunking exists; provider calls are still synchronous and exports/reporting are not scale-optimized. |
+| WHMCS feature parity | 58 | Solid internal-hosting baseline, but many commercial WHMCS features are partial or missing. |
 
-Verification commands run:
+Final weighted score: **76 / 100**.
 
-```bash
-git status --short
-/usr/bin/php8.3 artisan route:list --except-vendor
-/usr/bin/php8.3 artisan schedule:list
-/usr/bin/php8.3 artisan migrate:status
-find app database/migrations routes tests -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/php8.3 -l
-composer audit --no-interaction
-npm audit --omit=dev --json
-/usr/bin/php8.3 artisan test
-```
+Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because launch blockers remain.
 
-Test result: full suite passed with 115 tests and 497 assertions. Passing tests do not cover the remaining production blockers above.
+## 4. Remaining Gaps
 
-## 2. Enterprise Readiness Score
+### Launch Blockers
 
-Score: 38 / 100
+| ID | Title | Evidence | Required action |
+|---|---|---|---|
+| BLOCKER-001 | Paid suspended-service restoration can fail | `app/Listeners/ProvisionHostingAccount.php` calls nonexistent `WhmProvisioningService::unsuspend($service)` while the service provides `unsuspendAccount()`; `event:list` confirms the listener is active and queued. | Fix the listener path, add regression coverage for paying a suspended service invoice, and verify queue worker processing. |
+| BLOCKER-002 | External staging-provider validation is incomplete | No completed non-production WHM/cPanel, registrar, or payment-provider drill is recorded. | Complete the staging validation checklist below with real sandbox/non-production credentials. |
+| BLOCKER-003 | Admin server-level cPHulk write actions report success without checking WHM API result | `Admin\ServerController::cphulkAction()` calls `callWhmApi()` for flush/add/delete and returns success regardless of provider result. | Check WHM response metadata, preserve failure state, and add tests or remove these actions before launch. |
 
-Rationale:
+### Business Feature Gaps
 
-| Area | Score | Notes |
-|---|---:|---|
-| Core billing correctness | 35 | Partial invoices, tax/coupons, credit ledger, and reports exist, but auto-capture and domain renewal billing policy are unsafe. |
-| Payment maturity | 30 | Some callback verification exists, but stored payment capture, refunds, gateway abstraction, and credit-payment lifecycle are incomplete. |
-| Provisioning/domain maturity | 35 | cPanel/WHM paths exist, but staging validation, module abstraction, domain renewal, and registrar write safety are not release-ready. |
-| Admin/client portals | 45 | Useful screens exist, but production-visible placeholder routes remain. |
-| API/platform extensibility | 25 | WHMCS-level APIs, hooks/webhooks, modules, and JSON contracts are not mature. |
-| Security maturity | 45 | 2FA, role middleware, secure headers, Sanctum, and TLS fixes exist, but dependency advisories and production defaults remain. |
-| Scalability/operations | 40 | Schedules and backups exist, and AUD-046 added scheduler overlap/single-server guards plus chunked scheduled scans; queue operations, observability, provider retry policy, and restore drills are still not enterprise-ready. |
-| Test/maintenance posture | 55 | Full suite passes, but tests do not cover several critical production paths. |
+| ID | Gap |
+|---|---|
+| GAP-001 | Upgrade/downgrade workflow with proration and package change is missing. |
+| GAP-002 | Partial invoice payments are missing. |
+| GAP-003 | Refunds are local/manual only; live gateway refund execution and reconciliation are missing. |
+| GAP-004 | Tax/compliance reporting is missing beyond basic tax calculation. |
+| GAP-005 | Domain EPP retrieval is a generated placeholder, not a registrar-confirmed value. |
+| GAP-006 | SSL automation is missing; rely on cPanel AutoSSL/manual handling until built. |
+| GAP-007 | Fraud manual-review queue/workflow is missing. |
+| GAP-008 | Notification logs and broad notification preference enforcement are incomplete. |
+| GAP-009 | Advanced reports such as MRR, churn, AR aging, gateway reconciliation, and tax exports are missing. |
 
-## 3. WHMCS Feature Gap Matrix
+### Future Commercial SaaS Gaps
 
-Categories:
-A = Critical before commercial release
-B = Recommended, important but not release blockers
-C = Nice to Have
-D = Not required for this product
+| ID | Gap |
+|---|---|
+| GAP-010 | Real WHMCS-style module/plugin SDK for provisioning, registrars, gateways, hooks, install/upgrade lifecycle, and tenant-safe extension loading is missing. |
+| GAP-011 | Customer-facing webhooks and full API documentation/versioning are missing. |
+| GAP-012 | Multi-language/localization workflow is missing. |
+| GAP-013 | Multi-provider hosting support beyond cPanel/WHM is missing despite server type enums for Plesk/DirectAdmin. |
+| GAP-014 | Registrar abstraction is Namecheap-oriented and not a broad registrar module system. |
+| GAP-015 | Commercial compliance pack is missing: PCI scope statement, GDPR/data export/delete, retention, incident response, and security policy. |
+| GAP-016 | Observability/SRE layer is missing: metrics, queue latency, provider error dashboards, alerts, SLOs, tracing. |
 
-| Capability | Current state | Category | Notes / Audit link |
-|---|---|---:|---|
-| Billing engine | Partial | A | Billing service exists and AUD-040/AUD-045 are fixed post-audit, but refunds, invoices, and broader lifecycle consistency remain. |
-| Recurring invoices | Partial/Tested | A | Service renewal invoices exist and AUD-046 added scheduler/chunking safeguards; provider retry policy and production runbooks still need work. |
-| Credit balance | Partial | A | Ledger merged to `users.balance`; bulk credit payments now use the shared paid lifecycle after AUD-045. |
-| Refunds | Partial | A | Local manual refund exists; gateway-level refund execution and partial refund lifecycle need completion. |
-| Partial payments | Missing/unclear | B | No mature partial payment workflow beyond account credit concepts. |
-| Tax engine | Partial | B | Basic tax rules exist; jurisdiction, VAT/GST, exemptions, reverse charge, and invoice snapshots are limited. |
-| Promotions/coupons | Partial | B | Coupons apply to selected service-order invoices; broader promotion rules are missing. |
-| Multi-currency | Partial | B | Historical currency fix exists; pricing, FX update policy, reporting conversion, and gateway currency handling need hardening. |
-| Multi-language | Mostly missing | C | Laravel language structure exists, but product-level localization workflow is not complete. |
-| Client portal | Partial | A | Core pages exist; invoice download is fixed after AUD-039, but several workflow gaps remain. |
-| Admin portal | Partial | A | Dashboards and management pages exist; unsupported placeholder routes were unpublished in AUD-039. |
-| Reseller support | Missing | C | Not required for first release unless product targets resellers. |
-| Team permissions | Partial | B | Spatie roles and sub-account permissions exist; granular admin workflow permissions need expansion. |
-| API completeness | Partial/Tested | A | AUD-043 fixed published API controller separation and JSON contracts; broader API documentation/versioning/webhooks remain incomplete. |
-| Webhooks/hooks | Missing | B | WHMCS has hooks for internal events; this app has Laravel events but no customer-facing webhook platform. |
-| Payment gateway framework | Partial/Risky | A | Stripe/PayPal/JazzCash/Easypaisa code exists and AUD-040 is fixed post-audit, but no mature gateway abstraction exists yet. |
-| Module framework | Minimal | B | Starter module support exists but no production module lifecycle/marketplace/API. |
-| Provisioning framework | Partial | A | WHM adapter exists; no generalized module framework for DirectAdmin/Plesk/etc. |
-| cPanel/WHM | Partial | A | Main target exists; needs staging validation and safer automation policy. |
-| DirectAdmin | Config enum only | B | Server type appears in validation, but no real adapter implementation. |
-| Plesk | Config enum only | B | Server type appears in validation, but no real adapter implementation. |
-| Domain registrar framework | Partial/Risky | A | Namecheap-oriented service; scheduled renewal is invoice/payment driven after AUD-041 and dummy auxiliary writes fail closed after AUD-042, but provider breadth and production registrar validation remain. |
-| DNS management | Risky partial | A | UI/service exists; dummy write success remains AUD-042. |
-| SSL automation | Missing | B | No certificate issuance/renewal automation comparable to WHMCS ecosystem. |
-| Email templates | Partial | B | Templated mail exists for selected events; preference/channel coverage incomplete. |
-| Notification engine | Partial | B | Email/WhatsApp/Telegram methods exist; queue/retry/templating coverage incomplete. |
-| Activity logs | Partial | B | ActivityLog plus OwenIt auditing exist; financial/admin lifecycle coverage inconsistent. |
-| Audit logs | Partial | B | Selected models audited; not all sensitive actions are covered. |
-| Queue system | Partial | A | Database queue configured; no production worker/supervisor/runbook evidence. |
-| Cron reliability | Partial/Tested | A | AUD-046 added overlap/single-server/chunking safeguards; queue fan-out, retry/backoff, observability, and runbooks remain. |
-| Reporting | Partial | B | Basic reports only; finance, MRR, churn, AR aging, tax, gateway reconciliation missing. |
-| Analytics | Partial/Missing | C | Basic dashboards exist; product analytics and event telemetry missing. |
-| Backup/export | Partial | A | Local DB-only backup verified; production offsite backup and restore drill missing. |
-| Disaster recovery | Missing | A | No RPO/RTO, restore drills, failover, or incident runbooks. |
-| Security headers | Partial | B | Middleware exists; CSP allows unsafe inline/eval and needs production validation. |
-| Rate limiting | Partial | B | API/login rate limiters exist; not all sensitive actions have explicit throttles. |
-| 2FA | Partial | A | 2FA flow exists; admin enforcement/recovery policy needs production sign-off. |
-| Session management | Partial | B | Database sessions exist; production secure/encrypted cookie defaults not enforced. |
-| Compliance | Missing | A | No PCI scope statement, tax compliance, GDPR/privacy export/delete policy, or audit controls. |
-| Monitoring | Partial | A | Uptime checks exist; app/infrastructure monitoring missing. |
-| Observability | Missing | A | No structured tracing, metrics, alerting, SLOs, or audit dashboards for production operations. |
+### Optional Nice-to-Have
 
-## 4. Commercial Release Checklist
+| ID | Gap |
+|---|---|
+| GAP-017 | Dedicated announcements module instead of using latest knowledgebase/news items. |
+| GAP-018 | Richer client/admin UX for quotes, addons, configurable options, and network issues. |
+| GAP-019 | Search/indexing improvements for large client, invoice, ticket, and domain datasets. |
+| GAP-020 | Public cart-style order forms with configurable options, addons, and upsells. |
 
-Critical blockers before commercial release:
+## 5. External Validation Checklist
 
-- [x] Fix AUD-040: no scheduled stored-payment invoice can be marked paid without verified gateway capture.
-- [x] Fix AUD-041: domain renewals must be invoice/payment driven.
-- [x] Fix AUD-042: registrar writes must fail closed outside local/testing with dummy or missing credentials.
-- [x] Fix AUD-039: no production-visible route should return `501` or "Not implemented".
-- [x] Fix AUD-043: split public API contracts from web controllers or remove unsupported API routes.
-- [x] Fix AUD-045: account-credit payments must use the same paid lifecycle as gateway payments.
-- [x] Fix AUD-046: scheduled jobs must be chunked, overlap-safe, and deployment-safe.
-- [x] Upgrade vulnerable Composer packages from AUD-044.
-- [x] Define and test production deployment configuration from AUD-047.
-- [ ] Run staging WHM/cPanel, registrar sandbox, payment sandbox, queue-worker, backup, and restore drills.
-- [ ] Add release runbooks for cron, queues, payments, domains, WHM failures, backups, incidents, and rollbacks.
+- [ ] Non-production WHM/cPanel credentials created with least privilege.
+- [ ] `whm:test` passes against staging WHM/cPanel.
+- [ ] WHM package list retrieval passes.
+- [ ] Service provisioning dry-run creates a staging hosting account.
+- [ ] Suspension dry-run suspends the staging account.
+- [ ] Unsuspension dry-run restores the staging account.
+- [ ] SSO dry-run returns a valid cPanel/Webmail session URL.
+- [ ] Termination dry-run removes only the staging account.
+- [ ] Test registrar credentials configured.
+- [ ] Registrar availability and TLD pricing sync pass.
+- [ ] Domain registration or sandbox equivalent passes.
+- [ ] Domain renewal dry-run passes only after paid renewal invoice.
+- [ ] Nameserver update dry-run passes.
+- [ ] DNS record update dry-run passes.
+- [ ] Registrar lock/privacy/contact write dry-runs pass or unsupported features are disabled.
+- [ ] Payment gateway sandbox credentials configured for enabled gateways.
+- [ ] Stripe checkout success, failure, duplicate callback, amount mismatch, and currency mismatch tested.
+- [ ] PayPal sandbox success, failure, duplicate callback, amount mismatch, and currency mismatch tested.
+- [ ] JazzCash sandbox signed success/failure/hash mismatch tested if enabled.
+- [ ] Easypaisa remains disabled/fail-closed unless a signed callback contract is implemented.
+- [ ] Queue probe on staging passes without `--run-worker-once`.
+- [ ] Backup/restore on staging creates encrypted backup and restores into disposable DB.
+- [ ] Cron execution on staging runs `schedule:run` and records expected job execution.
+- [ ] Email sending on staging queues and delivers invoice/ticket/service templates.
+- [ ] Invoice/payment webhook dry-run activates/provisions only after verified payment.
+- [ ] Suspension/unsuspension dry-run covers overdue invoice and paid invoice restoration.
+- [ ] Rollback test restores DB and disables scheduled/provider mutations cleanly.
 
-## 5. Technical Debt Report
+## 6. Final Decision
 
-High-impact debt:
+Decision: **Not ready**.
 
-- Web controllers are reused as API controllers, creating mixed response modes and route-model binding mismatches.
-- Billing/payment state changes are scattered across controllers, commands, and services instead of one strict ledger/lifecycle boundary.
-- Domain operations are Namecheap-specific and mix real provider calls with local/test dummy fallbacks.
-- Cron commands now use chunked scheduled scans and scheduler locks for core automation; provider calls still run synchronously and need queue fan-out/retry policy for larger commercial scale.
-- Product features were created ahead of domain models and workflows: orders, configurable options, addons, quotes, client groups, network issues, and several WHMCS-like records are not fully integrated.
-- Admin actions often rely on broad role middleware rather than explicit per-action policies and audit requirements.
-- Environment/deployment assumptions live in examples and local `.env` instead of an enforced production checklist or config validation command.
+The app is not a public WHMCS competitor. It is also not ready for production for the internal hosting business today because BLOCKER-001 and BLOCKER-003 are code/behavior blockers, and BLOCKER-002 is an external validation blocker.
 
-## 6. Scalability Report
-
-Main scaling risks:
-
-- `uptime:check`, `domains:sync`, `domains:process-renewals`, `billing:automation`, and `whmcs:daily` now use chunked `lazyById(100)` scans after AUD-046; remaining risk is synchronous provider work inside those chunks.
-- Scheduler entries now use `withoutOverlapping()` and `onOneServer()` after AUD-046; production cache/cron topology still needs deployment validation.
-- External provider calls are mostly synchronous loops without concurrency limits, retry/backoff policy, circuit breaking, or dead-letter handling.
-- Database queue is acceptable for small deployments, but commercial scale needs worker supervision, queue partitioning, failed-job operations, and provider-specific retry policies.
-- Export endpoints call `get()` over full result sets, which will become memory-heavy for clients, invoices, and tickets.
-- Reporting is mostly live aggregate queries and will need indexed summary tables or materialized metrics for high volume.
-
-## 7. Security Maturity Report
-
-Strengths:
-
-- Authentication, 2FA, Sanctum tokens, Spatie roles/permissions, CSRF on web forms, secure header middleware, and WHM TLS verification exist.
-- Payment callbacks have focused verification coverage for selected gateways.
-- `.env` is not tracked and the worktree was clean before documentation updates.
-
-Gaps:
-
-- AUD-044: Composer advisories in Guzzle packages were fixed after audit by upgrading `guzzlehttp/guzzle` and `guzzlehttp/psr7`.
-- AUD-047: production security defaults are enforced by `deploy:check-production` and production environment examples.
-- CSP still permits `unsafe-inline` because existing Blade views use inline scripts/styles; `unsafe-eval` is removed from the default CSP and rejected by the production deployment check.
-- API routes need stable authorization and JSON error contracts.
-- Registrar dummy writes remain a security/financial integrity risk; unverified stored-payment auto-capture was fixed post-audit under AUD-040.
-- Sensitive lifecycle operations need complete audit logging and alerting.
-- Compliance posture is immature: PCI scope, GDPR/data export/delete, retention, security policy, and incident response are not documented.
-
-## 8. Performance Maturity Report
-
-Strengths:
-
-- Common list pages use pagination.
-- Some dashboard stats are cached.
-- Core tests run quickly in local MySQL-backed setup.
-
-Gaps:
-
-- Scheduler paths now use chunked scans for core automation after AUD-046; export paths are still not designed for large data volume.
-- Provider calls lack timeout consistency, retry strategy, backoff, and bulkhead isolation.
-- No APM, tracing, database slow-query monitoring, queue latency metrics, or performance budgets are documented.
-- Search uses broad `LIKE '%term%'` patterns that will degrade without full-text/search indexing.
-- Cache invalidation is partial and dashboard caches could hide operational changes for short periods.
-
-## 9. Final Production Readiness Decision
-
-Decision: Not production ready. Not ready to market as a commercial WHMCS alternative.
-
-The application has useful foundations and several previously fixed items remain tested, but it still has release blockers in deployment hardening, provider staging validation, operations runbooks, and WHMCS-level product completeness.
-
-Do not onboard paying customers until all Category A checklist items are fixed, tested, documented, and verified in staging with real sandbox providers.
+After those blockers are fixed and staging validation passes, the app can be considered a **WHMCS alternative for this specific hosting business scope**, not a general commercial WHMCS replacement.

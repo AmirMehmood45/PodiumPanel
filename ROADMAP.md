@@ -1,6 +1,49 @@
 # Repair Roadmap
 
-Current phase: AUD-047 fixed and tested; audit repair queue complete through AUD-047
+Current phase: Final WHMCS enterprise readiness review complete; launch blocked by BLOCKER-001 through BLOCKER-003
+
+## Final Readiness Decision 2026-07-02
+
+Decision: **Not ready**.
+
+Enterprise readiness score: **76/100**.
+
+The app is technically credible and close to an internal scoped hosting launch, but it is not production-ready today. It cannot be called a public WHMCS SaaS/commercial competitor.
+
+Launch blockers:
+
+- BLOCKER-001: Fix paid suspended-service restoration. `ProvisionHostingAccount` calls nonexistent `WhmProvisioningService::unsuspend()` instead of the available unsuspend path.
+- BLOCKER-002: Complete external staging-provider validation with non-production WHM/cPanel, registrar, and payment credentials.
+- BLOCKER-003: Make admin server-level cPHulk write actions fail closed when WHM API responses fail instead of always reporting success.
+
+Business feature gaps:
+
+- GAP-001: Upgrade/downgrade workflow with proration and package change.
+- GAP-002: Partial invoice payments.
+- GAP-003: Live gateway refund execution and reconciliation.
+- GAP-004: Tax/compliance reporting.
+- GAP-005: Registrar-confirmed EPP retrieval.
+- GAP-006: SSL automation.
+- GAP-007: Fraud manual-review queue/workflow.
+- GAP-008: Notification logs and full preference enforcement.
+- GAP-009: Advanced reports: MRR, churn, AR aging, gateway reconciliation, tax exports.
+
+Future commercial SaaS gaps:
+
+- GAP-010: Real WHMCS-style module/plugin SDK.
+- GAP-011: Customer-facing webhooks and full API documentation/versioning.
+- GAP-012: Multi-language/localization workflow.
+- GAP-013: Real Plesk/DirectAdmin provider adapters.
+- GAP-014: Registrar abstraction beyond Namecheap-oriented service.
+- GAP-015: Commercial compliance pack: PCI, GDPR/data export/delete, retention, incident response, security policy.
+- GAP-016: Observability/SRE layer: metrics, alerts, queue latency, provider dashboards, tracing, SLOs.
+
+Optional gaps:
+
+- GAP-017: Dedicated announcements module.
+- GAP-018: Richer quotes, addons, configurable options, and network issue workflows.
+- GAP-019: Search/indexing improvements for large datasets.
+- GAP-020: Public cart-style order forms with configurable options, addons, and upsells.
 
 ## Phase 1: Critical Broken / Orphaned Code
 
