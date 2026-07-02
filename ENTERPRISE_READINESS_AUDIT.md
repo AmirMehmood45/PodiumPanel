@@ -9,13 +9,13 @@ Scope: current tracking files, ops/runbook docs, tests, routes, controllers, mod
 | Question | Verdict |
 |---|---|
 | Is the app technically enterprise-level now? | Mostly, for scoped internal hosting use |
-| Is it production-ready? | Ready after external staging validation only |
-| Can it replace WHMCS for our own hosting business? | Ready after external staging validation only |
+| Is it production-ready? | Not yet; BLOCKER-004 plus external staging validation remain |
+| Can it replace WHMCS for our own hosting business? | Ready after BLOCKER-004 and external staging validation |
 | Can it replace WHMCS as a public SaaS/commercial competitor? | Not yet |
 
-Strict summary: the app is much stronger than the earlier enterprise audit. The core audit repair queue is complete through OPS-001, the code launch blockers are fixed, and local verification is broad: 156 tests / 764 assertions, route/schedule/migration checks, PHP lint, queue probe, encrypted DB backup, restore drill, and staging-provider credential gating.
+Strict summary: the app is much stronger than the earlier enterprise audit. The core audit repair queue is complete through OPS-001, most code launch blockers are fixed, and local verification is broad: 156 tests / 764 assertions, route/schedule/migration checks, PHP lint, queue probe, encrypted DB backup, restore drill, and staging-provider credential gating.
 
-It is not ready to receive production customer traffic today because external staging validation has not been completed. BLOCKER-001 and BLOCKER-003 have been fixed and tested, and BLOCKER-002 now has a non-mutating staging-provider validation harness. The remaining production gate is external execution with real non-production WHM/cPanel, registrar, and payment sandbox credentials. Local status is explicitly `PENDING external credentials`, not passed.
+It is not ready to receive production customer traffic today because BLOCKER-004 was found during the Missing Before UI review and external staging validation has not been completed. BLOCKER-001 and BLOCKER-003 have been fixed and tested, and BLOCKER-002 now has a non-mutating staging-provider validation harness. Production launch requires fixing or disabling live registrar registration contact payloads, then executing external validation with real non-production WHM/cPanel, registrar, and payment sandbox credentials. Local provider status is explicitly `PENDING external credentials`, not passed.
 
 ## 2. WHMCS Feature Comparison Matrix
 
@@ -41,9 +41,9 @@ It is not ready to receive production customer traffic today because external st
 | Account unsuspension | Manual/automatic restore after payment | Admin unsuspend works; queued paid restore now uses the provisioning adapter and is covered by regression tests | Partial | Provider staging proof still required | Yes |
 | Account termination | Manual/scheduled termination | Admin/scheduled termination paths | Partial | Functional but needs provider dry-run and policy sign-off | Yes |
 | Upgrade/downgrade | Plan change workflow and prorated invoices | Unsupported route removed; no real workflow | Missing | Clients cannot self-change plans | No |
-| Domain registration | Registrar modules and paid registration | Pending domain invoice then paid listener registration | Partial | Works in model; needs registrar sandbox validation | Yes |
+| Domain registration | Registrar modules and paid registration | Pending domain invoice then paid listener registration, but registrar create payload still uses placeholder registrant/contact fields | Partial | Must not register live customer domains with hardcoded/fake contact data | Yes |
 | Domain renewal | Renewal notices, invoices, registrar renewals | Invoice-first auto-renewal and paid renewal listener | Partial | Safer policy; needs registrar dry-run | Yes |
-| Registrar integration | Multiple registrar modules | Namecheap-oriented service | Partial | Provider lock-in and limited module breadth | Yes |
+| Registrar integration | Multiple registrar modules | Namecheap-oriented service; EPP retrieval fails closed, but registration contact payload is not production-safe yet | Partial | Provider lock-in and incomplete registrant-contact mapping | Yes |
 | DNS management | Registrar/DNS module support | Namecheap DNS/nameserver/private NS/email forwarding paths | Partial | Useful with Namecheap; provider limits apply | No |
 | Nameserver management | Nameserver updates and private NS | Nameserver and private nameserver methods/UI | Partial | Needs registrar validation | No |
 | SSL automation | Certificate automation/module ecosystem | No SSL issuance/renewal automation | Missing | Manual SSL handling or cPanel-native AutoSSL reliance | No |
@@ -86,11 +86,11 @@ It is not ready to receive production customer traffic today because external st
 | DevOps/backup/restore | 84 | Queue probe, encrypted local restore drill, and staging-provider validation harness are strong; external provider credentials, offsite, and production rollback proof remain. |
 | Maintainability | 78 | Tracking is disciplined; some duplicate/legacy paths remain, including unused `BillingService::capturePayment()`. |
 | Scalability | 70 | Scheduler locking/chunking exists; provider calls are still synchronous and exports/reporting are not scale-optimized. |
-| WHMCS feature parity | 60 | Solid internal-hosting baseline, EPP placeholder is removed, but many commercial WHMCS features are partial or missing. |
+| WHMCS feature parity | 58 | Solid internal-hosting baseline and EPP placeholder is removed, but registrar contact payload safety and many commercial WHMCS features are partial or missing. |
 
-Final local-readiness score after selected fixes: **88 / 100**.
+Final local-readiness score after Missing Before UI review: **86 / 100**.
 
-Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because external staging validation remains pending credentials.
+Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because registrar contact payload safety and external staging validation remain incomplete.
 
 ## 4. Remaining Gaps
 
@@ -101,6 +101,7 @@ Interpretation: technically credible and close to an internal scoped launch, but
 | BLOCKER-001 | Paid suspended-service restoration can fail | Fixed in code: `ProvisionHostingAccount` now uses the provisioning adapter `unsuspendAccount()` path and leaves hosting services suspended when WHM returns failure. Focused regressions cover success and failure. | Fixed/Tested locally; staging WHM unsuspend remains part of BLOCKER-002. |
 | BLOCKER-002 | External staging-provider validation is incomplete | Local harness added: `deploy:validate-staging-providers` reports provider credential readiness without write mutations and fails with `--require-credentials` while required credentials are missing. Local run on 2026-07-02 reports WHM/cPanel, registrar, PayPal, and JazzCash pending; Stripe test credentials present; Easypaisa fail-closed. | Pending External Credentials. Configure non-production provider credentials, run the exact staging commands, then complete manual write drills on disposable staging resources. |
 | BLOCKER-003 | Admin server-level cPHulk write actions report success without checking WHM API result | Fixed in code: `Admin\ServerController::cphulkAction()` now checks WHM `metadata.result` for flush/add/delete actions and flashes an error with the WHM reason when the provider rejects the write. | Fixed/Tested locally; staging WHM cPHulk write validation remains part of BLOCKER-002. |
+| BLOCKER-004 | Registrar registration uses placeholder contact payloads | Missing Before UI review found `DomainRegistrationService::registerDomain()` sends hardcoded `John Doe`, `123 Fake St`, and fixed US contact details to Namecheap. The current user model/profile only stores limited identity data (`name`, `email`, `phone`, `company`, `country`) and cannot build a complete production registrant/admin/tech/billing contact payload. | Must fix before UI polish if live domain registration remains in scope: add/collect validated registrant contact data and map it into registrar create/transfer/contact payloads, or disable live domain registration and keep registrar writes manual until implemented. |
 
 ### Gap Triage
 
@@ -139,6 +140,7 @@ Interpretation: technically credible and close to an internal scoped launch, but
 - [ ] Termination dry-run removes only the staging account.
 - [ ] Test registrar credentials configured.
 - [ ] Registrar availability and TLD pricing sync pass.
+- [ ] Registrar registration payload uses real validated registrant/admin/tech/billing contact data; no hardcoded placeholder contact fields are sent.
 - [ ] Domain registration or sandbox equivalent passes.
 - [ ] Domain renewal dry-run passes only after paid renewal invoice.
 - [ ] Nameserver update dry-run passes.
@@ -159,6 +161,6 @@ Interpretation: technically credible and close to an internal scoped launch, but
 
 ## 6. Final Decision
 
-Decision: **Ready after external staging validation only**.
+Decision: **Not ready for UI polish until BLOCKER-004 is fixed or live registrar registration is explicitly disabled**.
 
-After staging validation passes with real non-production WHM/cPanel, registrar, and payment sandbox credentials, the app can be considered a **WHMCS alternative for this specific hosting business scope**, not a general commercial WHMCS replacement.
+After BLOCKER-004 is resolved and staging validation passes with real non-production WHM/cPanel, registrar, and payment sandbox credentials, the app can be considered a **WHMCS alternative for this specific hosting business scope**, not a general commercial WHMCS replacement.

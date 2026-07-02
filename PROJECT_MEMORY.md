@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-07-02 BLOCKER-002 harness PKT
+Last updated: 2026-07-02 Missing Before UI review PKT
 
 ## What This App Is
 
@@ -30,22 +30,23 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **Selected code blockers and GAP-005 are fixed and tested; production launch is ready after external staging-provider validation passes with real non-production credentials**.
+Current phase: **Selected code blockers and GAP-005 are fixed and tested, but BLOCKER-004 must be fixed or live registrar registration disabled before UI polish; production launch also requires external staging-provider validation with real non-production credentials**.
 
 Final decision from 2026-07-02 readiness review:
 
 - Technically enterprise-level: Partially.
-- Production-ready: Ready after external staging validation only.
-- WHMCS replacement for this hosting business: Ready after external staging validation only.
+- Production-ready: Not yet; BLOCKER-004 plus external staging validation remain.
+- WHMCS replacement for this hosting business: Ready after BLOCKER-004 and external staging validation.
 - Public WHMCS SaaS/commercial competitor: Not yet.
-- Enterprise readiness score: 88/100 after selected fixes.
-- Decision: Ready after external staging validation only.
+- Enterprise readiness score: 86/100 after Missing Before UI review.
+- Decision: Not ready for UI polish until BLOCKER-004 is fixed or live registrar registration is explicitly disabled.
 
 Launch blockers created:
 
 - BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now uses `ProvisioningService::unsuspendAccount()` during queued `InvoicePaid` suspended-service restoration, and regression coverage verifies both successful restore and failed WHM unsuspend preserving local suspended state.
 - BLOCKER-002: Local harness implemented; external validation remains pending credentials. `deploy:validate-staging-providers` safely reports credential readiness and fails with `--require-credentials` while required staging/sandbox credentials are missing.
 - BLOCKER-003: Fixed/Tested. Admin server-level cPHulk write actions now check WHM API response metadata and return an error with the WHM reason instead of false success when flush/add/delete writes fail.
+- BLOCKER-004: Pending. Missing Before UI review found live registrar registration is not production-safe because `DomainRegistrationService::registerDomain()` sends hardcoded placeholder contact fields and the client profile/user schema lacks a complete validated registrant contact payload.
 
 Feature/commercial gaps created:
 
@@ -80,6 +81,12 @@ GAP-005 tested:
 - Added `DomainRegistrationService::getEppCode()` to request registrar information and return a code only when the registrar response includes one.
 - Missing/dummy registrar credentials now fail closed with an admin error instead of displaying a fake code.
 - Focused EPP regressions and related registrar/domain suites passed.
+
+BLOCKER-004 found:
+
+- `app/Services/DomainRegistrationService.php` sends hardcoded `John Doe`, `123 Fake St`, fixed US address/phone data in Namecheap `domains.create` contact fields.
+- User/profile storage currently covers only limited contact data and cannot produce complete registrant/admin/tech/billing details.
+- Do not start UI polish while live registrar registration remains enabled with placeholder contact payloads. Fix by adding validated registrant contact data and mapping it into registrar create/transfer/contact payloads, or explicitly disable live registrar registration and keep it manual until implemented.
 
 Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 
@@ -409,6 +416,6 @@ npm run build
 
 ## Next Recommended Task
 
-Run staging release drills before production launch.
+Fix BLOCKER-004 before UI polish, then rerun this Missing Before UI review.
 
-Reason: AUD-001 through AUD-047 are fixed, tested, verified, or locally reconciled. The next risk is operational validation with real staging provider integrations, supervised queue workers, scheduled backups, and restore drills.
+Reason: AUD-001 through AUD-047, BLOCKER-001, BLOCKER-003, and GAP-005 are fixed/tested, and BLOCKER-002 has a local harness. The remaining internal pre-UI issue is registrar contact payload safety; after that, UI polish can proceed while production launch remains gated by staging provider integrations, supervised queue workers, scheduled backups, and restore drills.

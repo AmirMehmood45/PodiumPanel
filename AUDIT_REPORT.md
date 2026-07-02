@@ -26,15 +26,15 @@ Production safety position: treat all financial, domain, and hosting lifecycle c
 
 Added: 2026-07-02 PKT.
 
-Final decision: **Ready after external staging validation only**.
+Final decision: **Not ready for UI polish until BLOCKER-004 is fixed or live registrar registration is explicitly disabled**.
 
-Current enterprise readiness score: **88/100** after selected fixes.
+Current enterprise readiness score: **86/100** after the Missing Before UI review.
 
 Verdicts:
 
 - Technically enterprise-level: Partially.
-- Production-ready: Ready after external staging validation only.
-- WHMCS replacement for this hosting business: Ready after external staging validation only.
+- Production-ready: Not yet; BLOCKER-004 plus external staging validation remain.
+- WHMCS replacement for this hosting business: Ready after BLOCKER-004 and external staging validation.
 - Public WHMCS SaaS/commercial competitor: Not yet.
 
 New launch blockers:
@@ -42,6 +42,7 @@ New launch blockers:
 - BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now restores paid suspended hosting services through `ProvisioningService::unsuspendAccount()` and does not mark the service active when WHM unsuspend fails.
 - BLOCKER-002: Local harness implemented; external validation remains pending credentials. `deploy:validate-staging-providers` reports missing provider credential sets as `PENDING external credentials` and fails with `--require-credentials`, but real non-production WHM/cPanel, registrar, PayPal, and JazzCash credentials are not configured locally.
 - BLOCKER-003: Fixed/Tested. `Admin\ServerController::cphulkAction()` now verifies WHM `metadata.result` before reporting success for server-level cPHulk flush/add/delete operations and reports provider failure reasons to the admin.
+- BLOCKER-004: Pending. `DomainRegistrationService::registerDomain()` still sends hardcoded placeholder registrant/admin/tech/billing contact fields (`John Doe`, `123 Fake St`, fixed US address/phone) to the registrar, while the current user profile does not store enough validated contact data to build a production-safe domain registration payload. Fix before UI polish if live domain registration remains in scope, or disable live registrar registration until implemented.
 
 New gap IDs:
 

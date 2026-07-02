@@ -1,20 +1,21 @@
 # Repair Roadmap
 
-Current phase: Selected code blockers and GAP-005 fixed and tested; launch is ready after external staging-provider validation passes
+Current phase: Selected code blockers and GAP-005 fixed/tested; BLOCKER-004 registrar contact payload safety must be resolved before UI polish, and launch still requires external staging-provider validation
 
 ## Final Readiness Decision 2026-07-02
 
-Decision: **Ready after external staging validation only**.
+Decision: **Not ready for UI polish until BLOCKER-004 is fixed or live registrar registration is explicitly disabled**.
 
-Enterprise readiness score: **88/100** after selected fixes.
+Enterprise readiness score: **86/100** after Missing Before UI review.
 
-The app is technically credible and close to an internal scoped hosting launch, but production traffic should wait for external staging-provider validation. It cannot be called a public WHMCS SaaS/commercial competitor.
+The app is technically credible and close to an internal scoped hosting launch, but live registrar registration still sends placeholder contact payloads. Fix or disable that path before UI polish. Production traffic must still wait for external staging-provider validation. It cannot be called a public WHMCS SaaS/commercial competitor.
 
 Launch blockers:
 
 - BLOCKER-001: Fixed/Tested. Paid suspended-service restoration now uses `ProvisioningService::unsuspendAccount()` and fails closed when WHM unsuspend fails.
 - BLOCKER-002: Local validation harness implemented; external staging-provider validation remains pending real non-production WHM/cPanel, registrar, PayPal, and JazzCash credentials.
 - BLOCKER-003: Fixed/Tested. Admin server-level cPHulk write actions now fail closed when WHM API responses fail instead of always reporting success.
+- BLOCKER-004: Pending. Registrar registration still uses hardcoded placeholder registrant/admin/tech/billing contact fields and the current profile schema cannot build a complete production-safe registration payload.
 
 Gap triage:
 
