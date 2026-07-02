@@ -3,21 +3,23 @@
 namespace App\Listeners;
 
 use App\Events\InvoicePaid;
-use App\Models\ClientService;
-use App\Services\WhmProvisioningService;
+use App\Services\ProvisioningService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 
 class ProvisionHostingAccount implements ShouldQueue
 {
+    public function __construct(private readonly ProvisioningService $provisioning)
+    {
+    }
+
     /**
      * Handle the event.
      */
     public function handle(InvoicePaid $event): void
     {
         $invoice = $event->invoice;
-        $whm = new WhmProvisioningService();
 
         // Iterate through invoice items to find related services
         foreach ($invoice->items as $item) {
@@ -28,7 +30,9 @@ class ProvisionHostingAccount implements ShouldQueue
                 if ($service->status === 'pending' && optional($service->product)->auto_setup === 'payment') {
                     Log::info("Provisioning account for Service ID: {$service->id} due to Invoice ID: {$invoice->id} payment");
                     if (optional($service->product)->type === 'hosting') {
-                        $whm->provisionAccount($service);
+                        if (!$this->provisioning->provisionAccount($service)) {
+                            Log::error("Failed to provision service #{$service->id}: provisioning service returned false");
+                        }
                     } else {
                         // Mark active for non-hosting services
                         $service->update(['status' => 'active']);
@@ -40,9 +44,13 @@ class ProvisionHostingAccount implements ShouldQueue
                     Log::info("Unsuspending account for Service ID: {$service->id} due to Invoice ID: {$invoice->id} payment");
                     try {
                         if (optional($service->product)->type === 'hosting') {
-                            $whm->unsuspend($service);
+                            if (!$this->provisioning->unsuspendAccount($service)) {
+                                Log::error("Failed to unsuspend service #{$service->id}: provisioning service returned false");
+                                continue;
+                            }
+                        } else {
+                            $service->update(['status' => 'active']);
                         }
-                        $service->update(['status' => 'active']);
                     } catch (\Exception $e) {
                         Log::error("Failed to unsuspend service #{$service->id}: " . $e->getMessage());
                     }

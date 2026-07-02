@@ -1,18 +1,18 @@
 # Repair Roadmap
 
-Current phase: Final WHMCS enterprise readiness review complete; launch blocked by BLOCKER-001 through BLOCKER-003
+Current phase: BLOCKER-001 fixed and tested; launch remains blocked by BLOCKER-002 and BLOCKER-003
 
 ## Final Readiness Decision 2026-07-02
 
 Decision: **Not ready**.
 
-Enterprise readiness score: **76/100**.
+Enterprise readiness score: **78/100** after BLOCKER-001.
 
 The app is technically credible and close to an internal scoped hosting launch, but it is not production-ready today. It cannot be called a public WHMCS SaaS/commercial competitor.
 
 Launch blockers:
 
-- BLOCKER-001: Fix paid suspended-service restoration. `ProvisionHostingAccount` calls nonexistent `WhmProvisioningService::unsuspend()` instead of the available unsuspend path.
+- BLOCKER-001: Fixed/Tested. Paid suspended-service restoration now uses `ProvisioningService::unsuspendAccount()` and fails closed when WHM unsuspend fails.
 - BLOCKER-002: Complete external staging-provider validation with non-production WHM/cPanel, registrar, and payment credentials.
 - BLOCKER-003: Make admin server-level cPHulk write actions fail closed when WHM API responses fail instead of always reporting success.
 

@@ -28,18 +28,18 @@ Added: 2026-07-02 PKT.
 
 Final decision: **Not ready**.
 
-Current enterprise readiness score: **76/100**.
+Current enterprise readiness score: **78/100** after BLOCKER-001.
 
 Verdicts:
 
 - Technically enterprise-level: Partially.
 - Production-ready: No.
-- WHMCS replacement for this hosting business: Partially, only after blockers are fixed and staging validation passes.
+- WHMCS replacement for this hosting business: Partially, only after remaining blockers are fixed and staging validation passes.
 - Public WHMCS SaaS/commercial competitor: Not yet.
 
 New launch blockers:
 
-- BLOCKER-001: `app/Listeners/ProvisionHostingAccount.php` calls nonexistent `WhmProvisioningService::unsuspend()` in the queued `InvoicePaid` suspended-service restoration path. The available method is `unsuspendAccount()`.
+- BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now restores paid suspended hosting services through `ProvisioningService::unsuspendAccount()` and does not mark the service active when WHM unsuspend fails.
 - BLOCKER-002: External staging-provider validation remains incomplete for non-production WHM/cPanel, registrar, and payment credentials.
 - BLOCKER-003: `Admin\ServerController::cphulkAction()` reports success for server-level cPHulk write operations without checking failed WHM API responses.
 

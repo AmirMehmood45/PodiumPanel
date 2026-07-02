@@ -13,9 +13,9 @@ Scope: current tracking files, ops/runbook docs, tests, routes, controllers, mod
 | Can it replace WHMCS for our own hosting business? | Partially |
 | Can it replace WHMCS as a public SaaS/commercial competitor? | Not yet |
 
-Strict summary: the app is much stronger than the earlier enterprise audit. The core audit repair queue is complete through OPS-001, and local verification is broad: 145 tests / 710 assertions, route/schedule/migration checks, PHP lint, queue probe, encrypted DB backup, and restore drill.
+Strict summary: the app is much stronger than the earlier enterprise audit. The core audit repair queue is complete through OPS-001, and local verification is broad: 147 tests / 714 assertions, route/schedule/migration checks, PHP lint, queue probe, encrypted DB backup, and restore drill.
 
-It is still not production-ready today. I found a current launch blocker in the paid service restoration lifecycle: `app/Listeners/ProvisionHostingAccount.php` calls `WhmProvisioningService::unsuspend($service)`, but the WHM service exposes `unsuspendAccount()`. `InvoicePaid` listeners are discovered and queued, so this can fail when a suspended hosting service is paid and should be restored.
+It is still not production-ready today. BLOCKER-001 has been fixed and tested: paid suspended hosting-service restoration now uses the existing provisioning adapter `unsuspendAccount()` path and leaves the service suspended if WHM refuses the unsuspend operation. Remaining launch blockers are external staging-provider validation and admin server-level cPHulk response handling.
 
 The known external blocker also remains: staging-provider validation has not been completed with non-production WHM/cPanel, registrar, and payment credentials.
 
@@ -38,9 +38,9 @@ The known external blocker also remains: staging-provider validation has not bee
 | Multi-currency | Multi-currency pricing and conversion | Currency records, switcher, historical accessors, update command | Partial | Good baseline; FX policy/reporting still limited | No |
 | Payment gateways | Many gateways and gateway modules | Stripe, PayPal, JazzCash; Easypaisa fails closed; Stripe stored payment | Partial | Can launch only with validated configured gateways | Yes |
 | Payment webhooks/callbacks | Verified callbacks and webhooks | Verified Stripe/PayPal/JazzCash callback paths, callback route tests | Partial | Safer than before; sandbox callback drill still required | Yes |
-| WHM/cPanel provisioning | Create/suspend/unsuspend/terminate/SSO/import | WHM adapter and lifecycle routes; current paid-restoration bug | Partial | Core hosting lifecycle exists but has BLOCKER-001 | Yes |
+| WHM/cPanel provisioning | Create/suspend/unsuspend/terminate/SSO/import | WHM adapter and lifecycle routes; paid suspended-service restoration fixed locally | Partial | Core hosting lifecycle exists; provider staging proof still required | Yes |
 | Account suspension | Automated/manual suspension | Admin and scheduled suspension through adapter | Complete | Production validation still required | Yes |
-| Account unsuspension | Manual/automatic restore after payment | Admin unsuspend works; queued paid restore calls wrong method | Partial | Paid overdue service may remain suspended or queue job may fail | Yes |
+| Account unsuspension | Manual/automatic restore after payment | Admin unsuspend works; queued paid restore now uses the provisioning adapter and is covered by regression tests | Partial | Provider staging proof still required | Yes |
 | Account termination | Manual/scheduled termination | Admin/scheduled termination paths | Partial | Functional but needs provider dry-run and policy sign-off | Yes |
 | Upgrade/downgrade | Plan change workflow and prorated invoices | Unsupported route removed; no real workflow | Missing | Clients cannot self-change plans | No |
 | Domain registration | Registrar modules and paid registration | Pending domain invoice then paid listener registration | Partial | Works in model; needs registrar sandbox validation | Yes |
@@ -81,18 +81,18 @@ The known external blocker also remains: staging-provider validation has not bee
 |---|---:|---|
 | Architecture | 80 | Laravel conventions, services, policies, events, queues, modules skeleton; some lifecycle logic is still scattered. |
 | Billing correctness | 78 | Verified payment service, credit lifecycle, paid dates, recurring invoices, tax/coupons; manual refund/admin paid paths and partial payments remain weaker. |
-| Hosting automation | 68 | WHM lifecycle exists, TLS fixed, SSO/import present; BLOCKER-001 and staging WHM validation prevent production confidence. |
+| Hosting automation | 72 | WHM lifecycle exists, TLS fixed, SSO/import present, and BLOCKER-001 is fixed locally; staging WHM validation still prevents production confidence. |
 | Payment safety | 78 | Gateway callbacks are verified and Easypaisa fails closed; sandbox credentials and webhook drills still missing. |
 | Security | 82 | Auth, roles, 2FA, Sanctum, CSP/HSTS, deploy checks, dependency audit fixed; compliance and complete audit coverage lag. |
-| Testing | 84 | 145 tests / 710 assertions and focused regressions are strong; missing coverage let BLOCKER-001 survive. |
+| Testing | 85 | 147 tests / 714 assertions and focused paid-restoration regressions now cover BLOCKER-001; external provider drills still need staging credentials. |
 | DevOps/backup/restore | 82 | Queue probe and encrypted local restore drill are strong; staging/prod supervised-worker, offsite, rollback proof remain. |
 | Maintainability | 78 | Tracking is disciplined; some duplicate/legacy paths remain, including unused `BillingService::capturePayment()`. |
 | Scalability | 70 | Scheduler locking/chunking exists; provider calls are still synchronous and exports/reporting are not scale-optimized. |
 | WHMCS feature parity | 58 | Solid internal-hosting baseline, but many commercial WHMCS features are partial or missing. |
 
-Final weighted score: **76 / 100**.
+Interim weighted score after BLOCKER-001: **78 / 100**.
 
-Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because launch blockers remain.
+Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because BLOCKER-002 and BLOCKER-003 remain.
 
 ## 4. Remaining Gaps
 
@@ -100,7 +100,7 @@ Interpretation: technically credible and close to an internal scoped launch, but
 
 | ID | Title | Evidence | Required action |
 |---|---|---|---|
-| BLOCKER-001 | Paid suspended-service restoration can fail | `app/Listeners/ProvisionHostingAccount.php` calls nonexistent `WhmProvisioningService::unsuspend($service)` while the service provides `unsuspendAccount()`; `event:list` confirms the listener is active and queued. | Fix the listener path, add regression coverage for paying a suspended service invoice, and verify queue worker processing. |
+| BLOCKER-001 | Paid suspended-service restoration can fail | Fixed in code: `ProvisionHostingAccount` now uses the provisioning adapter `unsuspendAccount()` path and leaves hosting services suspended when WHM returns failure. Focused regressions cover success and failure. | Fixed/Tested locally; staging WHM unsuspend remains part of BLOCKER-002. |
 | BLOCKER-002 | External staging-provider validation is incomplete | No completed non-production WHM/cPanel, registrar, or payment-provider drill is recorded. | Complete the staging validation checklist below with real sandbox/non-production credentials. |
 | BLOCKER-003 | Admin server-level cPHulk write actions report success without checking WHM API result | `Admin\ServerController::cphulkAction()` calls `callWhmApi()` for flush/add/delete and returns success regardless of provider result. | Check WHM response metadata, preserve failure state, and add tests or remove these actions before launch. |
 
@@ -173,6 +173,6 @@ Interpretation: technically credible and close to an internal scoped launch, but
 
 Decision: **Not ready**.
 
-The app is not a public WHMCS competitor. It is also not ready for production for the internal hosting business today because BLOCKER-001 and BLOCKER-003 are code/behavior blockers, and BLOCKER-002 is an external validation blocker.
+The app is not a public WHMCS competitor. It is also not ready for production for the internal hosting business today because BLOCKER-003 is still a code/behavior blocker, and BLOCKER-002 is an external validation blocker.
 
 After those blockers are fixed and staging validation passes, the app can be considered a **WHMCS alternative for this specific hosting business scope**, not a general commercial WHMCS replacement.

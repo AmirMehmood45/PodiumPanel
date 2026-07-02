@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-07-02 final WHMCS enterprise readiness review PKT
+Last updated: 2026-07-02 BLOCKER-001 repair PKT
 
 ## What This App Is
 
@@ -30,26 +30,33 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **Final WHMCS enterprise readiness review complete; audit repair queue is complete through OPS-001, but production launch is blocked by BLOCKER-001 through BLOCKER-003**.
+Current phase: **BLOCKER-001 is fixed and tested; production launch remains blocked by BLOCKER-002 and BLOCKER-003**.
 
 Final decision from 2026-07-02 readiness review:
 
 - Technically enterprise-level: Partially.
 - Production-ready: No.
-- WHMCS replacement for this hosting business: Partially, only after launch blockers are fixed and staging-provider validation passes.
+- WHMCS replacement for this hosting business: Partially, only after remaining launch blockers are fixed and staging-provider validation passes.
 - Public WHMCS SaaS/commercial competitor: Not yet.
-- Enterprise readiness score: 76/100.
+- Enterprise readiness score: 78/100 after BLOCKER-001.
 - Decision: Not ready.
 
 Launch blockers created:
 
-- BLOCKER-001: `app/Listeners/ProvisionHostingAccount.php` calls nonexistent `WhmProvisioningService::unsuspend()` during the queued `InvoicePaid` suspended-service restoration path. The service method is `unsuspendAccount()`.
+- BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now uses `ProvisioningService::unsuspendAccount()` during queued `InvoicePaid` suspended-service restoration, and regression coverage verifies both successful restore and failed WHM unsuspend preserving local suspended state.
 - BLOCKER-002: Staging-provider validation remains incomplete for non-production WHM/cPanel, registrar, and payment credentials.
 - BLOCKER-003: Admin server-level cPHulk write actions report success without checking WHM API response metadata.
 
 Feature/commercial gaps created:
 
 - GAP-001 through GAP-020 are recorded in `ENTERPRISE_READINESS_AUDIT.md` and summarized in `ROADMAP.md`.
+
+BLOCKER-001 tested:
+
+- Added `tests/Feature/InvoicePaidHostingLifecycleTest.php`.
+- Repaired `ProvisionHostingAccount` to use the existing provisioning adapter instead of directly constructing `WhmProvisioningService` and calling the nonexistent `unsuspend()`.
+- Hosting services are restored only when `unsuspendAccount()` succeeds; failed unsuspend attempts leave the local service suspended and do not advance the next due date.
+- Verification passed: focused lifecycle test, related provisioning/payment/admin lifecycle tests, full suite with 147 tests / 714 assertions, PHP lint, route list, schedule list, event list, migrate status, and `git diff --check`.
 
 Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 

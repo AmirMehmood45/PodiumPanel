@@ -133,7 +133,7 @@ find database/migrations -type f -name '*.php' -print0 | xargs -0 -n1 /usr/bin/p
 
 ## Final WHMCS Readiness Review Checks Added 2026-07-02
 
-- [ ] BLOCKER-001: Paying an overdue suspended service invoice must restore the service through the queued `InvoicePaid` listener without calling a nonexistent WHM method.
+- [x] BLOCKER-001: Paying an overdue suspended service invoice must restore the service through the queued `InvoicePaid` listener without calling a nonexistent WHM method.
 - [ ] BLOCKER-002: Staging-provider validation must pass with non-production WHM/cPanel, registrar, and payment credentials.
 - [ ] BLOCKER-003: Admin server-level cPHulk write actions must report success only when WHM API response metadata confirms success.
 - [ ] GAP-001 through GAP-020: Business/commercial feature gaps must be triaged before claiming public WHMCS feature parity.
@@ -160,6 +160,7 @@ Current verification notes:
 - 2026-07-02 AUD-047 repair: `deploy:check-production` now fails unsafe production defaults and passes explicit safe production overrides; focused deployment configuration suite passed with 2 tests/7 assertions, full suite passed with 142 tests/700 assertions, route list showed 188 routes, schedule list and migrate status passed, full PHP lint passed, and `git diff --check` passed.
 - 2026-07-02 OPS-001 drill prep: `deploy:probe-queue` was added and tested; focused queue probe suite passed with 3 tests/10 assertions, local database queue probe passed with `--run-worker-once`, encrypted DB-only backup creation passed, restore into disposable `whmcs_ops001_restore` passed with 56 base tables and 57 migration rows, full suite passed with 145 tests/710 assertions, route list showed 188 routes, schedule list and migrate status passed, full PHP lint passed, and `git diff --check` passed. System `unzip` can list but not extract the AES encrypted backup, so the runbook uses PHP `ZipArchive` for restore extraction.
 - 2026-07-02 final WHMCS readiness review: enterprise readiness score is 76/100; final decision is Not ready. New launch blockers are BLOCKER-001 paid suspended-service restoration method mismatch, BLOCKER-002 missing external staging-provider validation, and BLOCKER-003 admin server-level cPHulk success reporting without WHM response confirmation. New feature/commercial gaps are GAP-001 through GAP-020.
+- 2026-07-02 BLOCKER-001 repair: paid suspended hosting-service restoration now uses `ProvisioningService::unsuspendAccount()` through `ProvisionHostingAccount`, and failed WHM unsuspension preserves local suspended status. Focused lifecycle suite passed with 2 tests/4 assertions, related provisioning/payment/admin lifecycle suites passed with 20 tests/104 assertions, full suite passed with 147 tests/714 assertions, route list showed 188 routes, and schedule list, event list, migrate status, full PHP lint, and `git diff --check` passed. Interim enterprise readiness score is 78/100; final decision remains Not ready until BLOCKER-002 and BLOCKER-003 are handled.
 
 ## Current Local Test Environment Notes
 
