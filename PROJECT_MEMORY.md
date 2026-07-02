@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-07-02 BLOCKER-001 repair PKT
+Last updated: 2026-07-02 BLOCKER-003 repair PKT
 
 ## What This App Is
 
@@ -30,7 +30,7 @@ Audit completed on 2026-06-28. Results are permanently tracked in `AUDIT_REPORT.
 
 Verdict: not production ready and not a WHMCS alternative today.
 
-Current phase: **BLOCKER-001 is fixed and tested; production launch remains blocked by BLOCKER-002 and BLOCKER-003**.
+Current phase: **BLOCKER-001 and BLOCKER-003 are fixed and tested; production launch remains blocked by BLOCKER-002 external staging-provider validation**.
 
 Final decision from 2026-07-02 readiness review:
 
@@ -38,14 +38,14 @@ Final decision from 2026-07-02 readiness review:
 - Production-ready: No.
 - WHMCS replacement for this hosting business: Partially, only after remaining launch blockers are fixed and staging-provider validation passes.
 - Public WHMCS SaaS/commercial competitor: Not yet.
-- Enterprise readiness score: 78/100 after BLOCKER-001.
+- Enterprise readiness score: 82/100 after BLOCKER-001 and BLOCKER-003.
 - Decision: Not ready.
 
 Launch blockers created:
 
 - BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now uses `ProvisioningService::unsuspendAccount()` during queued `InvoicePaid` suspended-service restoration, and regression coverage verifies both successful restore and failed WHM unsuspend preserving local suspended state.
 - BLOCKER-002: Staging-provider validation remains incomplete for non-production WHM/cPanel, registrar, and payment credentials.
-- BLOCKER-003: Admin server-level cPHulk write actions report success without checking WHM API response metadata.
+- BLOCKER-003: Fixed/Tested. Admin server-level cPHulk write actions now check WHM API response metadata and return an error with the WHM reason instead of false success when flush/add/delete writes fail.
 
 Feature/commercial gaps created:
 
@@ -57,6 +57,13 @@ BLOCKER-001 tested:
 - Repaired `ProvisionHostingAccount` to use the existing provisioning adapter instead of directly constructing `WhmProvisioningService` and calling the nonexistent `unsuspend()`.
 - Hosting services are restored only when `unsuspendAccount()` succeeds; failed unsuspend attempts leave the local service suspended and do not advance the next due date.
 - Verification passed: focused lifecycle test, related provisioning/payment/admin lifecycle tests, full suite with 147 tests / 714 assertions, PHP lint, route list, schedule list, event list, migrate status, and `git diff --check`.
+
+BLOCKER-003 tested:
+
+- Added `tests/Feature/AdminServerCphulkTest.php`.
+- Repaired `Admin\ServerController::cphulkAction()` so server-level cPHulk flush, add whitelist, add blacklist, and delete actions require WHM `metadata.result = 1` before flashing success.
+- Failed WHM responses now show a session error with the provider reason and do not set a success message.
+- Verification passed: focused cPHulk suite, related WHM/admin lifecycle suites, full suite with 152 tests / 739 assertions, PHP lint, route list, schedule list, event list, migrate status, and `git diff --check`.
 
 Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 

@@ -28,7 +28,7 @@ Added: 2026-07-02 PKT.
 
 Final decision: **Not ready**.
 
-Current enterprise readiness score: **78/100** after BLOCKER-001.
+Current enterprise readiness score: **82/100** after BLOCKER-001 and BLOCKER-003.
 
 Verdicts:
 
@@ -41,7 +41,7 @@ New launch blockers:
 
 - BLOCKER-001: Fixed/Tested. `app/Listeners/ProvisionHostingAccount.php` now restores paid suspended hosting services through `ProvisioningService::unsuspendAccount()` and does not mark the service active when WHM unsuspend fails.
 - BLOCKER-002: External staging-provider validation remains incomplete for non-production WHM/cPanel, registrar, and payment credentials.
-- BLOCKER-003: `Admin\ServerController::cphulkAction()` reports success for server-level cPHulk write operations without checking failed WHM API responses.
+- BLOCKER-003: Fixed/Tested. `Admin\ServerController::cphulkAction()` now verifies WHM `metadata.result` before reporting success for server-level cPHulk flush/add/delete operations and reports provider failure reasons to the admin.
 
 New gap IDs:
 

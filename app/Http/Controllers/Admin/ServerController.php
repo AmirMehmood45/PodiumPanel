@@ -193,29 +193,61 @@ class ServerController extends Controller
         $ip = $request->input('ip_address');
 
         if ($action === 'flush') {
-            $whmService->callWhmApi($server, 'flush_cphulk_login_history');
+            $response = $whmService->callWhmApi($server, 'flush_cphulk_login_history');
+            if (!$this->whmApiSucceeded($response)) {
+                return back()->with('error', $this->whmApiFailureMessage($response, 'Failed to flush cPHulk login history.'));
+            }
+
             return back()->with('status', 'cPHulk login history flushed successfully.');
         }
 
         if ($action === 'add_whitelist') {
             $request->validate(['ip_address' => 'required|ip']);
-            $whmService->callWhmApi($server, 'add_login_security_record', ['ip' => $ip, 'record_type' => 'whitelist', 'comment' => 'Added by WHMCS Admin']);
+            $response = $whmService->callWhmApi($server, 'add_login_security_record', ['ip' => $ip, 'record_type' => 'whitelist', 'comment' => 'Added by WHMCS Admin']);
+            if (!$this->whmApiSucceeded($response)) {
+                return back()->with('error', $this->whmApiFailureMessage($response, "Failed to add IP $ip to Whitelist."));
+            }
+
             return back()->with('status', "IP $ip added to Whitelist.");
         }
 
         if ($action === 'add_blacklist') {
             $request->validate(['ip_address' => 'required|ip']);
-            $whmService->callWhmApi($server, 'add_login_security_record', ['ip' => $ip, 'record_type' => 'blacklist', 'comment' => 'Added by WHMCS Admin']);
+            $response = $whmService->callWhmApi($server, 'add_login_security_record', ['ip' => $ip, 'record_type' => 'blacklist', 'comment' => 'Added by WHMCS Admin']);
+            if (!$this->whmApiSucceeded($response)) {
+                return back()->with('error', $this->whmApiFailureMessage($response, "Failed to add IP $ip to Blacklist."));
+            }
+
             return back()->with('status', "IP $ip added to Blacklist.");
         }
 
         if ($action === 'delete') {
             $request->validate(['ip_address' => 'required|ip', 'list_name' => 'required|in:black,white']);
             $listName = $request->input('list_name');
-            $whmService->callWhmApi($server, 'delete_login_security_record', ['ip' => $ip, 'list_name' => $listName]);
+            $response = $whmService->callWhmApi($server, 'delete_login_security_record', ['ip' => $ip, 'list_name' => $listName]);
+            if (!$this->whmApiSucceeded($response)) {
+                return back()->with('error', $this->whmApiFailureMessage($response, "Failed to remove IP $ip from $listName list."));
+            }
+
             return back()->with('status', "IP $ip removed from $listName list.");
         }
 
         return back()->with('error', 'Invalid action.');
+    }
+
+    private function whmApiSucceeded(?array $response): bool
+    {
+        return (int) data_get($response, 'metadata.result', 0) === 1;
+    }
+
+    private function whmApiFailureMessage(?array $response, string $fallback): string
+    {
+        $reason = trim((string) data_get($response, 'metadata.reason', ''));
+
+        if ($reason === '') {
+            return $fallback;
+        }
+
+        return "{$fallback} WHM response: {$reason}";
     }
 }
