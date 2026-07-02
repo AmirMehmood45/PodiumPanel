@@ -204,6 +204,45 @@ class DomainRegistrationService
         return false;
     }
 
+    public function getEppCode(\App\Models\Domain $domain): ?string
+    {
+        if (!$this->hasRegistrarCredentials()) {
+            Log::error("Domain registrar API credentials missing. Refusing to generate placeholder EPP code for {$domain->domain_name}.");
+
+            return null;
+        }
+
+        $response = $this->callApi('namecheap.domains.getInfo', [
+            'DomainName' => $domain->domain_name,
+        ]);
+
+        if (!$response || !isset($response->DomainGetInfoResult)) {
+            return null;
+        }
+
+        $result = $response->DomainGetInfoResult;
+        $candidates = [
+            $result->DomainDetails->DomainPassword ?? null,
+            $result->DomainDetails->EPPCode ?? null,
+            $result->DomainDetails->AuthCode ?? null,
+            $result['DomainPassword'] ?? null,
+            $result['EPPCode'] ?? null,
+            $result['AuthCode'] ?? null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            $code = trim((string) $candidate);
+
+            if ($code !== '') {
+                return $code;
+            }
+        }
+
+        Log::error("Registrar did not return an EPP code for {$domain->domain_name}.");
+
+        return null;
+    }
+
     /**
      * Renew a domain
      */

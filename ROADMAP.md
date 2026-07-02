@@ -6,7 +6,7 @@ Current phase: BLOCKER-001 and BLOCKER-003 fixed and tested; BLOCKER-002 local h
 
 Decision: **Not ready**.
 
-Enterprise readiness score: **86/100** after BLOCKER-001 through BLOCKER-003 local work.
+Enterprise readiness score: **88/100** after BLOCKER-001 through BLOCKER-003 local work and GAP-005.
 
 The app is technically credible and close to an internal scoped hosting launch, but it is not production-ready today. It cannot be called a public WHMCS SaaS/commercial competitor.
 
@@ -16,34 +16,28 @@ Launch blockers:
 - BLOCKER-002: Local validation harness implemented; external staging-provider validation remains pending real non-production WHM/cPanel, registrar, PayPal, and JazzCash credentials.
 - BLOCKER-003: Fixed/Tested. Admin server-level cPHulk write actions now fail closed when WHM API responses fail instead of always reporting success.
 
-Business feature gaps:
+Gap triage:
 
-- GAP-001: Upgrade/downgrade workflow with proration and package change.
-- GAP-002: Partial invoice payments.
-- GAP-003: Live gateway refund execution and reconciliation.
-- GAP-004: Tax/compliance reporting.
-- GAP-005: Registrar-confirmed EPP retrieval.
-- GAP-006: SSL automation.
-- GAP-007: Fraud manual-review queue/workflow.
-- GAP-008: Notification logs and full preference enforcement.
-- GAP-009: Advanced reports: MRR, churn, AR aging, gateway reconciliation, tax exports.
-
-Future commercial SaaS gaps:
-
-- GAP-010: Real WHMCS-style module/plugin SDK.
-- GAP-011: Customer-facing webhooks and full API documentation/versioning.
-- GAP-012: Multi-language/localization workflow.
-- GAP-013: Real Plesk/DirectAdmin provider adapters.
-- GAP-014: Registrar abstraction beyond Namecheap-oriented service.
-- GAP-015: Commercial compliance pack: PCI, GDPR/data export/delete, retention, incident response, security policy.
-- GAP-016: Observability/SRE layer: metrics, alerts, queue latency, provider dashboards, tracing, SLOs.
-
-Optional gaps:
-
-- GAP-017: Dedicated announcements module.
-- GAP-018: Richer quotes, addons, configurable options, and network issue workflows.
-- GAP-019: Search/indexing improvements for large datasets.
-- GAP-020: Public cart-style order forms with configurable options, addons, and upsells.
+- GAP-001: Can defer safely; staff can handle plan changes manually for internal launch.
+- GAP-002: Can defer safely; require full invoice payment before automation.
+- GAP-003: Can defer safely; use manual gateway refunds plus local records until gateway refund reconciliation is built.
+- GAP-004: Can defer safely; finance/compliance reporting remains manual for internal launch.
+- GAP-005: Must fix now for production; fixed/tested by removing generated EPP placeholders and requiring registrar-confirmed codes.
+- GAP-006: Not required for our internal WHMCS alternative; rely on cPanel AutoSSL/manual SSL process.
+- GAP-007: Can defer safely; current manual-review policy blocks risky order creation.
+- GAP-008: Can defer safely; broader notification logging/preferences remain roadmap.
+- GAP-009: Can defer safely; advanced reports remain roadmap.
+- GAP-010: Required only for public SaaS competitor.
+- GAP-011: Required only for public SaaS competitor.
+- GAP-012: Required only for public SaaS competitor.
+- GAP-013: Required only for public SaaS competitor; current scope is cPanel/WHM.
+- GAP-014: Required only for public SaaS competitor; current scope is Namecheap-oriented.
+- GAP-015: Required only for public SaaS competitor.
+- GAP-016: Can defer safely; add observability before scale.
+- GAP-017: Not required for our internal WHMCS alternative.
+- GAP-018: Can defer safely.
+- GAP-019: Can defer safely until data size requires search/indexing work.
+- GAP-020: Required only for public SaaS competitor.
 
 ## Phase 1: Critical Broken / Orphaned Code
 

@@ -142,9 +142,13 @@ class DomainController extends Controller
 
     public function getEpp(Domain $domain)
     {
-        // Placeholder for EPP Code API Request
-        $eppCode = "EPP-" . strtoupper(substr(md5($domain->domain_name), 0, 8));
-        return back()->with('success', "The EPP Code is: {$eppCode}");
+        $eppCode = $this->domainService->getEppCode($domain);
+
+        if (!$eppCode) {
+            return back()->with('error', 'Unable to retrieve a registrar-confirmed EPP code. Check registrar credentials and domain status.');
+        }
+
+        return back()->with('success', "The registrar-confirmed EPP Code is: {$eppCode}");
     }
 
     public function renew(Domain $domain)

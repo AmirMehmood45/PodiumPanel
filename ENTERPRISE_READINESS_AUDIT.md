@@ -84,13 +84,13 @@ The known external blocker also remains: staging-provider validation has not bee
 | Hosting automation | 76 | WHM lifecycle exists, TLS fixed, SSO/import present, BLOCKER-001 is fixed locally, and cPHulk writes now fail closed on WHM failure; staging WHM validation still prevents production confidence. |
 | Payment safety | 78 | Gateway callbacks are verified and Easypaisa fails closed; sandbox credentials and webhook drills still missing. |
 | Security | 84 | Auth, roles, 2FA, Sanctum, CSP/HSTS, deploy checks, dependency audit fixed, and admin cPHulk false-success behavior is covered; compliance and complete audit coverage lag. |
-| Testing | 86 | 152 tests / 739 assertions now cover paid restoration and server cPHulk write response handling; external provider drills still need staging credentials. |
+| Testing | 88 | 156 tests / 764 assertions now cover paid restoration, server cPHulk write response handling, staging-provider credential gating, and EPP fail-closed behavior. |
 | DevOps/backup/restore | 84 | Queue probe, encrypted local restore drill, and staging-provider validation harness are strong; external provider credentials, offsite, and production rollback proof remain. |
 | Maintainability | 78 | Tracking is disciplined; some duplicate/legacy paths remain, including unused `BillingService::capturePayment()`. |
 | Scalability | 70 | Scheduler locking/chunking exists; provider calls are still synchronous and exports/reporting are not scale-optimized. |
-| WHMCS feature parity | 58 | Solid internal-hosting baseline, but many commercial WHMCS features are partial or missing. |
+| WHMCS feature parity | 60 | Solid internal-hosting baseline, EPP placeholder is removed, but many commercial WHMCS features are partial or missing. |
 
-Interim weighted score after BLOCKER-001 through BLOCKER-003 local work: **86 / 100**.
+Interim weighted score after BLOCKER-001 through BLOCKER-003 local work and GAP-005: **88 / 100**.
 
 Interpretation: technically credible and close to an internal scoped launch, but not production-ready today because external staging validation remains pending credentials.
 
@@ -104,40 +104,30 @@ Interpretation: technically credible and close to an internal scoped launch, but
 | BLOCKER-002 | External staging-provider validation is incomplete | Local harness added: `deploy:validate-staging-providers` reports provider credential readiness without write mutations and fails with `--require-credentials` while required credentials are missing. Local run on 2026-07-02 reports WHM/cPanel, registrar, PayPal, and JazzCash pending; Stripe test credentials present; Easypaisa fail-closed. | Pending External Credentials. Configure non-production provider credentials, run the exact staging commands, then complete manual write drills on disposable staging resources. |
 | BLOCKER-003 | Admin server-level cPHulk write actions report success without checking WHM API result | Fixed in code: `Admin\ServerController::cphulkAction()` now checks WHM `metadata.result` for flush/add/delete actions and flashes an error with the WHM reason when the provider rejects the write. | Fixed/Tested locally; staging WHM cPHulk write validation remains part of BLOCKER-002. |
 
-### Business Feature Gaps
+### Gap Triage
 
-| ID | Gap |
-|---|---|
-| GAP-001 | Upgrade/downgrade workflow with proration and package change is missing. |
-| GAP-002 | Partial invoice payments are missing. |
-| GAP-003 | Refunds are local/manual only; live gateway refund execution and reconciliation are missing. |
-| GAP-004 | Tax/compliance reporting is missing beyond basic tax calculation. |
-| GAP-005 | Domain EPP retrieval is a generated placeholder, not a registrar-confirmed value. |
-| GAP-006 | SSL automation is missing; rely on cPanel AutoSSL/manual handling until built. |
-| GAP-007 | Fraud manual-review queue/workflow is missing. |
-| GAP-008 | Notification logs and broad notification preference enforcement are incomplete. |
-| GAP-009 | Advanced reports such as MRR, churn, AR aging, gateway reconciliation, and tax exports are missing. |
-
-### Future Commercial SaaS Gaps
-
-| ID | Gap |
-|---|---|
-| GAP-010 | Real WHMCS-style module/plugin SDK for provisioning, registrars, gateways, hooks, install/upgrade lifecycle, and tenant-safe extension loading is missing. |
-| GAP-011 | Customer-facing webhooks and full API documentation/versioning are missing. |
-| GAP-012 | Multi-language/localization workflow is missing. |
-| GAP-013 | Multi-provider hosting support beyond cPanel/WHM is missing despite server type enums for Plesk/DirectAdmin. |
-| GAP-014 | Registrar abstraction is Namecheap-oriented and not a broad registrar module system. |
-| GAP-015 | Commercial compliance pack is missing: PCI scope statement, GDPR/data export/delete, retention, incident response, and security policy. |
-| GAP-016 | Observability/SRE layer is missing: metrics, queue latency, provider error dashboards, alerts, SLOs, tracing. |
-
-### Optional Nice-to-Have
-
-| ID | Gap |
-|---|---|
-| GAP-017 | Dedicated announcements module instead of using latest knowledgebase/news items. |
-| GAP-018 | Richer client/admin UX for quotes, addons, configurable options, and network issues. |
-| GAP-019 | Search/indexing improvements for large client, invoice, ticket, and domain datasets. |
-| GAP-020 | Public cart-style order forms with configurable options, addons, and upsells. |
+| ID | Gap | Classification | Final local action |
+|---|---|---|---|
+| GAP-001 | Upgrade/downgrade workflow with proration and package change is missing. | Can defer safely | Defer; staff can handle plan changes manually for internal launch. |
+| GAP-002 | Partial invoice payments are missing. | Can defer safely | Defer; require full invoice payment before automated provisioning/renewal. |
+| GAP-003 | Refunds are local/manual only; live gateway refund execution and reconciliation are missing. | Can defer safely | Defer; use manual gateway refunds plus local record until payment sandbox reconciliation is validated. |
+| GAP-004 | Tax/compliance reporting is missing beyond basic tax calculation. | Can defer safely | Defer; finance exports/reports remain manual for internal launch. |
+| GAP-005 | Domain EPP retrieval is a generated placeholder, not a registrar-confirmed value. | Must fix now for production | Fixed/Tested; admin EPP retrieval now fails closed unless registrar service returns a confirmed code. |
+| GAP-006 | SSL automation is missing; rely on cPanel AutoSSL/manual handling until built. | Not required for our internal WHMCS alternative | Defer; rely on cPanel AutoSSL/manual SSL process. |
+| GAP-007 | Fraud manual-review queue/workflow is missing. | Can defer safely | Defer; current manual-review policy blocks order creation instead of silently approving risky orders. |
+| GAP-008 | Notification logs and broad notification preference enforcement are incomplete. | Can defer safely | Defer; core lifecycle templates exist, broader notification audit trail is roadmap. |
+| GAP-009 | Advanced reports such as MRR, churn, AR aging, gateway reconciliation, and tax exports are missing. | Can defer safely | Defer; not a launch blocker for scoped internal use. |
+| GAP-010 | Real WHMCS-style module/plugin SDK is missing. | Required only for public SaaS competitor | Defer to commercial platform roadmap. |
+| GAP-011 | Customer-facing webhooks and full API documentation/versioning are missing. | Required only for public SaaS competitor | Defer to commercial platform roadmap. |
+| GAP-012 | Multi-language/localization workflow is missing. | Required only for public SaaS competitor | Defer to commercial platform roadmap. |
+| GAP-013 | Multi-provider hosting support beyond cPanel/WHM is missing. | Required only for public SaaS competitor | Defer; current business scope is cPanel/WHM. |
+| GAP-014 | Registrar abstraction is Namecheap-oriented and not a broad registrar module system. | Required only for public SaaS competitor | Defer; validate Namecheap sandbox for internal launch. |
+| GAP-015 | Commercial compliance pack is missing. | Required only for public SaaS competitor | Defer; internal policies still needed before public SaaS positioning. |
+| GAP-016 | Observability/SRE layer is missing. | Can defer safely | Defer; add metrics/alerts before scale, not required for initial internal cutover. |
+| GAP-017 | Dedicated announcements module instead of latest knowledgebase/news items. | Not required for our internal WHMCS alternative | Defer. |
+| GAP-018 | Richer client/admin UX for quotes, addons, configurable options, and network issues. | Can defer safely | Defer. |
+| GAP-019 | Search/indexing improvements for large datasets. | Can defer safely | Defer until dataset size requires it. |
+| GAP-020 | Public cart-style order forms with configurable options, addons, and upsells. | Required only for public SaaS competitor | Defer to public/commercial roadmap. |
 
 ## 5. External Validation Checklist
 

@@ -210,6 +210,42 @@ class DomainRegistrarSafetyTest extends TestCase
             ->assertSessionHas('error', 'Failed to update nameservers via API.');
     }
 
+    public function test_admin_epp_request_does_not_generate_placeholder_code_with_dummy_credentials(): void
+    {
+        $this->setApplicationEnvironment('production');
+
+        $admin = $this->createAdmin();
+        $domain = $this->createDomain(['status' => 'active']);
+
+        $this->actingAs($admin)
+            ->withSession(['_token' => 'test-token'])
+            ->from(route('admin.domains.show', $domain))
+            ->post(route('admin.domains.epp', $domain), ['_token' => 'test-token'])
+            ->assertRedirect(route('admin.domains.show', $domain))
+            ->assertSessionHas('error', 'Unable to retrieve a registrar-confirmed EPP code. Check registrar credentials and domain status.')
+            ->assertSessionMissing('success');
+    }
+
+    public function test_admin_epp_request_reports_only_registrar_confirmed_code(): void
+    {
+        $admin = $this->createAdmin();
+        $domain = $this->createDomain(['status' => 'active']);
+
+        $domainService = Mockery::mock(DomainRegistrationService::class);
+        $domainService->shouldReceive('getEppCode')
+            ->once()
+            ->with(Mockery::on(fn (Domain $value): bool => $value->id === $domain->id))
+            ->andReturn('AUTH-CODE-123');
+
+        $this->app->instance(DomainRegistrationService::class, $domainService);
+
+        $this->actingAs($admin)
+            ->from(route('admin.domains.show', $domain))
+            ->post(route('admin.domains.epp', $domain))
+            ->assertRedirect(route('admin.domains.show', $domain))
+            ->assertSessionHas('success', 'The registrar-confirmed EPP Code is: AUTH-CODE-123');
+    }
+
     public function test_admin_premium_dns_failure_does_not_update_local_state(): void
     {
         $admin = $this->createAdmin();

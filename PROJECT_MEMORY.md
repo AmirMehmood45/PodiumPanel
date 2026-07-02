@@ -38,7 +38,7 @@ Final decision from 2026-07-02 readiness review:
 - Production-ready: No.
 - WHMCS replacement for this hosting business: Partially, only after external staging-provider validation passes.
 - Public WHMCS SaaS/commercial competitor: Not yet.
-- Enterprise readiness score: 86/100 after BLOCKER-001 through BLOCKER-003 local work.
+- Enterprise readiness score: 88/100 after BLOCKER-001 through BLOCKER-003 local work and GAP-005.
 - Decision: Not ready.
 
 Launch blockers created:
@@ -50,6 +50,7 @@ Launch blockers created:
 Feature/commercial gaps created:
 
 - GAP-001 through GAP-020 are recorded in `ENTERPRISE_READINESS_AUDIT.md` and summarized in `ROADMAP.md`.
+- GAP-005 was classified as must fix now for production and fixed/tested. GAP-001 through GAP-004, GAP-007 through GAP-009, GAP-016, GAP-018, and GAP-019 can defer safely for scoped internal launch. GAP-006 and GAP-017 are not required for the internal WHMCS alternative. GAP-010 through GAP-015 and GAP-020 are required only for a public SaaS/commercial WHMCS competitor.
 
 BLOCKER-001 tested:
 
@@ -72,6 +73,13 @@ BLOCKER-002 harness tested:
 - Updated `.env.example`, `.env.production.example`, `config/services.php`, and `PRODUCTION_DEPLOYMENT.md` with exact staging credential variables and commands.
 - Local run reports `PENDING external credentials` for WHM/cPanel, registrar, PayPal, and JazzCash; Stripe test credentials are present; Easypaisa remains fail-closed.
 - `--require-credentials` returns a failing exit code while external credentials are missing.
+
+GAP-005 tested:
+
+- Removed generated placeholder EPP/auth codes from `Admin\DomainController::getEpp()`.
+- Added `DomainRegistrationService::getEppCode()` to request registrar information and return a code only when the registrar response includes one.
+- Missing/dummy registrar credentials now fail closed with an admin error instead of displaying a fake code.
+- Focused EPP regressions and related registrar/domain suites passed.
 
 Open findings: AUD-001 through AUD-047 are tracked. AUD-001 through AUD-047 now have scoped code repairs, verification, local reconciliation, or documented production deployment checks with passing focused tests or environment-backed checks.
 

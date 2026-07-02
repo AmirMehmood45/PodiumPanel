@@ -28,7 +28,7 @@ Added: 2026-07-02 PKT.
 
 Final decision: **Not ready**.
 
-Current enterprise readiness score: **86/100** after BLOCKER-001 through BLOCKER-003 local work.
+Current enterprise readiness score: **88/100** after BLOCKER-001 through BLOCKER-003 local work and GAP-005.
 
 Verdicts:
 
@@ -46,6 +46,7 @@ New launch blockers:
 New gap IDs:
 
 - GAP-001 through GAP-020 are documented in `ENTERPRISE_READINESS_AUDIT.md` and `ROADMAP.md`.
+- GAP-005 is fixed/tested for internal production safety: admin EPP retrieval no longer generates placeholder auth codes and now fails closed unless the registrar service returns a confirmed code.
 
 ## Feature Completion Chart
 
