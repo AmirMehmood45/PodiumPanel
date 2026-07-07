@@ -16,9 +16,11 @@
                     <h2 class="text-lg font-bold text-slate-900">Your Services</h2>
                     <a href="{{ route('client.services.create') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors">Order New Service</a>
                 </div>
-                <form method="GET" action="{{ route('client.services.index') }}" class="flex gap-2">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search domain/product" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                    <select name="status" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                <form method="GET" action="{{ route('client.services.index') }}" class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                    <label for="service-search" class="sr-only">Search services</label>
+                    <input id="service-search" type="text" name="search" value="{{ request('search') }}" placeholder="Search domain/product" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <label for="service-status" class="sr-only">Service status</label>
+                    <select id="service-status" name="status" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                         <option value="">All Statuses</option>
                         <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>

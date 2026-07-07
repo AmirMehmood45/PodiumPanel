@@ -28,21 +28,24 @@
         <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
                 <h2 class="text-lg font-bold text-slate-900">Registered Clients</h2>
-                <a href="{{ route('admin.clients.export', request()->query()) }}" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    Export CSV
-                </a>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('admin.clients.create') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors">Add Client</a>
+                    <a href="{{ route('admin.clients.export', request()->query()) }}" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Export CSV
+                    </a>
+                </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.clients.bulk') }}" id="bulk-action-form">
+            <form method="POST" action="{{ route('admin.clients.bulk') }}" id="bulk-action-form" data-confirm="Deactivate the selected clients?">
                 @csrf
                 <div class="bg-slate-50 px-6 py-3 border-b border-slate-200 flex items-center space-x-4">
                     <span class="text-sm font-bold text-slate-600">Bulk Actions:</span>
                     <select name="action" class="rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
                         <option value="">Select Action...</option>
-                        <option value="delete">Delete Clients</option>
+                        <option value="deactivate">Deactivate Clients</option>
                     </select>
-                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-500 transition-colors" onclick="return confirm('Are you sure? This will delete the clients and all related data.');">Apply</button>
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-500 transition-colors">Apply</button>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -50,7 +53,7 @@
                         <thead class="text-xs text-slate-500 uppercase tracking-wider bg-slate-50 border-b border-slate-200 font-bold">
                             <tr>
                                 <th class="px-6 py-4 font-bold w-10">
-                                    <input type="checkbox" id="select-all" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <input type="checkbox" id="select-all" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-check-all-target=".bulk-checkbox">
                                 </th>
                                 <th class="px-6 py-4">ID</th>
                                 <th class="px-6 py-4">Client Details</th>
@@ -80,7 +83,8 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-4">{{ $client->created_at->format('M j, Y') }}</td>
-                                <td class="px-6 py-4 text-right">
+                                <td class="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+                                    <a href="{{ route('admin.clients.edit', $client) }}" class="text-slate-700 hover:text-slate-900 font-bold text-sm bg-slate-100 px-3 py-1.5 rounded-lg transition-colors">Edit</a>
                                     <a href="{{ route('admin.clients.show', $client) }}" class="text-indigo-600 hover:text-indigo-900 font-bold text-sm bg-indigo-50 px-3 py-1.5 rounded-lg transition-colors">Manage</a>
                                 </td>
                             </tr>
@@ -96,14 +100,6 @@
                     </table>
                 </div>
             </form>
-
-            <script>
-                document.getElementById('select-all').addEventListener('change', function(e) {
-                    document.querySelectorAll('.bulk-checkbox').forEach(function(checkbox) {
-                        checkbox.checked = e.target.checked;
-                    });
-                });
-            </script>
 
             @if($clients->hasPages())
             <div class="px-6 py-4 border-t border-slate-200">{{ $clients->links() }}</div>

@@ -25,13 +25,13 @@
                     </div>
                 @endif
 
-                <form action="{{ route('client.api-tokens.store') }}" method="POST" class="flex gap-4 items-end">
+                <form action="{{ route('client.api-tokens.store') }}" method="POST" class="flex flex-col sm:flex-row gap-4 sm:items-end">
                     @csrf
-                    <div class="flex-1">
+                    <div class="flex-1 w-full">
                         <label for="name" class="block text-sm font-medium text-gray-700">Token Name</label>
                         <input type="text" name="name" id="name" required placeholder="e.g. Zapier Integration" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                     </div>
-                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded shadow-sm flex items-center gap-2">
+                    <button type="submit" class="w-full sm:w-auto sm:shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded shadow-sm flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Create Token
                     </button>
@@ -62,7 +62,7 @@
                                             {{ $token->last_used_at ? $token->last_used_at->diffForHumans() : 'Never' }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <form action="{{ route('client.api-tokens.destroy', $token->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to revoke this API token? Any applications using it will immediately lose access.');">
+                                            <form action="{{ route('client.api-tokens.destroy', $token->id) }}" method="POST" data-confirm="Are you sure you want to revoke this API token? Any applications using it will immediately lose access.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-md transition-colors">Revoke</button>

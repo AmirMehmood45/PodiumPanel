@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ClientService;
 use App\Models\Invoice;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,5 +47,11 @@ class ClientFreeServiceOrderTest extends TestCase
         ]);
 
         $this->assertSame(0, Invoice::count());
+
+        $order = Order::with('service')->sole();
+        $this->assertSame($user->id, $order->user_id);
+        $this->assertSame($product->id, $order->product_id);
+        $this->assertSame(Order::STATUS_PENDING_SETUP, $order->status);
+        $this->assertTrue($order->service->is(ClientService::sole()));
     }
 }

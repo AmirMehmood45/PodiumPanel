@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\ProductPricing;
+use App\Models\ProductAddon;
+use App\Models\ConfigurableOptionGroup;
 
 class ProductController extends Controller
 {
@@ -26,7 +28,10 @@ class ProductController extends Controller
                 $whmPackages[] = $pkg['name'];
             }
         }
-        return view('admin.products.create', compact('whmPackages'));
+        $addons = ProductAddon::orderBy('name')->get();
+        $optionGroups = ConfigurableOptionGroup::with('options.values')->orderBy('name')->get();
+
+        return view('admin.products.create', compact('whmPackages', 'addons', 'optionGroups'));
     }
 
     public function store(Request $request)
@@ -50,6 +55,10 @@ class ProductController extends Controller
             'annually' => 'nullable|numeric|min:0',
             'biennially' => 'nullable|numeric|min:0',
             'triennially' => 'nullable|numeric|min:0',
+            'product_addons' => 'nullable|array',
+            'product_addons.*' => 'integer|exists:product_addons,id',
+            'configurable_option_groups' => 'nullable|array',
+            'configurable_option_groups.*' => 'integer|exists:configurable_option_groups,id',
         ]);
 
         $product = Product::create([
@@ -77,12 +86,15 @@ class ProductController extends Controller
             ]);
         }
 
+        $product->addons()->sync($validated['product_addons'] ?? []);
+        $product->configurableOptionGroups()->sync($validated['configurable_option_groups'] ?? []);
+
         return redirect()->route('admin.products.index')->with('status', 'Product created successfully');
     }
 
     public function edit(Product $product)
     {
-        $product->load('pricings');
+        $product->load(['pricings', 'addons', 'configurableOptionGroups.options.values']);
         
         $whmPackages = [];
         $server = \App\Models\Server::where('status', 'active')->first();
@@ -94,7 +106,10 @@ class ProductController extends Controller
             }
         }
         
-        return view('admin.products.edit', compact('product', 'whmPackages'));
+        $addons = ProductAddon::orderBy('name')->get();
+        $optionGroups = ConfigurableOptionGroup::with('options.values')->orderBy('name')->get();
+
+        return view('admin.products.edit', compact('product', 'whmPackages', 'addons', 'optionGroups'));
     }
 
     public function update(Request $request, Product $product)
@@ -118,6 +133,10 @@ class ProductController extends Controller
             'annually' => 'nullable|numeric|min:0',
             'biennially' => 'nullable|numeric|min:0',
             'triennially' => 'nullable|numeric|min:0',
+            'product_addons' => 'nullable|array',
+            'product_addons.*' => 'integer|exists:product_addons,id',
+            'configurable_option_groups' => 'nullable|array',
+            'configurable_option_groups.*' => 'integer|exists:configurable_option_groups,id',
         ]);
 
         $product->update([
@@ -150,6 +169,9 @@ class ProductController extends Controller
                 $product->pricings()->create(array_merge(['currency_code' => $validated['currency_code']], $pricingData));
             }
         }
+
+        $product->addons()->sync($validated['product_addons'] ?? []);
+        $product->configurableOptionGroups()->sync($validated['configurable_option_groups'] ?? []);
 
         return redirect()->route('admin.products.index')->with('status', 'Product updated successfully');
     }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ClientService;
 use App\Models\ActivityLog;
+use App\Models\Domain;
+use App\Services\ModuleActionService;
 use App\Services\ProvisioningService;
 use App\Services\NotificationService;
 use App\Services\WhmProvisioningService;
@@ -15,8 +17,14 @@ class ClientServiceController extends Controller
 {
     public function show($id)
     {
-        $service = ClientService::with(['product', 'server', 'user', 'uptimeMonitors'])->findOrFail($id);
-        return view('admin.services.show', compact('service'));
+        $service = ClientService::with(['product', 'server', 'user', 'uptimeMonitors', 'moduleActions.user'])->findOrFail($id);
+        $linkedDomain = $service->domain
+            ? Domain::where('user_id', $service->user_id)
+                ->where('domain_name', $service->domain)
+                ->first()
+            : null;
+
+        return view('admin.services.show', compact('service', 'linkedDomain'));
     }
 
     public function sso(Request $request, $id, $app = 'cpaneld')
@@ -119,9 +127,21 @@ class ClientServiceController extends Controller
         }
 
         $provisioning = app(ProvisioningService::class);
+        $moduleActions = app(ModuleActionService::class);
 
-        if (!$callback($provisioning, $service)) {
-            $this->logLifecycleAction($request, $service, $action, false, 'Provisioning adapter returned false');
+        try {
+            $succeeded = $callback($provisioning, $service);
+        } catch (\Throwable $e) {
+            $moduleActions->recordFailure($service, $action, $e->getMessage(), $request->user(), 'admin');
+            $this->logLifecycleAction($request, $service, $action, false, $e->getMessage());
+
+            return back()->with('error', $failureMessage);
+        }
+
+        if (!$succeeded) {
+            $error = 'Provisioning adapter returned false';
+            $moduleActions->recordFailure($service, $action, $error, $request->user(), 'admin');
+            $this->logLifecycleAction($request, $service, $action, false, $error);
 
             return back()->with('error', $failureMessage);
         }
@@ -131,6 +151,7 @@ class ClientServiceController extends Controller
             $service->update(['status' => $successStatus]);
         }
 
+        $moduleActions->markCompleted($service, $action);
         $this->logLifecycleAction($request, $service, $action, true);
 
         if ($action === 'suspend') {

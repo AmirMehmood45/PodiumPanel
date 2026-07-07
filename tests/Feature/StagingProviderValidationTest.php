@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Server;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Tests\TestCase;
@@ -51,7 +52,20 @@ class StagingProviderValidationTest extends TestCase
             ->expectsOutputToContain('[READY] Stripe')
             ->expectsOutputToContain('[READY] PayPal')
             ->expectsOutputToContain('[READY] JazzCash')
-            ->expectsOutputToContain('[READY] Easypaisa')
+            ->expectsOutputToContain('Overall status: READY for external staging drills.')
+            ->assertExitCode(0);
+    }
+
+    public function test_staging_provider_validation_accepts_whm_settings_without_server_row(): void
+    {
+        $this->useConfiguredProviderConfig();
+
+        Setting::updateOrCreate(['key' => 'whm_host'], ['value' => 'https://staging-whm.example.test:2087']);
+        Setting::updateOrCreate(['key' => 'whm_username'], ['value' => 'root']);
+        Setting::updateOrCreate(['key' => 'whm_token'], ['value' => 'staging-token']);
+
+        $this->artisan('deploy:validate-staging-providers --require-credentials')
+            ->expectsOutputToContain('[READY] WHM/cPanel: Credentials configured for staging-whm.example.test.')
             ->expectsOutputToContain('Overall status: READY for external staging drills.')
             ->assertExitCode(0);
     }
@@ -71,8 +85,6 @@ class StagingProviderValidationTest extends TestCase
             'services.jazzcash.password' => null,
             'services.jazzcash.integrity_salt' => null,
             'services.jazzcash.sandbox' => true,
-            'services.easypaisa.store_id' => null,
-            'services.easypaisa.hash_key' => null,
         ]);
     }
 
@@ -91,8 +103,6 @@ class StagingProviderValidationTest extends TestCase
             'services.jazzcash.password' => 'jazzcash-sandbox-password',
             'services.jazzcash.integrity_salt' => 'jazzcash-sandbox-salt',
             'services.jazzcash.sandbox' => true,
-            'services.easypaisa.store_id' => null,
-            'services.easypaisa.hash_key' => null,
         ]);
     }
 }

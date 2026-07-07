@@ -94,6 +94,15 @@ class ValidateProductionConfiguration extends Command
             $failures[] = 'SECURITY_CSP must be set and must not allow unsafe-eval.';
         }
 
+        $scriptSource = $this->cspDirective($csp, 'script-src');
+        if ($scriptSource === '' || Str::contains($scriptSource, "'unsafe-inline'")) {
+            $failures[] = 'SECURITY_CSP script-src must be present and must not allow unsafe-inline.';
+        }
+
+        if (Str::contains($scriptSource, 'cdn.jsdelivr.net')) {
+            $failures[] = 'SECURITY_CSP script-src must not allow the stale jsDelivr Chart.js host.';
+        }
+
         if (config('security.headers.content_security_policy_reviewed') !== true) {
             $failures[] = 'SECURITY_CSP_REVIEWED must be true after CSP review.';
         }
@@ -116,6 +125,19 @@ class ValidateProductionConfiguration extends Command
         }
 
         return array_values(array_unique(array_filter($levels)));
+    }
+
+    private function cspDirective(string $csp, string $name): string
+    {
+        foreach (explode(';', $csp) as $directive) {
+            $directive = trim($directive);
+
+            if (Str::startsWith($directive, "{$name} ")) {
+                return $directive;
+            }
+        }
+
+        return '';
     }
 
     /**

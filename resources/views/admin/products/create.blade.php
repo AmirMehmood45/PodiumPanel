@@ -87,19 +87,20 @@
             </div>
 
             <!-- Pricing Configuration -->
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6" x-data="{ pricingType: '{{ old('pricing_type', 'recurring') }}' }">
+            @php $selectedPricingType = old('pricing_type', 'recurring'); @endphp
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6" data-pricing-config>
                 <h2 class="text-lg font-bold text-slate-900 mb-6">Pricing Configuration</h2>
                 
                 <div class="mb-6">
                     <label class="block text-sm font-bold text-slate-700 mb-2">Payment Type</label>
-                    <select name="pricing_type" x-model="pricingType" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
-                        <option value="free">Free</option>
-                        <option value="one-time">One Time</option>
-                        <option value="recurring">Recurring</option>
+                    <select name="pricing_type" data-pricing-type class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
+                        <option value="free" {{ $selectedPricingType === 'free' ? 'selected' : '' }}>Free</option>
+                        <option value="one-time" {{ $selectedPricingType === 'one-time' ? 'selected' : '' }}>One Time</option>
+                        <option value="recurring" {{ $selectedPricingType === 'recurring' ? 'selected' : '' }}>Recurring</option>
                     </select>
                 </div>
 
-                <div x-show="pricingType !== 'free'" class="space-y-6">
+                <div data-pricing-visible="paid" aria-hidden="{{ $selectedPricingType === 'free' ? 'true' : 'false' }}" class="{{ $selectedPricingType === 'free' ? 'hidden ' : '' }}space-y-6">
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1">Currency</label>
@@ -115,7 +116,7 @@
                         </div>
                     </div>
 
-                    <div x-show="pricingType === 'recurring'" class="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-slate-100 pt-6">
+                    <div data-pricing-visible="recurring" aria-hidden="{{ $selectedPricingType === 'recurring' ? 'false' : 'true' }}" class="{{ $selectedPricingType === 'recurring' ? '' : 'hidden ' }}grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-slate-100 pt-6">
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1">Monthly</label>
                             <input type="number" step="0.01" name="monthly" value="{{ old('monthly') }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm" placeholder="-1.00 for disable">
@@ -142,10 +143,57 @@
                         </div>
                     </div>
                     
-                    <div x-show="pricingType === 'one-time'" class="grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-slate-100 pt-6">
+                    <div data-pricing-visible="one-time" aria-hidden="{{ $selectedPricingType === 'one-time' ? 'false' : 'true' }}" class="{{ $selectedPricingType === 'one-time' ? '' : 'hidden ' }}grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-slate-100 pt-6">
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1">One Time Price</label>
                             <input type="number" step="0.01" name="monthly" value="{{ old('monthly') }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm" placeholder="Amount">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Addons & Configurable Options -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-900">Addons & Configurable Options</h2>
+                    <div class="text-xs text-slate-500 space-x-3">
+                        <a href="{{ route('admin.product-addons.index') }}" class="text-indigo-600 font-semibold">Manage addons</a>
+                        <a href="{{ route('admin.configurable-option-groups.index') }}" class="text-indigo-600 font-semibold">Manage options</a>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-700 mb-3">Product Addons</h3>
+                        <div class="space-y-2">
+                            @forelse($addons as $addon)
+                                <label class="flex items-start gap-3 text-sm">
+                                    <input type="checkbox" name="product_addons[]" value="{{ $addon->id }}" @checked(in_array($addon->id, old('product_addons', []))) class="mt-1 rounded text-indigo-600">
+                                    <span>
+                                        <span class="font-semibold text-slate-800">{{ $addon->name }}</span>
+                                        <span class="block text-xs text-slate-500">{{ \App\Helpers\CurrencyHelper::format($addon->pricing_monthly) }}/mo, {{ \App\Helpers\CurrencyHelper::format($addon->pricing_annually) }}/yr</span>
+                                    </span>
+                                </label>
+                            @empty
+                                <p class="text-sm text-slate-500">No addons configured.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-700 mb-3">Configurable Option Groups</h3>
+                        <div class="space-y-2">
+                            @forelse($optionGroups as $group)
+                                <label class="flex items-start gap-3 text-sm">
+                                    <input type="checkbox" name="configurable_option_groups[]" value="{{ $group->id }}" @checked(in_array($group->id, old('configurable_option_groups', []))) class="mt-1 rounded text-indigo-600">
+                                    <span>
+                                        <span class="font-semibold text-slate-800">{{ $group->name }}</span>
+                                        <span class="block text-xs text-slate-500">{{ $group->options->count() }} option(s)</span>
+                                    </span>
+                                </label>
+                            @empty
+                                <p class="text-sm text-slate-500">No option groups configured.</p>
+                            @endforelse
                         </div>
                     </div>
                 </div>

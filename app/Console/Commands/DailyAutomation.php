@@ -11,6 +11,7 @@ use App\Services\NotificationService;
 use App\Services\ProvisioningService;
 use App\Services\BillingService;
 use App\Services\InvoicePaymentCompletionService;
+use App\Services\ModuleActionService;
 use App\Services\StripeStoredPaymentService;
 use Carbon\Carbon;
 
@@ -25,6 +26,7 @@ class DailyAutomation extends Command
         BillingService $billing,
         StripeStoredPaymentService $stripePayments,
         InvoicePaymentCompletionService $payments,
+        ModuleActionService $moduleActions,
     ) {
         $dryRun = (bool) $this->option('dry-run');
 
@@ -44,15 +46,23 @@ class DailyAutomation extends Command
                 }
 
                 if (!$provisioning->suspendAccount($service)) {
-                    $this->error("Failed to suspend Service #{$service->id}: provisioning service returned false");
+                    $error = 'Provisioning service returned false';
+                    $moduleActions->recordFailure($service, 'suspend', $error, null, 'daily-automation', [
+                        'reason' => 'Overdue service suspension',
+                    ]);
+                    $this->error("Failed to suspend Service #{$service->id}: {$error}");
                     continue;
                 }
 
                 $service->update(['status' => 'suspended']);
+                $moduleActions->markCompleted($service, 'suspend');
                 $this->logAction($service->user_id, "Auto-Suspended Service #{$service->id} (Overdue)");
                 $notifications->sendServiceSuspended($service);
                 $this->info("Suspended Service #{$service->id}");
             } catch (\Exception $e) {
+                $moduleActions->recordFailure($service, 'suspend', $e->getMessage(), null, 'daily-automation', [
+                    'reason' => 'Overdue service suspension',
+                ]);
                 $this->error("Failed to suspend Service #{$service->id}: " . $e->getMessage());
             }
         }
@@ -71,14 +81,22 @@ class DailyAutomation extends Command
                 }
 
                 if (!$provisioning->terminateAccount($service)) {
-                    $this->error("Failed to terminate Service #{$service->id}: provisioning service returned false");
+                    $error = 'Provisioning service returned false';
+                    $moduleActions->recordFailure($service, 'terminate', $error, null, 'daily-automation', [
+                        'reason' => 'Overdue service termination',
+                    ]);
+                    $this->error("Failed to terminate Service #{$service->id}: {$error}");
                     continue;
                 }
 
                 $service->update(['status' => 'terminated']);
+                $moduleActions->markCompleted($service, 'terminate');
                 $this->logAction($service->user_id, "Auto-Terminated Service #{$service->id} (Overdue 30 Days)");
                 $this->info("Terminated Service #{$service->id}");
             } catch (\Exception $e) {
+                $moduleActions->recordFailure($service, 'terminate', $e->getMessage(), null, 'daily-automation', [
+                    'reason' => 'Overdue service termination',
+                ]);
                 $this->error("Failed to terminate Service #{$service->id}: " . $e->getMessage());
             }
         }
@@ -197,15 +215,28 @@ class DailyAutomation extends Command
                 }
 
                 if (!$provisioning->terminateAccount($service)) {
-                    $this->error("Failed to process cancellation for Service #{$service->id}: provisioning service returned false");
+                    $error = 'Provisioning service returned false';
+                    $moduleActions->recordFailure($service, 'terminate', $error, null, 'daily-automation', [
+                        'cancellation_id' => $cancellation->id,
+                        'reason' => 'End of billing cancellation',
+                    ]);
+                    $this->error("Failed to process cancellation for Service #{$service->id}: {$error}");
                     continue;
                 }
 
                 $cancellation->update(['status' => 'completed']);
                 $service->update(['status' => 'terminated']);
+                $moduleActions->markCompleted($service, 'terminate');
                 $this->logAction($service->user_id, "Auto-Terminated Service #{$service->id} (End of Billing Cancellation)");
                 $this->info("Processed End of Billing Cancellation for Service #{$service->id}");
             } catch (\Exception $e) {
+                $service = $cancellation->clientService;
+                if ($service) {
+                    $moduleActions->recordFailure($service, 'terminate', $e->getMessage(), null, 'daily-automation', [
+                        'cancellation_id' => $cancellation->id,
+                        'reason' => 'End of billing cancellation',
+                    ]);
+                }
                 $this->error("Failed to process cancellation for Service #{$cancellation->clientService->id}");
             }
         }

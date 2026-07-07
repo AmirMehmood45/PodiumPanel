@@ -44,6 +44,7 @@ class InvoiceController extends Controller
         }
 
         $paymentMethods = \App\Models\PaymentMethod::where('user_id', $request->user()->getOwnerId())
+            ->whereIn('gateway', ['stripe', 'paypal', 'jazzcash'])
             ->orderByDesc('is_default')
             ->orderBy('id')
             ->get();

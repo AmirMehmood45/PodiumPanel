@@ -90,7 +90,7 @@
                                     <div class="text-xs text-slate-400">{{ $record['LOGINTIME'] ?? 'N/A' }}</div>
                                 </div>
                                 <form action="{{ route('client.services.cphulk.action', $service->id) }}" method="POST"
-                                      onsubmit="return confirm('Remove {{ $ip }} from whitelist?');">
+                                      data-confirm="Remove {{ $ip }} from whitelist?">
                                     @csrf
                                     <input type="hidden" name="action" value="remove">
                                     <input type="hidden" name="list_name" value="white">
@@ -161,7 +161,7 @@
                                     <div class="text-xs text-slate-400">{{ $record['LOGINTIME'] ?? 'N/A' }}</div>
                                 </div>
                                 <form action="{{ route('client.services.cphulk.action', $service->id) }}" method="POST"
-                                      onsubmit="return confirm('Remove {{ $ip }} from blacklist?');">
+                                      data-confirm="Remove {{ $ip }} from blacklist?">
                                     @csrf
                                     <input type="hidden" name="action" value="remove">
                                     <input type="hidden" name="list_name" value="black">

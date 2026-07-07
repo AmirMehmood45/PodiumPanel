@@ -33,7 +33,7 @@ class BulkInvoiceController extends Controller
             return redirect()->route('client.invoices.index')->with('error', 'No valid unpaid invoices selected.');
         }
 
-        $total = $invoices->sum('total');
+        $total = $invoices->sum(fn (Invoice $invoice): float => $invoice->balanceDue());
 
         return view('client.invoices.bulk-pay', compact('invoices', 'total'));
     }
@@ -56,7 +56,7 @@ class BulkInvoiceController extends Controller
             return redirect()->route('client.invoices.index')->with('error', 'No valid unpaid invoices selected.');
         }
 
-        $total = $invoices->sum('total');
+        $total = $invoices->sum(fn (Invoice $invoice): float => $invoice->balanceDue());
 
         if ($request->gateway === 'credit') {
             $user = \App\Models\User::find($request->user()->getOwnerId());
@@ -91,7 +91,7 @@ class BulkInvoiceController extends Controller
                 $lineItems[] = [
                     'price_data' => [
                         'currency' => strtolower(\App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD'),
-                        'unit_amount' => (int) round($invoice->total * 100),
+                        'unit_amount' => (int) round($invoice->balanceDue() * 100),
                         'product_data' => [
                             'name' => 'Invoice #' . $invoice->id,
                         ],
@@ -145,12 +145,16 @@ class BulkInvoiceController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            if ($invoices->count() !== $invoiceIds->count() || !$this->isValidPaidStripeSession($session, $invoices)) {
+            if ($invoices->count() !== $invoiceIds->count()) {
                 return redirect()->route('client.invoices.index')->with('error', 'Payment verification failed.');
             }
 
             if ($invoices->every(fn (Invoice $invoice): bool => $invoice->status === 'paid')) {
                 return redirect()->route('client.invoices.index')->with('success', 'Invoices already processed.');
+            }
+
+            if (!$this->isValidPaidStripeSession($session, $invoices)) {
+                return redirect()->route('client.invoices.index')->with('error', 'Payment verification failed.');
             }
 
             $completed = 0;
@@ -166,7 +170,7 @@ class BulkInvoiceController extends Controller
                     $invoice,
                     'stripe',
                     $this->bulkTransactionId((string) $session->payment_intent, (int) $invoice->id),
-                    (float) $invoice->total,
+                    $invoice->balanceDue(),
                     strtoupper((string) ($session->currency ?? $invoice->currency)),
                 )) {
                     $completed++;
@@ -210,7 +214,7 @@ class BulkInvoiceController extends Controller
     private function isValidPaidStripeSession(object $session, Collection $invoices): bool
     {
         $amountTotal = (int) ($session->amount_total ?? 0);
-        $expectedTotal = (int) round($invoices->sum(fn (Invoice $invoice): float => (float) $invoice->total) * 100);
+        $expectedTotal = (int) round($invoices->sum(fn (Invoice $invoice): float => $invoice->balanceDue()) * 100);
 
         return ($session->payment_status ?? null) === 'paid'
             && filled($session->payment_intent ?? null)

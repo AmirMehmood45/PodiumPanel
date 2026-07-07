@@ -6,6 +6,7 @@ use App\Models\Server;
 use App\Models\Setting;
 use App\Services\WhmProvisioningService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Crypt;
 
 class ValidateStagingProviders extends Command
 {
@@ -45,9 +46,9 @@ class ValidateStagingProviders extends Command
 
     private function validateWhm(WhmProvisioningService $whm): void
     {
-        $server = Server::where('type', 'cpanel')->where('status', 'active')->first();
+        $server = $this->resolveWhmServer();
 
-        if (!$server || blank($server->hostname) || blank($server->username) || blank($server->api_token) || str_contains($server->hostname, 'mockhost')) {
+        if (!$server) {
             $this->pending('WHM/cPanel', 'Configure an active non-mock cPanel server with hostname, username, and encrypted API token.');
             return;
         }
@@ -66,6 +67,55 @@ class ValidateStagingProviders extends Command
         }
 
         $this->failed('WHM/cPanel read check', data_get($response, 'metadata.reason', 'Package list retrieval failed.'));
+    }
+
+    private function resolveWhmServer(): ?Server
+    {
+        $server = Server::where('type', 'cpanel')->where('status', 'active')->first();
+
+        if ($this->hasUsableWhmServer($server)) {
+            return $server;
+        }
+
+        $host = $this->normalizeWhmHost($this->setting('whm_host') ?: env('WHM_HOST'));
+        $username = $this->setting('whm_username') ?: env('WHM_USERNAME');
+        $token = $this->setting('whm_token') ?: env('WHM_TOKEN');
+
+        if (blank($host) || blank($username) || blank($token) || str_contains($host, 'mockhost')) {
+            return null;
+        }
+
+        return new Server([
+            'name' => 'Staging WHM',
+            'hostname' => $host,
+            'ip_address' => '127.0.0.1',
+            'type' => 'cpanel',
+            'username' => $username,
+            'api_token' => Crypt::encryptString($token),
+            'max_accounts' => 0,
+            'active_accounts' => 0,
+            'status' => 'active',
+        ]);
+    }
+
+    private function hasUsableWhmServer(?Server $server): bool
+    {
+        return $server
+            && filled($server->hostname)
+            && filled($server->username)
+            && filled($server->api_token)
+            && !str_contains($server->hostname, 'mockhost');
+    }
+
+    private function normalizeWhmHost(?string $host): ?string
+    {
+        if (blank($host)) {
+            return null;
+        }
+
+        $host = preg_replace('#^https?://#', '', rtrim($host, '/'));
+
+        return explode(':', $host)[0];
     }
 
     private function validateRegistrar(): void
@@ -120,13 +170,6 @@ class ValidateStagingProviders extends Command
                 && filled(config('services.jazzcash.integrity_salt')),
             'Configure JAZZCASH_SANDBOX=true plus merchant ID, password, and integrity salt if JazzCash will be enabled.'
         );
-
-        if (filled(config('services.easypaisa.store_id')) || filled(config('services.easypaisa.hash_key'))) {
-            $this->pending('Easypaisa', 'Easypaisa must remain disabled/fail-closed until a signed callback contract is implemented.');
-            return;
-        }
-
-        $this->ready('Easypaisa', 'No credentials configured; gateway remains fail-closed.');
     }
 
     private function validatePaymentCredential(string $provider, bool $configured, string $pendingMessage): void
@@ -148,6 +191,7 @@ class ValidateStagingProviders extends Command
         $this->line('/usr/bin/php8.3 artisan whm:test');
         $this->line('/usr/bin/php8.3 artisan tld:sync-pricing');
         $this->line('/usr/bin/php8.3 artisan deploy:probe-queue --timeout=60');
+        $this->line('/usr/bin/php8.3 artisan deploy:validate-staging-evidence');
     }
 
     private function ready(string $provider, string $message): void

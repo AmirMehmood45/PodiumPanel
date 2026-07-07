@@ -47,6 +47,13 @@ class InvoicePaidHostingLifecycleTest extends TestCase
 
         $this->assertSame('suspended', $service->status);
         $this->assertSame($originalDueDate, $service->next_due_date);
+        $this->assertDatabaseHas('module_actions', [
+            'client_service_id' => $service->id,
+            'action' => 'unsuspend',
+            'status' => 'failed',
+            'source' => 'invoice-paid-listener',
+            'last_error' => 'Provisioning service returned false',
+        ]);
     }
 
     private function createPaidInvoiceForSuspendedHostingService(): array

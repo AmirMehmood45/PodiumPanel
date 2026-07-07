@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\ClientService;
+use App\Models\ModuleAction;
 use App\Models\Product;
 use App\Models\Server;
 use App\Models\User;
 use App\Services\ProvisioningService;
 use App\Services\WhmProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Mockery;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -140,6 +142,99 @@ class AdminClientServiceLifecycleTest extends TestCase
 
         $this->assertSame('active', $service->fresh()->status);
         $this->assertLifecycleLog($admin, $service, 'suspend', 'failed');
+        $this->assertDatabaseHas('module_actions', [
+            'client_service_id' => $service->id,
+            'user_id' => $admin->id,
+            'action' => 'suspend',
+            'status' => ModuleAction::STATUS_FAILED,
+            'source' => 'admin',
+            'last_error' => 'Provisioning adapter returned false',
+        ]);
+
+        $moduleAction = ModuleAction::query()->where('client_service_id', $service->id)->sole();
+
+        $this->actingAs($admin)
+            ->get(route('admin.services.show', $service->id))
+            ->assertOk()
+            ->assertSee('Module Actions Need Attention')
+            ->assertSee(route('admin.module-actions.retry', $moduleAction), false);
+    }
+
+    public function test_admin_can_retry_failed_module_action_and_complete_service_transition(): void
+    {
+        [$admin, $service] = $this->createAdminAndService('active');
+
+        $moduleAction = ModuleAction::create([
+            'client_service_id' => $service->id,
+            'user_id' => $admin->id,
+            'action' => 'suspend',
+            'status' => ModuleAction::STATUS_FAILED,
+            'source' => 'admin',
+            'last_error' => 'Provisioning adapter returned false',
+            'payload' => ['reason' => 'Manual admin suspension'],
+        ]);
+
+        $provisioning = Mockery::mock(ProvisioningService::class);
+        $provisioning->shouldReceive('suspendAccount')
+            ->once()
+            ->with(
+                Mockery::on(fn (ClientService $value) => $value->id === $service->id),
+                'Manual admin suspension'
+            )
+            ->andReturnTrue();
+
+        $this->app->instance(ProvisioningService::class, $provisioning);
+
+        $this->actingAs($admin)
+            ->from(route('admin.services.show', $service->id))
+            ->post(route('admin.module-actions.retry', $moduleAction))
+            ->assertRedirect(route('admin.services.show', $service->id))
+            ->assertSessionHas('status', 'Module action retried successfully.');
+
+        $this->assertSame('suspended', $service->fresh()->status);
+        $this->assertDatabaseHas('module_actions', [
+            'id' => $moduleAction->id,
+            'status' => ModuleAction::STATUS_COMPLETED,
+            'last_error' => null,
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $admin->id,
+            'action' => "Retried module action suspend succeeded for Service #{$service->id}",
+        ]);
+    }
+
+    public function test_admin_dashboard_counts_pending_module_actions(): void
+    {
+        [$admin, $service] = $this->createAdminAndService('active');
+        Cache::flush();
+        Role::firstOrCreate(['name' => 'client', 'guard_name' => 'web']);
+
+        ModuleAction::create([
+            'client_service_id' => $service->id,
+            'action' => 'suspend',
+            'status' => ModuleAction::STATUS_FAILED,
+            'source' => 'daily-automation',
+            'last_error' => 'Provisioning service returned false',
+        ]);
+        ModuleAction::create([
+            'client_service_id' => $service->id,
+            'action' => 'terminate',
+            'status' => ModuleAction::STATUS_PROCESSING,
+            'source' => 'daily-automation',
+            'last_error' => 'Retry in progress',
+        ]);
+        ModuleAction::create([
+            'client_service_id' => $service->id,
+            'action' => 'provision',
+            'status' => ModuleAction::STATUS_COMPLETED,
+            'source' => 'payment-completion',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Pending Module Actions')
+            ->assertSee('>2</div>', false);
     }
 
     public function test_invalid_lifecycle_status_does_not_call_module(): void

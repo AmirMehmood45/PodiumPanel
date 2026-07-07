@@ -91,6 +91,9 @@ class DomainController extends Controller
             'domain_name' => strtolower($request->domain_name),
             'recurring_amount' => $request->recurring_amount,
             'status' => 'pending_transfer',
+            'transfer_status' => 'submitted',
+            'transfer_years' => $request->years,
+            'transfer_auth_code' => $request->epp_code,
             'auto_renew' => true,
         ]);
 
@@ -106,7 +109,13 @@ class DomainController extends Controller
     public function show(Domain $domain)
     {
         // Try to get live info
-        $this->domainService->syncDomainInfo($domain);
+        if ($domain->status === 'pending_transfer') {
+            $this->domainService->syncTransferStatus($domain);
+            $domain->refresh();
+        } else {
+            $this->domainService->syncDomainInfo($domain);
+        }
+
         $nameservers = $this->domainService->getNameservers($domain->domain_name);
         $dnsRecords = $this->domainService->getDnsRecords($domain->domain_name);
         $contacts = $this->domainService->getContacts($domain->domain_name);
@@ -136,7 +145,12 @@ class DomainController extends Controller
 
     public function sync(Domain $domain)
     {
-        $this->domainService->syncDomainInfo($domain);
+        if ($domain->status === 'pending_transfer') {
+            $this->domainService->syncTransferStatus($domain);
+        } else {
+            $this->domainService->syncDomainInfo($domain);
+        }
+
         return back()->with('success', 'Domain synchronized with registrar successfully.');
     }
 

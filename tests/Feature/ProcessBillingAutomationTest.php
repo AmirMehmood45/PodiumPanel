@@ -58,6 +58,13 @@ class ProcessBillingAutomationTest extends TestCase
             ->assertExitCode(0);
 
         $this->assertSame('active', $service->fresh()->status);
+        $this->assertDatabaseHas('module_actions', [
+            'client_service_id' => $service->id,
+            'action' => 'suspend',
+            'status' => 'failed',
+            'source' => 'billing-automation',
+            'last_error' => 'Provisioning returned false',
+        ]);
     }
 
     private function createOverdueServiceInvoice(): array

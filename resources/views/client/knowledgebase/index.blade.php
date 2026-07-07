@@ -8,10 +8,12 @@
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
             <form action="{{ route('client.knowledgebase.index') }}" method="GET" class="flex flex-col md:flex-row gap-4">
                 <div class="flex-1">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search for answers..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <label for="knowledgebase-search" class="sr-only">Search knowledgebase</label>
+                    <input id="knowledgebase-search" type="text" name="q" value="{{ request('q') }}" placeholder="Search for answers..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                 </div>
                 <div class="md:w-64">
-                    <select name="category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <label for="knowledgebase-category" class="sr-only">Knowledgebase category</label>
+                    <select id="knowledgebase-category" name="category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                         <option value="all">All Categories</option>
                         @foreach($categories as $category)
                             <option value="{{ $category }}" {{ request('category') === $category ? 'selected' : '' }}>{{ $category }}</option>

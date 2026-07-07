@@ -31,6 +31,12 @@ class SecureHeadersMiddleware
             // Prevent MIME-sniffing
             $response->header('X-Content-Type-Options', 'nosniff');
 
+            // Keep cross-origin navigation from leaking full paths.
+            $response->header('Referrer-Policy', config('security.headers.referrer_policy'));
+
+            // Disable browser capabilities the billing app does not require by default.
+            $response->header('Permissions-Policy', config('security.headers.permissions_policy'));
+
             // Prevent XSS reflection
             $response->header('X-XSS-Protection', '1; mode=block');
         }

@@ -1,11 +1,33 @@
 {
     "name": "ExamplePlugin",
-    "alias": "exampleplugin",
-    "description": "",
+    "alias": "example-plugin",
+    "description": "Production-safe example module that demonstrates the supported WHMCS extension contract without mutating tenant data.",
+    "version": "1.0.0",
     "keywords": [],
     "priority": 0,
     "providers": [
         "Modules\\ExamplePlugin\\Providers\\ExamplePluginServiceProvider"
     ],
-    "files": []
+    "files": [],
+    "contract": {
+        "status": "production-safe-example",
+        "lifecycle": ["install", "enable", "disable", "upgrade", "uninstall"],
+        "extension_points": ["admin.web", "admin.api", "settings.view", "navigation.admin", "webhooks.events"],
+        "permissions": ["manage settings"],
+        "routes": {
+            "web": {
+                "prefix": "admin/modules/example-plugin",
+                "middleware": ["web", "auth", "verified", "can:manage settings"]
+            },
+            "api": {
+                "prefix": "api/v1/admin/modules/example-plugin",
+                "middleware": ["api", "auth:sanctum", "can:manage settings"]
+            }
+        },
+        "security": {
+            "allows_inline_scripts": false,
+            "allows_external_network_calls": false,
+            "allows_unscoped_database_writes": false
+        }
+    }
 }

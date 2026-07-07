@@ -20,6 +20,9 @@
                     <span>Department: <strong class="text-slate-700">{{ ucfirst($ticket->department) }}</strong></span>
                     <span>Priority: <strong class="text-slate-700">{{ ucfirst($ticket->priority) }}</strong></span>
                     <span>Created: <strong class="text-slate-700">{{ $ticket->created_at->format('M j, Y, g:i a') }}</strong></span>
+                    @if($ticket->first_response_due_at && !$ticket->first_responded_at && $ticket->status !== 'closed')
+                    <span>First Response: <strong class="text-slate-700">{{ $ticket->first_response_due_at->diffForHumans() }}</strong></span>
+                    @endif
                 </div>
             </div>
             <div class="pl-4 md:pl-0">
@@ -74,11 +77,12 @@
             </div>
             <form action="{{ route('client.tickets.reply', $ticket) }}" method="POST" enctype="multipart/form-data" class="p-6">
                 @csrf
-                <textarea name="message" rows="5" required placeholder="Type your message here..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm font-medium mb-4"></textarea>
+                <label for="ticket-reply-message" class="sr-only">Reply message</label>
+                <textarea id="ticket-reply-message" name="message" rows="5" required placeholder="Type your message here..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm font-medium mb-4"></textarea>
                 
                 <div class="mb-6">
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Attachments (Optional)</label>
-                    <input type="file" name="attachments[]" multiple class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors">
+                    <label for="ticket-reply-attachments" class="block text-sm font-bold text-slate-700 mb-2">Attachments (Optional)</label>
+                    <input id="ticket-reply-attachments" type="file" name="attachments[]" multiple class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors">
                 </div>
 
                 <div class="flex justify-end">

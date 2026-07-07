@@ -61,7 +61,7 @@
                         </div>
                     </div>
                     <div>
-                        <form action="{{ route('admin.servers.cphulk.action', $server->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to flush all temporary blocks from cPHulk?');">
+                        <form action="{{ route('admin.servers.cphulk.action', $server->id) }}" method="POST" data-confirm="Are you sure you want to flush all temporary blocks from cPHulk?">
                             @csrf
                             <input type="hidden" name="action" value="flush">
                             <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-5 rounded-xl text-sm transition-all shadow-sm flex items-center gap-2">
@@ -109,7 +109,7 @@
                                         <td class="px-6 py-4 font-mono font-bold text-slate-800">{{ $record['IP'] ?? $record['ip'] ?? 'Unknown' }}</td>
                                         <td class="px-6 py-4 text-slate-500">{{ $record['LOGINTIME'] ?? $record['logintime'] ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 text-right">
-                                            <form action="{{ route('admin.servers.cphulk.action', $server->id) }}" method="POST" onsubmit="return confirm('Remove IP from blacklist?');">
+                                            <form action="{{ route('admin.servers.cphulk.action', $server->id) }}" method="POST" data-confirm="Remove IP from blacklist?">
                                                 @csrf
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="list_name" value="black">
@@ -167,7 +167,7 @@
                                         <div class="font-mono font-bold text-slate-800">{{ $record['IP'] ?? $record['ip'] ?? 'Unknown' }}</div>
                                         <div class="text-xs text-slate-500 mt-0.5">{{ $record['LOGINTIME'] ?? $record['logintime'] ?? 'N/A' }}</div>
                                     </div>
-                                    <form action="{{ route('admin.servers.cphulk.action', $server->id) }}" method="POST" onsubmit="return confirm('Remove IP from whitelist?');">
+                                    <form action="{{ route('admin.servers.cphulk.action', $server->id) }}" method="POST" data-confirm="Remove IP from whitelist?">
                                         @csrf
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="list_name" value="white">

@@ -26,7 +26,7 @@ class PaymentController extends Controller
         $gateway ??= $request->input('gateway');
 
         validator(['gateway' => $gateway], [
-            'gateway' => 'required|in:stripe,paypal,easypaisa,jazzcash',
+            'gateway' => 'required|in:stripe,paypal,jazzcash',
         ])->validate();
 
         if ($request->filled('payment_method_id')) {
@@ -47,12 +47,14 @@ class PaymentController extends Controller
             return redirect()->route('client.invoices.show', $invoice)->with('error', 'This invoice is already paid.');
         }
 
+        if ($invoice->balanceDue() <= 0.0) {
+            return redirect()->route('client.invoices.show', $invoice)->with('error', 'This invoice has no outstanding balance.');
+        }
+
         if ($gateway === 'stripe') {
             return $this->payWithStripe($invoice);
         } elseif ($gateway === 'paypal') {
             return $this->payWithPayPal($invoice);
-        } elseif ($gateway === 'easypaisa') {
-            return $this->payWithEasypaisa($invoice);
         } elseif ($gateway === 'jazzcash') {
             return $this->payWithJazzcash($invoice);
         }
@@ -63,6 +65,7 @@ class PaymentController extends Controller
     protected function payWithStripe(Invoice $invoice)
     {
         $stripeSecret = $this->setting('stripe_secret') ?: config('services.stripe.secret');
+        $balanceDue = $invoice->balanceDue();
 
         if (blank($stripeSecret)) {
             return $this->gatewayUnavailable($invoice);
@@ -83,7 +86,7 @@ class PaymentController extends Controller
                         'product_data' => [
                             'name' => 'Invoice #' . $invoice->id,
                         ],
-                        'unit_amount' => (int)($invoice->total * 100), // Stripe expects cents
+                        'unit_amount' => (int) round($balanceDue * 100),
                     ],
                     'quantity' => 1,
                 ]],
@@ -122,6 +125,7 @@ class PaymentController extends Controller
     protected function payWithPayPal(Invoice $invoice)
     {
         $config = $this->getPaypalConfig();
+        $balanceDue = $invoice->balanceDue();
 
         if (blank($config[$config['mode']]['client_id'] ?? null) || blank($config[$config['mode']]['client_secret'] ?? null)) {
             return $this->gatewayUnavailable($invoice);
@@ -143,7 +147,7 @@ class PaymentController extends Controller
                         "custom_id" => (string) $invoice->id,
                         "amount" => [
                             "currency_code" => strtoupper($invoice->currency),
-                            "value" => number_format($invoice->total, 2, '.', '')
+                            "value" => number_format($balanceDue, 2, '.', '')
                         ]
                     ]
                 ]
@@ -163,11 +167,6 @@ class PaymentController extends Controller
         return redirect()->route('client.invoices.show', $invoice)->with('error', 'Something went wrong with PayPal.');
     }
 
-    protected function payWithEasypaisa(Invoice $invoice)
-    {
-        return $this->gatewayUnavailable($invoice);
-    }
-
     protected function payWithJazzcash(Invoice $invoice)
     {
         $merchantId = config('services.jazzcash.merchant_id');
@@ -184,7 +183,7 @@ class PaymentController extends Controller
 
         $DateTime = date('YmdHis');
         $TxnRefNo = 'JC' . $DateTime . $invoice->id;
-        $Amount = (int) ($invoice->total * 100);
+        $Amount = (int) round($invoice->balanceDue() * 100);
 
         $post_data = [
             'pp_Version' => '1.1',
@@ -274,7 +273,7 @@ class PaymentController extends Controller
                     $invoice,
                     'paypal',
                     $transactionId,
-                    (float) ($capture['amount']['value'] ?? $invoice->total),
+                    (float) ($capture['amount']['value'] ?? $invoice->balanceDue()),
                     strtoupper($capture['amount']['currency_code'] ?? $invoice->currency),
                 );
 
@@ -284,8 +283,6 @@ class PaymentController extends Controller
 
                 return redirect()->route('client.invoices.show', $invoice)->with('success', 'Payment successful!');
             }
-        } elseif ($gateway === 'easypaisa') {
-            return $this->paymentFailed($invoice);
         } elseif ($gateway === 'jazzcash') {
             if (!$this->isValidJazzcashCallback($request, $invoice)) {
                 return $this->paymentFailed($invoice);
@@ -317,7 +314,7 @@ class PaymentController extends Controller
 
         return ($session->payment_status ?? null) === 'paid'
             && $invoiceId === (string) $invoice->id
-            && $amount === (int) round($invoice->total * 100)
+            && $amount === (int) round($invoice->balanceDue() * 100)
             && $currency === strtoupper($invoice->currency)
             && filled($session->payment_intent ?? null);
     }
@@ -335,7 +332,7 @@ class PaymentController extends Controller
         $customId = (string) ($response['purchase_units'][0]['custom_id'] ?? '');
 
         return $customId === (string) $invoice->id
-            && abs($amount - (float) $invoice->total) < 0.01
+            && abs($amount - $invoice->balanceDue()) < 0.01
             && $currency === strtoupper($invoice->currency)
             && filled($capture['id'] ?? null);
     }
@@ -356,7 +353,7 @@ class PaymentController extends Controller
 
         return $request->input('pp_ResponseCode') === '000'
             && $request->input('pp_BillReference') === 'INV' . $invoice->id
-            && (int) $request->input('pp_Amount') === (int) round($invoice->total * 100)
+            && (int) $request->input('pp_Amount') === (int) round($invoice->balanceDue() * 100)
             && strtoupper((string) $request->input('pp_TxnCurrency')) === 'PKR'
             && filled($request->input('pp_TxnRefNo'));
     }

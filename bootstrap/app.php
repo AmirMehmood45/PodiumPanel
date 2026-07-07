@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->preventRequestForgery([
             'payment/invoices/*/*/callback',
+            'payment/webhooks/*',
         ]);
         $middleware->append(\App\Http\Middleware\CheckIpAccess::class);
         $middleware->append(\App\Http\Middleware\SecureHeadersMiddleware::class);

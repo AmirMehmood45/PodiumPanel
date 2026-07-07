@@ -53,13 +53,13 @@
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 @if($request->status === 'pending')
                                 <div class="flex justify-end space-x-3">
-                                    <form action="{{ route('admin.cancellations.destroy', $request->id) }}" method="POST" onsubmit="return confirm('This will TERMINATE the service and complete the request. Are you sure?');">
+                                    <form action="{{ route('admin.cancellations.destroy', $request->id) }}" method="POST" data-confirm="This will TERMINATE the service and complete the request. Are you sure?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-rose-600 hover:text-rose-900 font-bold">Terminate Service</button>
                                     </form>
                                     <span class="text-slate-300">|</span>
-                                    <form action="{{ route('admin.cancellations.delete_request', $request->id) }}" method="POST" onsubmit="return confirm('This will delete the cancellation request without terminating the service. Continue?');">
+                                    <form action="{{ route('admin.cancellations.delete_request', $request->id) }}" method="POST" data-confirm="This will delete the cancellation request without terminating the service. Continue?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-slate-500 hover:text-slate-700 font-bold">Delete Request</button>

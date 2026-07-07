@@ -140,10 +140,10 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         <button type="submit" class="text-emerald-600 hover:text-emerald-900 bg-emerald-50 px-3 py-1 rounded-md font-bold text-xs uppercase tracking-wider border border-emerald-200 hover:bg-emerald-100 transition-colors mr-2">Save</button>
                                 </form>
-                                <form action="{{ route('admin.tld-pricing.destroy', $tld) }}" method="POST" class="inline">
+                                <form action="{{ route('admin.tld-pricing.destroy', $tld) }}" method="POST" class="inline" data-confirm="Are you sure you want to remove this TLD from the pricing matrix?">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-900 bg-red-50 px-3 py-1 rounded-md font-bold text-xs uppercase tracking-wider border border-red-200 hover:bg-red-100 transition-colors" onclick="return confirm('Are you sure you want to remove this TLD from the pricing matrix?')">Remove</button>
+                                    <button type="submit" class="text-red-600 hover:text-red-900 bg-red-50 px-3 py-1 rounded-md font-bold text-xs uppercase tracking-wider border border-red-200 hover:bg-red-100 transition-colors">Remove</button>
                                 </form>
                                     </td>
                             </tr>

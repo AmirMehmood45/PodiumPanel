@@ -1,9 +1,9 @@
 <x-app-layout>
-    <div class="max-w-7xl mx-auto space-y-8" x-data="{ showCreateModal: false, showEditModal: false, editingAccount: null }">
+    <div class="max-w-7xl mx-auto space-y-8">
         
-        <div class="flex justify-between items-center">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Team Management</h1>
-            <button @click="showCreateModal = true" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 shadow-sm">
+            <button type="button" data-modal-open="#invite-member-modal" class="inline-flex w-full sm:w-auto items-center justify-center px-4 py-2 bg-indigo-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 shadow-sm">
                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
                 Invite Member
             </button>
@@ -68,7 +68,7 @@
                                 </td>
                                 <td class="py-4 px-6 text-right space-x-2">
                                     <!-- We use a regular button to open an edit modal if we wanted, or link to a separate edit page. For simplicity, let's just allow deleting or basic edit. -->
-                                    <form action="{{ route('client.sub-accounts.destroy', $account) }}" method="POST" class="inline-block" onsubmit="return confirm('Are you sure you want to remove this team member?');">
+                                    <form action="{{ route('client.sub-accounts.destroy', $account) }}" method="POST" class="inline-block" data-confirm="Are you sure you want to remove this team member?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-rose-500 hover:text-rose-700 font-medium text-sm transition-colors">
@@ -85,17 +85,17 @@
         </div>
 
         <!-- Create Modal -->
-        <div x-show="showCreateModal" style="display: none" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div id="invite-member-modal" data-modal class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="invite-member-modal-title" role="dialog" aria-modal="true" aria-hidden="true">
             <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                <div x-show="showCreateModal" class="fixed inset-0 bg-slate-900 bg-opacity-75 backdrop-blur-sm transition-opacity" @click="showCreateModal = false"></div>
+                <div class="fixed inset-0 bg-slate-900 bg-opacity-75 backdrop-blur-sm transition-opacity" data-modal-close></div>
                 
                 <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
                 
-                <div x-show="showCreateModal" class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                     <form action="{{ route('client.sub-accounts.store') }}" method="POST">
                         @csrf
                         <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                            <h3 class="text-lg leading-6 font-bold text-slate-900 mb-5" id="modal-title">
+                            <h3 class="text-lg leading-6 font-bold text-slate-900 mb-5" id="invite-member-modal-title">
                                 Invite Team Member
                             </h3>
                             
@@ -154,7 +154,7 @@
                             <button type="submit" class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
                                 Invite
                             </button>
-                            <button type="button" @click="showCreateModal = false" class="mt-3 w-full inline-flex justify-center rounded-xl border border-slate-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            <button type="button" data-modal-close class="mt-3 w-full inline-flex justify-center rounded-xl border border-slate-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
                                 Cancel
                             </button>
                         </div>

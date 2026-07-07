@@ -20,10 +20,20 @@ class DomainController extends Controller
         $this->billingService = $billingService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $domains = auth()->user()->domains()->orderBy('created_at', 'desc')->get();
+        $domains = Domain::where('user_id', $request->user()->getOwnerId())
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view('client.domains.index', compact('domains'));
+    }
+
+    public function createTransfer()
+    {
+        $pricing = $this->domainService->getPricing();
+
+        return view('client.domains.transfer', compact('pricing'));
     }
 
     public function search(Request $request)
@@ -45,9 +55,15 @@ class DomainController extends Controller
 
     public function show(Domain $domain)
     {
-        if ($domain->user_id !== auth()->id()) {
+        if ($domain->user_id !== auth()->user()->getOwnerId()) {
             abort(403);
         }
+
+        if ($domain->status === 'pending_transfer') {
+            $this->domainService->syncTransferStatus($domain);
+            $domain->refresh();
+        }
+
         return view('client.domains.show', compact('domain'));
     }
 
@@ -73,14 +89,14 @@ class DomainController extends Controller
 
         // Create domain record as pending
         $domain = Domain::create([
-            'user_id' => auth()->id(),
+            'user_id' => auth()->user()->getOwnerId(),
             'domain_name' => $domainName,
             'status' => 'pending',
             'recurring_amount' => $pricing[$ext]['renew'] ?? 15.00,
             'auto_renew' => true,
         ]);
 
-        $invoice = $this->billingService->createInvoiceForItems(User::findOrFail(auth()->id()), [[
+        $invoice = $this->billingService->createInvoiceForItems(User::findOrFail(auth()->user()->getOwnerId()), [[
             'description' => "Domain Registration - {$domainName} ({$request->years} Year/s)",
             'amount' => $totalPrice,
         ]], [
@@ -91,9 +107,46 @@ class DomainController extends Controller
         return redirect()->route('client.invoices.show', $invoice->id)->with('success', 'Invoice generated. Domain will be registered upon payment.');
     }
 
+    public function transfer(Request $request)
+    {
+        $request->validate([
+            'domain_name' => 'required|string|unique:domains,domain_name',
+            'years' => 'required|integer|min:1|max:10',
+            'epp_code' => 'required|string|max:255',
+        ]);
+
+        $domainName = strtolower($request->domain_name);
+        $ext = '.' . pathinfo($domainName, PATHINFO_EXTENSION);
+        $pricing = $this->domainService->getPricing();
+
+        $pricePerYear = $pricing[$ext]['transfer'] ?? 15.00;
+        $totalPrice = $pricePerYear * $request->years;
+
+        $domain = Domain::create([
+            'user_id' => auth()->user()->getOwnerId(),
+            'domain_name' => $domainName,
+            'status' => 'pending_transfer',
+            'transfer_status' => 'awaiting_payment',
+            'transfer_years' => $request->years,
+            'transfer_auth_code' => $request->epp_code,
+            'recurring_amount' => $pricing[$ext]['renew'] ?? 15.00,
+            'auto_renew' => true,
+        ]);
+
+        $invoice = $this->billingService->createInvoiceForItems(User::findOrFail(auth()->user()->getOwnerId()), [[
+            'description' => "Domain Transfer - {$domain->domain_name} ({$request->years} Year/s)",
+            'amount' => $totalPrice,
+        ]], [
+            'currency' => \App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD',
+            'due_date' => now(),
+        ]);
+
+        return redirect()->route('client.invoices.show', $invoice->id)->with('success', 'Invoice generated. Domain transfer will be submitted after payment.');
+    }
+
     public function manageDns(Domain $domain)
     {
-        if ($domain->user_id !== auth()->id()) {
+        if ($domain->user_id !== auth()->user()->getOwnerId()) {
             abort(403);
         }
 
@@ -107,7 +160,7 @@ class DomainController extends Controller
 
     public function updateDns(Request $request, Domain $domain)
     {
-        if ($domain->user_id !== auth()->id()) {
+        if ($domain->user_id !== auth()->user()->getOwnerId()) {
             abort(403);
         }
 

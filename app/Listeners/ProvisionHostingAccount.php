@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Events\InvoicePaid;
+use App\Services\ModuleActionService;
 use App\Services\ProvisioningService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
@@ -10,7 +11,10 @@ use Illuminate\Support\Facades\Log;
 
 class ProvisionHostingAccount implements ShouldQueue
 {
-    public function __construct(private readonly ProvisioningService $provisioning)
+    public function __construct(
+        private readonly ProvisioningService $provisioning,
+        private readonly ModuleActionService $moduleActions,
+    )
     {
     }
 
@@ -31,7 +35,12 @@ class ProvisionHostingAccount implements ShouldQueue
                     Log::info("Provisioning account for Service ID: {$service->id} due to Invoice ID: {$invoice->id} payment");
                     if (optional($service->product)->type === 'hosting') {
                         if (!$this->provisioning->provisionAccount($service)) {
+                            $this->moduleActions->recordFailure($service, 'provision', 'Provisioning service returned false', null, 'invoice-paid-listener', [
+                                'invoice_id' => $invoice->id,
+                            ]);
                             Log::error("Failed to provision service #{$service->id}: provisioning service returned false");
+                        } else {
+                            $this->moduleActions->markCompleted($service, 'provision');
                         }
                     } else {
                         // Mark active for non-hosting services
@@ -45,13 +54,20 @@ class ProvisionHostingAccount implements ShouldQueue
                     try {
                         if (optional($service->product)->type === 'hosting') {
                             if (!$this->provisioning->unsuspendAccount($service)) {
+                                $this->moduleActions->recordFailure($service, 'unsuspend', 'Provisioning service returned false', null, 'invoice-paid-listener', [
+                                    'invoice_id' => $invoice->id,
+                                ]);
                                 Log::error("Failed to unsuspend service #{$service->id}: provisioning service returned false");
                                 continue;
                             }
+                            $this->moduleActions->markCompleted($service, 'unsuspend');
                         } else {
                             $service->update(['status' => 'active']);
                         }
                     } catch (\Exception $e) {
+                        $this->moduleActions->recordFailure($service, 'unsuspend', $e->getMessage(), null, 'invoice-paid-listener', [
+                            'invoice_id' => $invoice->id,
+                        ]);
                         Log::error("Failed to unsuspend service #{$service->id}: " . $e->getMessage());
                     }
                 }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class ClientController extends Controller
 {
@@ -56,7 +58,7 @@ class ClientController extends Controller
     public function bulk(Request $request)
     {
         $request->validate([
-            'action' => 'required|in:delete',
+            'action' => 'required|in:deactivate',
             'ids' => 'required|array',
             'ids.*' => 'exists:users,id'
         ]);
@@ -64,18 +66,68 @@ class ClientController extends Controller
         $clients = User::role('client')->whereIn('id', $request->ids)->get();
 
         foreach ($clients as $client) {
-            if ($request->action === 'delete') {
-                $client->delete();
-            }
+            $client->update(['status' => 'inactive']);
         }
 
         return back()->with('status', count($request->ids) . ' clients processed successfully.');
     }
 
+    public function create()
+    {
+        return view('admin.clients.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate($this->rules());
+
+        $client = User::create(array_merge(
+            $this->profileData($validated),
+            ['password' => Hash::make($validated['password'])]
+        ));
+        $client->assignRole('client');
+
+        return redirect()
+            ->route('admin.clients.show', $client)
+            ->with('status', 'Client created successfully.');
+    }
+
     public function show(User $client)
     {
+        $this->ensureClient($client);
+
         $client->load(['services.product', 'services.server', 'invoices', 'tickets']);
         return view('admin.clients.show', compact('client'));
+    }
+
+    public function edit(User $client)
+    {
+        $this->ensureClient($client);
+
+        return view('admin.clients.edit', compact('client'));
+    }
+
+    public function update(Request $request, User $client)
+    {
+        $this->ensureClient($client);
+
+        $validated = $request->validate($this->rules($client));
+        $client->update($this->profileData($validated));
+
+        return redirect()
+            ->route('admin.clients.show', $client)
+            ->with('status', 'Client updated successfully.');
+    }
+
+    public function destroy(User $client)
+    {
+        $this->ensureClient($client);
+
+        $client->update(['status' => 'inactive']);
+
+        return redirect()
+            ->route('admin.clients.index')
+            ->with('status', 'Client deactivated successfully.');
     }
 
     /**
@@ -83,6 +135,8 @@ class ClientController extends Controller
      */
     public function cphulk(User $client, \App\Services\WhmProvisioningService $whmService)
     {
+        $this->ensureClient($client);
+
         $client->load(['services.server', 'services.product']);
 
         $cpanelServices = $client->services->filter(
@@ -107,6 +161,8 @@ class ClientController extends Controller
      */
     public function cphulkAction(Request $request, User $client, \App\Services\WhmProvisioningService $whmService)
     {
+        $this->ensureClient($client);
+
         $serviceId = $request->input('service_id');
         $service   = $client->services()->with('server')->findOrFail($serviceId);
 
@@ -141,6 +197,58 @@ class ClientController extends Controller
         }
 
         return back()->with('error', 'Invalid action.');
+    }
+
+    private function rules(?User $client = null): array
+    {
+        $rules = [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($client),
+            ],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'company' => ['nullable', 'string', 'max:255'],
+            'country' => ['nullable', 'string', 'size:2'],
+            'address1' => ['nullable', 'string', 'max:255'],
+            'address2' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:255'],
+            'state' => ['nullable', 'string', 'max:255'],
+            'postal_code' => ['nullable', 'string', 'max:30'],
+            'status' => ['required', 'in:active,inactive'],
+        ];
+
+        if ($client === null) {
+            $rules['password'] = ['required', 'string', 'min:12', 'confirmed'];
+        }
+
+        return $rules;
+    }
+
+    private function profileData(array $validated): array
+    {
+        return collect($validated)
+            ->only([
+                'name',
+                'email',
+                'phone',
+                'company',
+                'country',
+                'address1',
+                'address2',
+                'city',
+                'state',
+                'postal_code',
+                'status',
+            ])
+            ->all();
+    }
+
+    private function ensureClient(User $client): void
+    {
+        abort_unless($client->hasRole('client'), 404);
     }
 
 }

@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Services\ProvisioningService;
 use App\Services\NotificationService;
 use App\Services\BillingService;
+use App\Services\ModuleActionService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
@@ -30,13 +31,18 @@ class ProcessBillingAutomation extends Command
     /**
      * Execute the console command.
      */
-    public function handle(NotificationService $notificationService, ProvisioningService $provisioning, BillingService $billing)
+    public function handle(
+        NotificationService $notificationService,
+        ProvisioningService $provisioning,
+        BillingService $billing,
+        ModuleActionService $moduleActions,
+    )
     {
         $this->info('Starting Billing Automation Cycle...');
 
         $this->generateInvoices($notificationService, $billing);
         $this->processLateFees();
-        $this->processSuspensions($notificationService, $provisioning);
+        $this->processSuspensions($notificationService, $provisioning, $moduleActions);
 
         $this->info('Billing Automation Cycle Complete.');
     }
@@ -91,7 +97,11 @@ class ProcessBillingAutomation extends Command
         }
     }
 
-    protected function processSuspensions(NotificationService $notificationService, ProvisioningService $provisioning)
+    protected function processSuspensions(
+        NotificationService $notificationService,
+        ProvisioningService $provisioning,
+        ModuleActionService $moduleActions,
+    )
     {
         $this->info('Checking for overdue invoices requiring suspension...');
 
@@ -114,12 +124,17 @@ class ProcessBillingAutomation extends Command
                         $suspended = $provisioning->suspendAccount($service, 'Overdue Invoice #' . $invoice->id);
 
                         if (!$suspended) {
+                            $moduleActions->recordFailure($service, 'suspend', 'Provisioning returned false', null, 'billing-automation', [
+                                'invoice_id' => $invoice->id,
+                                'reason' => 'Overdue Invoice #' . $invoice->id,
+                            ]);
                             Log::error("Failed to suspend service #{$service->id}: provisioning returned false");
                             $this->error("Failed to suspend service #{$service->id}");
                             continue;
                         }
 
                         $service->update(['status' => 'suspended']);
+                        $moduleActions->markCompleted($service, 'suspend');
                         $this->info("Suspended Service #{$service->id} due to unpaid Invoice #{$invoice->id}");
 
                         $notificationService->sendServiceSuspended($service, $invoice);
@@ -132,6 +147,10 @@ class ProcessBillingAutomation extends Command
                         }
 
                     } catch (\Exception $e) {
+                        $moduleActions->recordFailure($service, 'suspend', $e->getMessage(), null, 'billing-automation', [
+                            'invoice_id' => $invoice->id,
+                            'reason' => 'Overdue Invoice #' . $invoice->id,
+                        ]);
                         Log::error("Failed to suspend service #{$service->id}: " . $e->getMessage());
                         $this->error("Failed to suspend service #{$service->id}");
                     }

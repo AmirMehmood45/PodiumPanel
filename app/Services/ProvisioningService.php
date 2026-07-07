@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ClientService;
+use App\Models\Product;
 
 class ProvisioningService
 {
@@ -29,5 +30,10 @@ class ProvisioningService
     public function terminateAccount(ClientService $service): bool
     {
         return (bool) $this->whmProvisioning->terminateAccount($service);
+    }
+
+    public function changePackage(ClientService $service, Product $product): bool
+    {
+        return (bool) $this->whmProvisioning->changePackage($service, $product);
     }
 }

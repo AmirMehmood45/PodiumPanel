@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\ModuleActionService;
 use App\Services\ProvisioningService;
 use Illuminate\Http\Request;
 
@@ -23,14 +24,19 @@ class CancellationController extends Controller
 
         // Terminate the service via provisioning
         $provisioning = app(ProvisioningService::class);
+        $moduleActions = app(ModuleActionService::class);
 
         if (!$provisioning->terminateAccount($service)) {
+            $moduleActions->recordFailure($service, 'terminate', 'Provisioning termination returned false', $request->user(), 'admin-cancellation', [
+                'cancellation_id' => $cancellation->id,
+            ]);
             return redirect()->back()->with('error', 'Provisioning termination failed. Cancellation request was not completed.');
         }
 
         // Update cancellation and service status
         $cancellation->update(['status' => 'completed']);
         $service->update(['status' => 'terminated']);
+        $moduleActions->markCompleted($service, 'terminate');
 
         \App\Models\ActivityLog::create([
             'user_id' => $request->user()->id,

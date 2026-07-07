@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Server;
 use App\Models\ClientService;
+use App\Models\Product;
 use App\Support\WhmTls;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Crypt;
@@ -116,6 +117,25 @@ class WhmProvisioningService
         return false;
     }
 
+    public function changePackage(ClientService $service, Product $product)
+    {
+        if (!$service->server || !$service->username) return false;
+
+        $package = $product->whm_package ?? $product->name;
+
+        $response = $this->callWhmApi($service->server, 'changepackage', [
+            'user' => $service->username,
+            'pkg' => $package,
+        ]);
+
+        if (($response['metadata']['result'] ?? 0) === 1) {
+            return true;
+        }
+
+        Log::error('WHM API Error (changepackage): ' . ($response['metadata']['reason'] ?? 'Unknown error'));
+        return false;
+    }
+
     /**
      * Whitelist an IP address in cPHulk
      */
@@ -146,7 +166,9 @@ class WhmProvisioningService
 
         if (isset($response['data']['records'])) {
             foreach ($response['data']['records'] as $record) {
-                if ($record['IP'] === $ip || $record['ip'] === $ip) {
+                $recordIp = $record['IP'] ?? $record['ip'] ?? null;
+
+                if ($recordIp === $ip) {
                     return true;
                 }
             }

@@ -24,8 +24,9 @@
             <p class="text-slate-500 mb-6">Share this link with your network. When someone signs up and makes a purchase, you'll earn a 10% commission credited directly to your account balance.</p>
             
             <div class="flex items-center gap-4">
+                <label for="referralLinkInput" class="sr-only">Referral link</label>
                 <input type="text" readonly value="{{ $referralLink }}" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-mono text-sm focus:outline-none" id="referralLinkInput">
-                <button onclick="copyReferralLink()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl shadow-sm transition-colors whitespace-nowrap">
+                <button type="button" data-copy-target="#referralLinkInput" data-copy-success-target="#copySuccess" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl shadow-sm transition-colors whitespace-nowrap">
                     Copy Link
                 </button>
             </div>
@@ -60,21 +61,4 @@
             </table>
         </div>
     </div>
-
-    @push('scripts')
-    <script>
-        function copyReferralLink() {
-            var copyText = document.getElementById("referralLinkInput");
-            copyText.select();
-            copyText.setSelectionRange(0, 99999); /* For mobile devices */
-            navigator.clipboard.writeText(copyText.value);
-            
-            var successMsg = document.getElementById("copySuccess");
-            successMsg.classList.remove("hidden");
-            setTimeout(function() {
-                successMsg.classList.add("hidden");
-            }, 3000);
-        }
-    </script>
-    @endpush
 </x-app-layout>

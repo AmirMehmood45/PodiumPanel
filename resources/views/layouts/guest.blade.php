@@ -5,7 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        @php
+            $companyName = \App\Models\Setting::getValue('company_name', config('app.name', 'WHMCS Enterprise'));
+            $companyLogo = \App\Models\Setting::getValue('company_logo');
+        @endphp
+
+        <title>{{ $companyName }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -44,20 +49,16 @@
             <div class="absolute -bottom-[20%] left-[20%] w-[60%] h-[50%] bg-blue-500/10 blur-[120px] rounded-full mix-blend-multiply"></div>
         </div>
 
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0">
+        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0" data-brand-shell>
             <div class="mb-8 transform transition-all hover:scale-105 duration-500">
                 <a href="/" class="flex items-center space-x-3 group">
-                    @php
-                        $companyLogo = \App\Models\Setting::getValue('company_logo');
-                        $companyName = \App\Models\Setting::getValue('company_name', 'WHMCS Enterprise');
-                    @endphp
                     @if($companyLogo)
                         <img src="{{ filter_var($companyLogo, FILTER_VALIDATE_URL) ? $companyLogo : asset('storage/' . $companyLogo) }}" alt="{{ $companyName }}" class="h-24 max-w-full object-contain">
                     @else
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:shadow-indigo-500/50 transition-all">
+                        <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg transition-all" style="background: linear-gradient(135deg, var(--color-brand-500, #4f46e5), var(--color-brand-700, #3730a3)); box-shadow: 0 18px 28px color-mix(in srgb, var(--color-brand-500, #4f46e5) 28%, transparent);">
                             <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                         </div>
-                        <span class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 tracking-tight">{{ $companyName }}</span>
+                        <span class="text-3xl font-black tracking-tight" style="color: var(--color-brand-700, #3730a3);">{{ $companyName }}</span>
                     @endif
                 </a>
             </div>

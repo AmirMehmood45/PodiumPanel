@@ -77,14 +77,14 @@
 
                         @if($product->require_domain)
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Domain Name Required</label>
-                            <input type="text" name="domain" placeholder="example.com" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
+                            <label for="domain-{{ $product->id }}" class="block text-xs font-bold text-slate-700 mb-1">Domain Name Required</label>
+                            <input id="domain-{{ $product->id }}" type="text" name="domain" placeholder="example.com" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
                         </div>
                         @endif
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Billing Cycle</label>
-                            <select name="billing_cycle" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm font-medium" required>
+                            <label for="billing-cycle-{{ $product->id }}" class="block text-xs font-bold text-slate-700 mb-1">Billing Cycle</label>
+                            <select id="billing-cycle-{{ $product->id }}" name="billing_cycle" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm font-medium" required>
                                 @if($product->pricing_type === 'free')
                                     <option value="free">Free Account</option>
                                 @elseif($product->pricing_type === 'one-time')
@@ -100,10 +100,48 @@
                             </select>
                         </div>
 
+                        @if($product->addons->isNotEmpty())
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold text-slate-700">Available Addons</div>
+                            @foreach($product->addons as $addon)
+                                <label class="flex items-start gap-3 text-sm text-slate-700">
+                                    <input type="checkbox" name="addons[]" value="{{ $addon->id }}" class="mt-1 rounded text-indigo-600">
+                                    <span>
+                                        <span class="font-semibold">{{ $addon->name }}</span>
+                                        <span class="block text-xs text-slate-500">
+                                            {{ \App\Helpers\CurrencyHelper::format($addon->pricing_monthly) }}/mo or {{ \App\Helpers\CurrencyHelper::format($addon->pricing_annually) }}/yr
+                                            @if((float) $addon->setup_fee > 0)
+                                                + {{ \App\Helpers\CurrencyHelper::format($addon->setup_fee) }} setup
+                                            @endif
+                                        </span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @endif
+
+                        @foreach($product->configurableOptionGroups as $group)
+                            @foreach($group->options as $option)
+                                <div>
+                                    <label for="configurable-option-{{ $product->id }}-{{ $option->id }}" class="block text-xs font-bold text-slate-700 mb-1">{{ $option->name }}</label>
+                                    <select id="configurable-option-{{ $product->id }}-{{ $option->id }}" name="configurable_options[{{ $option->id }}]" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm font-medium">
+                                        @foreach($option->values as $value)
+                                            <option value="{{ $value->id }}">
+                                                {{ $value->name }}
+                                                @if((float) $value->pricing_monthly > 0 || (float) $value->pricing_annually > 0)
+                                                    (+{{ \App\Helpers\CurrencyHelper::format($value->pricing_monthly) }}/mo, {{ \App\Helpers\CurrencyHelper::format($value->pricing_annually) }}/yr)
+                                                @endif
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endforeach
+                        @endforeach
+
                         @if($product->pricing_type !== 'free')
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Coupon Code</label>
-                            <input type="text" name="coupon_code" value="{{ old('coupon_code') }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm uppercase" autocomplete="off">
+                            <label for="coupon-code-{{ $product->id }}" class="block text-xs font-bold text-slate-700 mb-1">Coupon Code</label>
+                            <input id="coupon-code-{{ $product->id }}" type="text" name="coupon_code" value="{{ old('coupon_code') }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm uppercase" autocomplete="off">
                         </div>
                         @endif
 

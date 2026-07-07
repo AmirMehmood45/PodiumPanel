@@ -10,6 +10,8 @@ class Invoice extends Model implements Auditable
 {
     use HasFactory, \OwenIt\Auditing\Auditable;
 
+    private const SETTLED_TRANSACTION_STATUSES = ['completed', 'success'];
+
     protected $guarded = [];
 
     protected static function booted(): void
@@ -38,6 +40,16 @@ class Invoice extends Model implements Auditable
         return $this->hasMany(Transaction::class);
     }
 
+    public function adjustments()
+    {
+        return $this->hasMany(InvoiceAdjustment::class)->latest();
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -52,6 +64,42 @@ class Invoice extends Model implements Auditable
         }
 
         return $this->update($attributes);
+    }
+
+    public function paidAmount(): float
+    {
+        $transactions = $this->relationLoaded('transactions')
+            ? $this->transactions
+            : $this->transactions()->whereIn('status', self::SETTLED_TRANSACTION_STATUSES)->get();
+
+        return round((float) $transactions
+            ->whereIn('status', self::SETTLED_TRANSACTION_STATUSES)
+            ->sum('amount'), 2);
+    }
+
+    public function balanceDue(): float
+    {
+        return round(max(0, (float) $this->total - $this->paidAmount()), 2);
+    }
+
+    public function hasPartialPayment(): bool
+    {
+        return $this->paidAmount() > 0 && $this->balanceDue() > 0;
+    }
+
+    public function isFullySettled(): bool
+    {
+        return $this->balanceDue() <= 0;
+    }
+
+    public function getPaidAmountAttribute(): float
+    {
+        return $this->paidAmount();
+    }
+
+    public function getBalanceDueAttribute(): float
+    {
+        return $this->balanceDue();
     }
 
     public function markUnpaid(): bool

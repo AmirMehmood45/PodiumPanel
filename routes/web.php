@@ -52,8 +52,12 @@ Route::get('/guest/invoices/{invoice}', function (\App\Models\Invoice $invoice) 
 })->name('client.invoices.guest')->middleware('signed');
 
 Route::match(['get', 'post'], '/payment/invoices/{invoice}/{gateway}/callback', [\App\Http\Controllers\Client\PaymentController::class, 'callback'])
-    ->whereIn('gateway', ['stripe', 'paypal', 'easypaisa', 'jazzcash'])
+    ->whereIn('gateway', ['stripe', 'paypal', 'jazzcash'])
     ->name('client.invoices.callback');
+
+Route::post('/payment/webhooks/{gateway}', \App\Http\Controllers\Client\PaymentWebhookController::class)
+    ->whereIn('gateway', ['stripe', 'paypal', 'jazzcash'])
+    ->name('payment.webhooks');
 
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -68,6 +72,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
             Route::get('/services/create', [\App\Http\Controllers\Client\ServiceController::class, 'create'])->name('services.create');
             Route::post('/services', [\App\Http\Controllers\Client\ServiceController::class, 'order'])->name('services.store');
             Route::get('/services/{id}', [\App\Http\Controllers\Client\ServiceController::class, 'show'])->name('services.show');
+            Route::post('/services/{id}/package-change', [\App\Http\Controllers\Client\ServiceController::class, 'requestPackageChange'])->name('services.package-change');
             Route::get('/services/{id}/sso/{app?}', [\App\Http\Controllers\Client\ServiceController::class, 'sso'])->name('services.sso');
             Route::post('/services/{id}/uptime', [\App\Http\Controllers\Client\ServiceController::class, 'addMonitor'])->name('services.uptime.store');
             Route::delete('/services/{id}/uptime/{monitorId}', [\App\Http\Controllers\Client\ServiceController::class, 'deleteMonitor'])->name('services.uptime.destroy');
@@ -76,9 +81,13 @@ Route::middleware(['auth', '2fa'])->group(function () {
             Route::get('/services/{id}/cphulk', [\App\Http\Controllers\Client\ServiceController::class, 'cphulk'])->name('services.cphulk');
             Route::post('/services/{id}/cphulk', [\App\Http\Controllers\Client\ServiceController::class, 'cphulkAction'])->name('services.cphulk.action');
             Route::get('/cphulk', [\App\Http\Controllers\Client\ServiceController::class, 'cphulkOverview'])->name('cphulk.overview');
+            Route::get('/orders', [\App\Http\Controllers\Client\OrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{order}', [\App\Http\Controllers\Client\OrderController::class, 'show'])->name('orders.show');
             
             // Domains
             Route::get('/domains/search', [\App\Http\Controllers\Client\DomainController::class, 'search'])->name('domains.search');
+            Route::get('/domains/transfer', [\App\Http\Controllers\Client\DomainController::class, 'createTransfer'])->name('domains.transfer.create');
+            Route::post('/domains/transfer', [\App\Http\Controllers\Client\DomainController::class, 'transfer'])->name('domains.transfer.process');
             Route::resource('domains', \App\Http\Controllers\Client\DomainController::class)->only(['index', 'store', 'show']);
             Route::get('/domains/{domain}/dns', [\App\Http\Controllers\Client\DomainController::class, 'manageDns'])->name('domains.dns');
             Route::put('/domains/{domain}/dns', [\App\Http\Controllers\Client\DomainController::class, 'updateDns'])->name('domains.dns.update');
@@ -133,9 +142,9 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::get('/knowledgebase/{slug}', [\App\Http\Controllers\KnowledgebaseArticleController::class, 'show'])->name('knowledgebase.show');
 
         // API Tokens
-        Route::get('/api-tokens', [\App\Http\Controllers\Client\ApiTokenController::class, 'index'])->name('client.api-tokens.index');
-        Route::post('/api-tokens', [\App\Http\Controllers\Client\ApiTokenController::class, 'store'])->name('client.api-tokens.store');
-        Route::delete('/api-tokens/{tokenId}', [\App\Http\Controllers\Client\ApiTokenController::class, 'destroy'])->name('client.api-tokens.destroy');
+        Route::get('/api-tokens', [\App\Http\Controllers\Client\ApiTokenController::class, 'index'])->name('api-tokens.index');
+        Route::post('/api-tokens', [\App\Http\Controllers\Client\ApiTokenController::class, 'store'])->name('api-tokens.store');
+        Route::delete('/api-tokens/{tokenId}', [\App\Http\Controllers\Client\ApiTokenController::class, 'destroy'])->name('api-tokens.destroy');
     });
     
     // Admin Area Web Routes
@@ -147,11 +156,11 @@ Route::middleware(['auth', '2fa'])->group(function () {
                     'active_clients' => \App\Models\User::role('client')->count(),
                     'active_services' => \App\Models\ClientService::where('status', 'active')->count(),
                     'total_servers' => \App\Models\Server::count(),
-                    'pending_orders' => \App\Models\ClientService::where('status', 'pending')->count(),
+                    'pending_services' => \App\Models\ClientService::where('status', 'pending')->count(),
                     'overdue_invoices' => \App\Models\Invoice::where('status', 'unpaid')->where('due_date', '<', now())->count(),
                     'open_tickets' => \App\Models\Ticket::whereIn('status', ['open', 'customer-reply'])->count(),
                     'pending_cancellations' => \App\Models\Cancellation::where('status', 'pending')->count(),
-                    'pending_module_actions' => 0,
+                    'pending_module_actions' => \App\Models\ModuleAction::whereIn('status', ['failed', 'processing'])->count(),
                 ];
                 
                 if (auth()->user()->can('view revenue')) {
@@ -200,70 +209,119 @@ Route::middleware(['auth', '2fa'])->group(function () {
             return view('admin.dashboard.index', compact('stats', 'recent_tickets', 'revenueData', 'recent_activities'));
         })->name('dashboard');
 
-        Route::post('servers/{server}/sync-accounts', [\App\Http\Controllers\Admin\ServerController::class, 'syncAccounts'])->name('servers.sync-accounts');
-        Route::get('servers/{server}/cphulk', [\App\Http\Controllers\Admin\ServerController::class, 'cphulk'])->name('servers.cphulk');
-        Route::post('servers/{server}/cphulk', [\App\Http\Controllers\Admin\ServerController::class, 'cphulkAction'])->name('servers.cphulk.action');
-        Route::resource('servers', \App\Http\Controllers\Admin\ServerController::class)->except(['show']);
+        Route::middleware('permission:manage_servers')->group(function () {
+            Route::post('servers/{server}/sync-accounts', [\App\Http\Controllers\Admin\ServerController::class, 'syncAccounts'])->name('servers.sync-accounts');
+            Route::get('servers/{server}/cphulk', [\App\Http\Controllers\Admin\ServerController::class, 'cphulk'])->name('servers.cphulk');
+            Route::post('servers/{server}/cphulk', [\App\Http\Controllers\Admin\ServerController::class, 'cphulkAction'])->name('servers.cphulk.action');
+            Route::resource('servers', \App\Http\Controllers\Admin\ServerController::class)->except(['show']);
+        });
         
-        Route::post('/clients/bulk', [\App\Http\Controllers\Admin\ClientController::class, 'bulk'])->name('clients.bulk');
-        Route::get('/clients/export', [\App\Http\Controllers\Admin\ClientController::class, 'export'])->name('clients.export');
-        Route::get('/clients/{client}/cphulk', [\App\Http\Controllers\Admin\ClientController::class, 'cphulk'])->name('clients.cphulk');
-        Route::post('/clients/{client}/cphulk', [\App\Http\Controllers\Admin\ClientController::class, 'cphulkAction'])->name('clients.cphulk.action');
-        Route::resource('clients', \App\Http\Controllers\Admin\ClientController::class)->only(['index', 'show']);
+        Route::middleware('permission:manage_clients')->group(function () {
+            Route::post('/clients/bulk', [\App\Http\Controllers\Admin\ClientController::class, 'bulk'])->name('clients.bulk');
+            Route::get('/clients/export', [\App\Http\Controllers\Admin\ClientController::class, 'export'])->name('clients.export');
+            Route::get('/clients/{client}/cphulk', [\App\Http\Controllers\Admin\ClientController::class, 'cphulk'])->name('clients.cphulk');
+            Route::post('/clients/{client}/cphulk', [\App\Http\Controllers\Admin\ClientController::class, 'cphulkAction'])->name('clients.cphulk.action');
+            Route::resource('clients', \App\Http\Controllers\Admin\ClientController::class)->only(['create', 'store', 'edit', 'update']);
+            Route::delete('/clients/{client}', [\App\Http\Controllers\Admin\ClientController::class, 'destroy'])->name('clients.destroy');
+        });
+        Route::resource('clients', \App\Http\Controllers\Admin\ClientController::class)->only(['index', 'show'])->middleware('permission:view_clients');
 
-        Route::resource('domains', \App\Http\Controllers\Admin\DomainController::class);
-        Route::post('domains/{domain}/sync', [\App\Http\Controllers\Admin\DomainController::class, 'sync'])->name('domains.sync');
-        Route::post('domains/{domain}/epp', [\App\Http\Controllers\Admin\DomainController::class, 'getEpp'])->name('domains.epp');
-        Route::post('domains/{domain}/renew', [\App\Http\Controllers\Admin\DomainController::class, 'renew'])->name('domains.renew');
-        Route::put('domains/{domain}/nameservers', [\App\Http\Controllers\Admin\DomainController::class, 'updateNameservers'])->name('domains.nameservers.update');
-        Route::put('domains/{domain}/dns-records', [\App\Http\Controllers\Admin\DomainController::class, 'updateDnsRecords'])->name('domains.dns.records.update');
-        Route::put('domains/{domain}/lock', [\App\Http\Controllers\Admin\DomainController::class, 'toggleLock'])->name('domains.lock.toggle');
-        Route::put('domains/{domain}/privacy', [\App\Http\Controllers\Admin\DomainController::class, 'togglePrivacy'])->name('domains.privacy.toggle');
-        Route::put('domains/{domain}/premium-dns', [\App\Http\Controllers\Admin\DomainController::class, 'togglePremiumDns'])->name('domains.premium_dns.toggle');
-        Route::put('domains/{domain}/contacts', [\App\Http\Controllers\Admin\DomainController::class, 'updateContacts'])->name('domains.contacts.update');
-        Route::put('domains/{domain}/email-forwarding', [\App\Http\Controllers\Admin\DomainController::class, 'updateEmailForwarding'])->name('domains.email-forwarding.update');
-        Route::post('domains/{domain}/nameservers/register', [\App\Http\Controllers\Admin\DomainController::class, 'registerNameserver'])->name('domains.nameservers.register');
-        Route::put('domains/{domain}/nameservers/update', [\App\Http\Controllers\Admin\DomainController::class, 'updateRegisteredNameserver'])->name('domains.nameservers.registered.update');
-        Route::delete('domains/{domain}/nameservers/delete', [\App\Http\Controllers\Admin\DomainController::class, 'deleteRegisteredNameserver'])->name('domains.nameservers.delete');
+        Route::middleware('permission:view_orders')->group(function () {
+            Route::get('/orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
+        });
+        Route::middleware('permission:manage_orders')->group(function () {
+            Route::post('/orders/{order}/approve', [\App\Http\Controllers\Admin\OrderController::class, 'approve'])->name('orders.approve');
+            Route::post('/orders/{order}/cancel', [\App\Http\Controllers\Admin\OrderController::class, 'cancel'])->name('orders.cancel');
+        });
 
-        Route::resource('tld-pricing', \App\Http\Controllers\Admin\TldPricingController::class)->except(['create', 'show', 'edit']);
+        Route::middleware('permission:manage_domains')->group(function () {
+            Route::get('domains/transfer', [\App\Http\Controllers\Admin\DomainController::class, 'createTransfer'])->name('domains.transfer.create');
+            Route::post('domains/transfer', [\App\Http\Controllers\Admin\DomainController::class, 'processTransfer'])->name('domains.transfer.process');
+            Route::resource('domains', \App\Http\Controllers\Admin\DomainController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+            Route::post('domains/{domain}/sync', [\App\Http\Controllers\Admin\DomainController::class, 'sync'])->name('domains.sync');
+            Route::post('domains/{domain}/epp', [\App\Http\Controllers\Admin\DomainController::class, 'getEpp'])->name('domains.epp');
+            Route::post('domains/{domain}/renew', [\App\Http\Controllers\Admin\DomainController::class, 'renew'])->name('domains.renew');
+            Route::put('domains/{domain}/nameservers', [\App\Http\Controllers\Admin\DomainController::class, 'updateNameservers'])->name('domains.nameservers.update');
+            Route::put('domains/{domain}/dns-records', [\App\Http\Controllers\Admin\DomainController::class, 'updateDnsRecords'])->name('domains.dns.records.update');
+            Route::put('domains/{domain}/lock', [\App\Http\Controllers\Admin\DomainController::class, 'toggleLock'])->name('domains.lock.toggle');
+            Route::put('domains/{domain}/privacy', [\App\Http\Controllers\Admin\DomainController::class, 'togglePrivacy'])->name('domains.privacy.toggle');
+            Route::put('domains/{domain}/premium-dns', [\App\Http\Controllers\Admin\DomainController::class, 'togglePremiumDns'])->name('domains.premium_dns.toggle');
+            Route::put('domains/{domain}/contacts', [\App\Http\Controllers\Admin\DomainController::class, 'updateContacts'])->name('domains.contacts.update');
+            Route::put('domains/{domain}/email-forwarding', [\App\Http\Controllers\Admin\DomainController::class, 'updateEmailForwarding'])->name('domains.email-forwarding.update');
+            Route::post('domains/{domain}/nameservers/register', [\App\Http\Controllers\Admin\DomainController::class, 'registerNameserver'])->name('domains.nameservers.register');
+            Route::put('domains/{domain}/nameservers/update', [\App\Http\Controllers\Admin\DomainController::class, 'updateRegisteredNameserver'])->name('domains.nameservers.registered.update');
+            Route::delete('domains/{domain}/nameservers/delete', [\App\Http\Controllers\Admin\DomainController::class, 'deleteRegisteredNameserver'])->name('domains.nameservers.delete');
+        });
+        Route::resource('domains', \App\Http\Controllers\Admin\DomainController::class)->only(['index', 'show'])->middleware('permission:view_domains');
 
-        Route::post('/services/{id}/provision', [\App\Http\Controllers\Admin\ClientServiceController::class, 'provision'])->name('services.provision');
-        Route::post('/services/{id}/suspend', [\App\Http\Controllers\Admin\ClientServiceController::class, 'suspend'])->name('services.suspend');
-        Route::post('/services/{id}/unsuspend', [\App\Http\Controllers\Admin\ClientServiceController::class, 'unsuspend'])->name('services.unsuspend');
-        Route::post('/services/{id}/terminate', [\App\Http\Controllers\Admin\ClientServiceController::class, 'terminate'])->name('services.terminate');
+        Route::resource('tld-pricing', \App\Http\Controllers\Admin\TldPricingController::class)->except(['create', 'show', 'edit'])->middleware('permission:manage_domains');
 
-        Route::get('/cancellations', [\App\Http\Controllers\Admin\CancellationController::class, 'index'])->name('cancellations.index');
-        Route::delete('/cancellations/{id}', [\App\Http\Controllers\Admin\CancellationController::class, 'destroy'])->name('cancellations.destroy');
-        Route::delete('/cancellations/{id}/request', [\App\Http\Controllers\Admin\CancellationController::class, 'deleteRequest'])->name('cancellations.delete_request');
+        Route::resource('product-addons', \App\Http\Controllers\Admin\ProductAddonController::class)->only(['index', 'store', 'update', 'destroy'])->middleware('permission:manage_products');
+        Route::resource('configurable-option-groups', \App\Http\Controllers\Admin\ConfigurableOptionGroupController::class)->only(['index', 'store', 'update', 'destroy'])->middleware('permission:manage_products');
+        Route::middleware('permission:manage_services')->group(function () {
+            Route::post('/services/{id}/provision', [\App\Http\Controllers\Admin\ClientServiceController::class, 'provision'])->name('services.provision');
+            Route::post('/services/{id}/suspend', [\App\Http\Controllers\Admin\ClientServiceController::class, 'suspend'])->name('services.suspend');
+            Route::post('/services/{id}/unsuspend', [\App\Http\Controllers\Admin\ClientServiceController::class, 'unsuspend'])->name('services.unsuspend');
+            Route::post('/services/{id}/terminate', [\App\Http\Controllers\Admin\ClientServiceController::class, 'terminate'])->name('services.terminate');
+            Route::post('/module-actions/{moduleAction}/retry', [\App\Http\Controllers\Admin\ModuleActionController::class, 'retry'])->name('module-actions.retry');
+        });
 
-        Route::get('/services/{id}', [\App\Http\Controllers\Admin\ClientServiceController::class, 'show'])->name('services.show');
-        Route::get('/services/{id}/sso/{app?}', [\App\Http\Controllers\Admin\ClientServiceController::class, 'sso'])->name('services.sso');
+        Route::get('/cancellations', [\App\Http\Controllers\Admin\CancellationController::class, 'index'])->name('cancellations.index')->middleware('permission:view_services');
+        Route::middleware('permission:manage_services')->group(function () {
+            Route::delete('/cancellations/{id}', [\App\Http\Controllers\Admin\CancellationController::class, 'destroy'])->name('cancellations.destroy');
+            Route::delete('/cancellations/{id}/request', [\App\Http\Controllers\Admin\CancellationController::class, 'deleteRequest'])->name('cancellations.delete_request');
+        });
 
-        Route::post('/tickets/bulk', [\App\Http\Controllers\Admin\TicketController::class, 'bulk'])->name('tickets.bulk');
-        Route::get('/tickets/export', [\App\Http\Controllers\Admin\TicketController::class, 'export'])->name('tickets.export');
-        Route::post('/tickets/{ticket}/reply', [\App\Http\Controllers\Admin\TicketController::class, 'reply'])->name('tickets.reply');
-        Route::post('/tickets/{ticket}/ai/summarize', [\App\Http\Controllers\Admin\TicketController::class, 'aiSummarize'])->name('tickets.ai.summarize');
-        Route::post('/tickets/{ticket}/ai/draft', [\App\Http\Controllers\Admin\TicketController::class, 'aiDraft'])->name('tickets.ai.draft');
-        Route::patch('/tickets/{ticket}/status', [\App\Http\Controllers\Admin\TicketController::class, 'updateStatus'])->name('tickets.updateStatus');
-        Route::resource('tickets', \App\Http\Controllers\Admin\TicketController::class)->only(['index', 'show']);
+        Route::middleware('permission:view_services')->group(function () {
+            Route::get('/services/{id}', [\App\Http\Controllers\Admin\ClientServiceController::class, 'show'])->name('services.show');
+            Route::get('/services/{id}/sso/{app?}', [\App\Http\Controllers\Admin\ClientServiceController::class, 'sso'])->name('services.sso');
+        });
 
-        Route::get('/invoices/export', [\App\Http\Controllers\Admin\InvoiceController::class, 'export'])->name('invoices.export');
-        Route::post('/invoices/bulk', [\App\Http\Controllers\Admin\InvoiceController::class, 'bulk'])->name('invoices.bulk');
-        Route::get('/invoices/{invoice}/pdf', [\App\Http\Controllers\Admin\InvoiceController::class, 'pdf'])->name('invoices.pdf');
-        Route::post('/invoices/{invoice}/share', [\App\Http\Controllers\Admin\InvoiceController::class, 'share'])->name('invoices.share');
-        Route::resource('invoices', \App\Http\Controllers\Admin\InvoiceController::class)->only(['index', 'show', 'update']);
+        Route::middleware('permission:view_tickets')->group(function () {
+            Route::get('/tickets/export', [\App\Http\Controllers\Admin\TicketController::class, 'export'])->name('tickets.export');
+            Route::post('/tickets/{ticket}/ai/summarize', [\App\Http\Controllers\Admin\TicketController::class, 'aiSummarize'])->name('tickets.ai.summarize');
+            Route::resource('tickets', \App\Http\Controllers\Admin\TicketController::class)->only(['index', 'show']);
+        });
+        Route::middleware('permission:reply_tickets')->group(function () {
+            Route::post('/tickets/{ticket}/reply', [\App\Http\Controllers\Admin\TicketController::class, 'reply'])->name('tickets.reply');
+            Route::post('/tickets/{ticket}/ai/draft', [\App\Http\Controllers\Admin\TicketController::class, 'aiDraft'])->name('tickets.ai.draft');
+        });
+        Route::middleware('permission:manage_tickets')->group(function () {
+            Route::post('/tickets/bulk', [\App\Http\Controllers\Admin\TicketController::class, 'bulk'])->name('tickets.bulk');
+            Route::patch('/tickets/{ticket}/status', [\App\Http\Controllers\Admin\TicketController::class, 'updateStatus'])->name('tickets.updateStatus');
+            Route::patch('/tickets/{ticket}/workflow', [\App\Http\Controllers\Admin\TicketController::class, 'updateWorkflow'])->name('tickets.workflow.update');
+            Route::post('/tickets/{ticket}/escalate', [\App\Http\Controllers\Admin\TicketController::class, 'escalate'])->name('tickets.escalate');
+        });
+
+        Route::middleware('permission:view_invoices')->group(function () {
+            Route::get('/invoices/export', [\App\Http\Controllers\Admin\InvoiceController::class, 'export'])->name('invoices.export');
+            Route::get('/invoices/{invoice}/pdf', [\App\Http\Controllers\Admin\InvoiceController::class, 'pdf'])->name('invoices.pdf');
+            Route::resource('invoices', \App\Http\Controllers\Admin\InvoiceController::class)->only(['index', 'show']);
+        });
+        Route::middleware('permission:manage_invoices')->group(function () {
+            Route::post('/invoices/bulk', [\App\Http\Controllers\Admin\InvoiceController::class, 'bulk'])->name('invoices.bulk');
+            Route::post('/invoices/{invoice}/share', [\App\Http\Controllers\Admin\InvoiceController::class, 'share'])->name('invoices.share');
+            Route::post('/invoices/{invoice}/payments', [\App\Http\Controllers\Admin\InvoiceController::class, 'recordPayment'])->name('invoices.payments.store');
+            Route::post('/invoices/{invoice}/payments/{transaction}/reconcile', [\App\Http\Controllers\Admin\InvoiceController::class, 'reconcilePayment'])->name('invoices.payments.reconcile');
+            Route::post('/invoices/{invoice}/adjustments', [\App\Http\Controllers\Admin\InvoiceController::class, 'recordAdjustment'])->name('invoices.adjustments.store');
+            Route::post('/invoices/{invoice}/void', [\App\Http\Controllers\Admin\InvoiceController::class, 'void'])->name('invoices.void');
+            Route::post('/invoices/{invoice}/credit-notes', [\App\Http\Controllers\Admin\InvoiceController::class, 'recordCreditNote'])->name('invoices.credit-notes.store');
+            Route::resource('invoices', \App\Http\Controllers\Admin\InvoiceController::class)->only(['update']);
+        });
         
-        Route::resource('products', \App\Http\Controllers\Admin\ProductController::class)->except(['show']);
+        Route::resource('products', \App\Http\Controllers\Admin\ProductController::class)->except(['show'])->middleware('permission:manage_products');
         
-        Route::resource('knowledgebase', \App\Http\Controllers\Admin\KnowledgebaseController::class)->except(['show']);
+        Route::resource('knowledgebase', \App\Http\Controllers\Admin\KnowledgebaseController::class)->except(['show'])->middleware('permission:manage_products');
         
-        Route::get('domains/transfer', [\App\Http\Controllers\Admin\DomainController::class, 'createTransfer'])->name('domains.transfer.create');
-        Route::post('domains/transfer', [\App\Http\Controllers\Admin\DomainController::class, 'processTransfer'])->name('domains.transfer.process');
-
         Route::middleware(['can:manage settings'])->group(function () {
             Route::get('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings');
             Route::post('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+
+            Route::get('/module-marketplace', [\App\Http\Controllers\Admin\ModuleMarketplaceController::class, 'index'])->name('module-marketplace.index');
+            Route::post('/module-marketplace/install', [\App\Http\Controllers\Admin\ModuleMarketplaceController::class, 'install'])->name('module-marketplace.install');
+            Route::post('/module-marketplace/{module}/enable', [\App\Http\Controllers\Admin\ModuleMarketplaceController::class, 'enable'])->name('module-marketplace.enable');
+            Route::post('/module-marketplace/{module}/disable', [\App\Http\Controllers\Admin\ModuleMarketplaceController::class, 'disable'])->name('module-marketplace.disable');
 
             Route::get('/email-templates', [\App\Http\Controllers\EmailTemplateController::class, 'index'])->name('email_templates.index');
             Route::get('/email-templates/{email_template}/edit', [\App\Http\Controllers\EmailTemplateController::class, 'edit'])->name('email_templates.edit');
@@ -274,10 +332,16 @@ Route::middleware(['auth', '2fa'])->group(function () {
             Route::delete('/ip-access/{ip_access}', [\App\Http\Controllers\IpAccessController::class, 'destroy'])->name('ip_access.destroy');
         });
 
-        Route::get('/audits', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audits.index');
-        Route::get('/audits/{audit}', [\App\Http\Controllers\Admin\AuditLogController::class, 'show'])->name('audits.show');
+        Route::middleware('permission:view_reports')->group(function () {
+            Route::get('/audits', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audits.index');
+            Route::get('/audits/{audit}', [\App\Http\Controllers\Admin\AuditLogController::class, 'show'])->name('audits.show');
+        });
         
-        Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::middleware('permission:view_reports')->group(function () {
+            Route::post('/reports/settlements/import', [\App\Http\Controllers\Admin\ReportController::class, 'importSettlement'])->name('reports.settlements.import');
+            Route::get('/reports/export', [\App\Http\Controllers\Admin\ReportController::class, 'export'])->name('reports.export');
+            Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+        });
     });
 });
 

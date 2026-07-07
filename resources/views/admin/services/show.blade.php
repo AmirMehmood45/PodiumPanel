@@ -61,36 +61,38 @@
                     </div>
                 </div>
 
+                @if($service->status === 'active' && $service->product->type === 'hosting')
                 <!-- Quick Shortcuts -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-                    <a href="#" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <a href="{{ route('admin.services.sso', ['id' => $service->id, 'app' => 'cpaneld']) }}" target="_blank" class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         </div>
                         <span class="font-bold text-slate-700 text-sm">Email Accounts</span>
                     </a>
                     
-                    <a href="#" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <a href="{{ route('admin.services.sso', ['id' => $service->id, 'app' => 'cpaneld']) }}" target="_blank" class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-emerald-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
                         </div>
                         <span class="font-bold text-slate-700 text-sm">MySQL Databases</span>
                     </a>
 
-                    <a href="#" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                    <a href="{{ $linkedDomain ? route('admin.domains.show', $linkedDomain) : route('admin.services.sso', ['id' => $service->id, 'app' => 'cpaneld']) }}" @if(!$linkedDomain) target="_blank" @endif class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-amber-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
                         </div>
                         <span class="font-bold text-slate-700 text-sm">DNS Management</span>
                     </a>
 
-                    <a href="#" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                    <a href="{{ route('admin.clients.cphulk', $service->user->id) }}" class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-rose-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                         </div>
-                        <span class="font-bold text-slate-700 text-sm">Security & SSL</span>
+                        <span class="font-bold text-slate-700 text-sm">IP Security</span>
                     </a>
                 </div>
+                @endif
 
                 <!-- Admin Service Actions -->
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 mt-8">
@@ -108,12 +110,53 @@
                             @csrf
                             <button type="submit" @disabled($service->status !== 'suspended') class="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded-lg shadow-sm text-sm">Unsuspend Account</button>
                         </form>
-                        <form method="POST" action="{{ route('admin.services.terminate', $service->id) }}" onsubmit="return confirm('Terminate this hosting account?');">
+                        <form method="POST" action="{{ route('admin.services.terminate', $service->id) }}" data-confirm="Terminate this hosting account?">
                             @csrf
                             <button type="submit" @disabled(! in_array($service->status, ['active', 'suspended'], true)) class="bg-rose-600 hover:bg-rose-500 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded-lg shadow-sm text-sm">Terminate Account</button>
                         </form>
                     </div>
                 </div>
+
+                @php
+                    $attentionActions = $service->moduleActions
+                        ->whereIn('status', ['failed', 'processing'])
+                        ->sortByDesc('updated_at');
+                @endphp
+
+                @if($attentionActions->isNotEmpty())
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl shadow-sm p-8 mt-8">
+                    <h3 class="text-lg font-bold text-amber-950 mb-4">Module Actions Need Attention</h3>
+                    <div class="overflow-hidden rounded-xl border border-amber-200 bg-white">
+                        <table class="min-w-full divide-y divide-amber-100">
+                            <thead class="bg-amber-100/70">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-amber-900 uppercase tracking-wider">Action</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-amber-900 uppercase tracking-wider">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-amber-900 uppercase tracking-wider">Source</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-amber-900 uppercase tracking-wider">Last Error</th>
+                                    <th class="px-4 py-3 text-right text-xs font-bold text-amber-900 uppercase tracking-wider">Retry</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-amber-100">
+                                @foreach($attentionActions as $moduleAction)
+                                <tr>
+                                    <td class="px-4 py-3 text-sm font-bold text-slate-900">{{ ucfirst($moduleAction->action) }}</td>
+                                    <td class="px-4 py-3 text-sm text-slate-700">{{ ucfirst($moduleAction->status) }}</td>
+                                    <td class="px-4 py-3 text-sm text-slate-700">{{ ucfirst($moduleAction->source) }}</td>
+                                    <td class="px-4 py-3 text-sm text-slate-600">{{ $moduleAction->last_error }}</td>
+                                    <td class="px-4 py-3 text-right">
+                                        <form method="POST" action="{{ route('admin.module-actions.retry', $moduleAction) }}">
+                                            @csrf
+                                            <button type="submit" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 px-4 rounded-lg shadow-sm text-sm">Retry</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                @endif
 
                 <!-- Uptime Monitors Section -->
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 mt-8">

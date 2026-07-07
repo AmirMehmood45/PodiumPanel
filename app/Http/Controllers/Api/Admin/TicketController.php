@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Models\TicketReply;
 use App\Services\AiSupportService;
 use App\Services\NotificationService;
+use App\Services\WebhookEventService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class TicketController extends ApiController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Ticket::with('user')->orderByDesc('updated_at');
+        $query = Ticket::with(['user', 'assignedStaff'])->orderByDesc('updated_at');
 
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
@@ -36,6 +37,14 @@ class TicketController extends ApiController
             $query->where('priority', (string) $request->string('priority'));
         }
 
+        if ($request->filled('department')) {
+            $query->where('department', (string) $request->string('department'));
+        }
+
+        if ($request->filled('sla')) {
+            $query->where('sla_status', (string) $request->string('sla'));
+        }
+
         return $this->paginated($query->paginate(15));
     }
 
@@ -50,7 +59,12 @@ class TicketController extends ApiController
         ]);
     }
 
-    public function reply(Request $request, int $ticket, NotificationService $notifications): JsonResponse
+    public function reply(
+        Request $request,
+        int $ticket,
+        NotificationService $notifications,
+        WebhookEventService $webhooks,
+    ): JsonResponse
     {
         $ticket = Ticket::with('user')->findOrFail($ticket);
 
@@ -65,7 +79,12 @@ class TicketController extends ApiController
             'message' => $validated['message'],
         ]);
 
-        $ticket->update(['status' => $validated['status']]);
+        $ticket->status = $validated['status'];
+        $ticket->markStaffResponse();
+        if ($validated['status'] === 'closed') {
+            $ticket->markResolved();
+        }
+        $ticket->save();
         $ticket->refresh();
 
         $client = $ticket->user;
@@ -80,6 +99,8 @@ class TicketController extends ApiController
         if ($client->telegram_chat_id) {
             $notifications->sendTelegram($client->telegram_chat_id, $alertMessage);
         }
+
+        $webhooks->publishTicketReplied($ticket->fresh(['user']), $reply);
 
         return response()->json([
             'message' => 'Reply added and ticket status updated.',

@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Api\ApiController;
 use App\Models\Invoice;
+use App\Services\InvoiceAccountingService;
+use App\Services\PaymentRefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class InvoiceController extends ApiController
 {
@@ -93,7 +94,12 @@ class InvoiceController extends ApiController
         ], 201);
     }
 
-    public function refund(Request $request, int $invoice): JsonResponse
+    public function refund(
+        Request $request,
+        int $invoice,
+        InvoiceAccountingService $accounting,
+        PaymentRefundService $refunds,
+    ): JsonResponse
     {
         $validated = $request->validate([
             'amount' => ['nullable', 'numeric', 'gt:0'],
@@ -116,19 +122,17 @@ class InvoiceController extends ApiController
             ], 422);
         }
 
-        $invoice = DB::transaction(function () use ($invoice, $amount): Invoice {
-            $invoice->transactions()->create([
-                'gateway' => 'manual_refund',
-                'transaction_id' => 'refund_' . $invoice->id . '_' . Str::lower(Str::random(12)),
-                'amount' => -1 * $amount,
-                'currency' => $invoice->currency,
-                'status' => 'success',
-            ]);
+        $reason = $validated['reason'] ?? 'API refund';
+        $refund = $refunds->refundInvoice($invoice, $amount, $reason);
 
-            $invoice->setBillingStatus($amount >= (float) $invoice->total ? 'refunded' : 'paid');
+        if (! $refund->successful) {
+            return response()->json([
+                'message' => $refund->failureMessage ?? 'Refund could not be settled with the payment provider.',
+            ], 422);
+        }
 
-            return $invoice->fresh(['user', 'items', 'transactions']);
-        });
+        $accounting->recordCreditNote($invoice, $amount, $reason, $request->user(), $refund->refundTransactions);
+        $invoice = $invoice->fresh(['user', 'items', 'transactions', 'adjustments']);
 
         return response()->json([
             'message' => 'Invoice refunded successfully.',

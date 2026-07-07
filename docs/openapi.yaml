@@ -1,0 +1,490 @@
+openapi: 3.0.3
+info:
+  title: WHMCS API
+  version: 1.0.0
+  description: Versioned Sanctum JSON API for client and staff billing operations.
+servers:
+  - url: /api/v1
+security:
+  - sanctumBearer: []
+components:
+  securitySchemes:
+    sanctumBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+  schemas:
+    Paginated:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+        meta:
+          type: object
+          required: [current_page, last_page, per_page, total]
+          properties:
+            current_page:
+              type: integer
+            last_page:
+              type: integer
+            per_page:
+              type: integer
+            total:
+              type: integer
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+paths:
+  /client/invoices:
+    get:
+      summary: List the authenticated client's invoices.
+      responses:
+        "200":
+          description: Paginated invoice list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paginated"
+  /client/invoices/{invoice}:
+    get:
+      summary: Show one authenticated-client invoice.
+      parameters:
+        - in: path
+          name: invoice
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice detail.
+        "404":
+          description: Invoice is not owned by the authenticated client.
+  /client/invoices/{invoice}/pay:
+    post:
+      summary: Start invoice payment for an authenticated client.
+      parameters:
+        - in: path
+          name: invoice
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment started.
+        "409":
+          description: Gateway is unavailable or invoice cannot be paid.
+  /client/services:
+    get:
+      summary: List the authenticated client's services.
+      responses:
+        "200":
+          description: Paginated service list.
+  /client/services/{service}:
+    get:
+      summary: Show one authenticated-client service.
+      parameters:
+        - in: path
+          name: service
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Service detail.
+        "404":
+          description: Service is not owned by the authenticated client.
+  /client/services/order:
+    post:
+      summary: Create a client service order.
+      responses:
+        "201":
+          description: Service order accepted and invoice returned when billable.
+        "202":
+          description: Order held for manual review.
+  /client/domains:
+    get:
+      summary: List the authenticated client's domains.
+      responses:
+        "200":
+          description: Paginated domain list.
+  /client/domains/{domain}:
+    get:
+      summary: Show one authenticated-client domain.
+      parameters:
+        - in: path
+          name: domain
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Domain detail.
+        "404":
+          description: Domain is not owned by the authenticated client.
+  /client/orders:
+    get:
+      summary: List the authenticated client's orders.
+      responses:
+        "200":
+          description: Paginated order list.
+  /client/orders/{order}:
+    get:
+      summary: Show one authenticated-client order.
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order detail.
+        "404":
+          description: Order is not owned by the authenticated client.
+  /client/tickets:
+    get:
+      summary: List the authenticated client's tickets.
+      responses:
+        "200":
+          description: Paginated ticket list.
+    post:
+      summary: Create a client support ticket.
+      responses:
+        "201":
+          description: Ticket created.
+  /client/tickets/{ticket}/reply:
+    post:
+      summary: Reply to an authenticated-client ticket.
+      parameters:
+        - in: path
+          name: ticket
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reply added.
+  /admin/invoices:
+    get:
+      summary: Staff invoice index.
+      responses:
+        "200":
+          description: Paginated invoice list.
+    post:
+      summary: Staff invoice creation.
+      responses:
+        "201":
+          description: Invoice created.
+  /admin/invoices/{invoice}/refund:
+    post:
+      summary: Staff invoice refund.
+      parameters:
+        - in: path
+          name: invoice
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice refunded.
+  /admin/orders:
+    get:
+      summary: Staff order index.
+      responses:
+        "200":
+          description: Paginated order list.
+  /admin/orders/{order}:
+    get:
+      summary: Staff order detail.
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order detail.
+  /admin/orders/{order}/approve:
+    post:
+      summary: Staff order approval.
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order approved.
+        "409":
+          description: Order cannot be approved from its current status.
+  /admin/orders/{order}/cancel:
+    post:
+      summary: Staff order cancellation.
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order cancelled.
+        "409":
+          description: Order cannot be cancelled from its current status.
+  /admin/domains:
+    get:
+      summary: Staff domain index.
+      responses:
+        "200":
+          description: Paginated domain list.
+  /admin/domains/{domain}:
+    get:
+      summary: Staff domain detail.
+      parameters:
+        - in: path
+          name: domain
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Domain detail.
+  /admin/services:
+    get:
+      summary: Staff service index.
+      responses:
+        "200":
+          description: Paginated service list.
+  /admin/services/{service}:
+    get:
+      summary: Staff service detail.
+      parameters:
+        - in: path
+          name: service
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Service detail.
+  /admin/servers:
+    get:
+      summary: Staff server index.
+      responses:
+        "200":
+          description: Paginated server list with API tokens hidden.
+    post:
+      summary: Staff server creation.
+      responses:
+        "201":
+          description: Server created.
+  /admin/tickets:
+    get:
+      summary: Staff ticket index.
+      responses:
+        "200":
+          description: Paginated ticket list.
+  /admin/tickets/{ticket}/reply:
+    post:
+      summary: Staff ticket reply.
+      parameters:
+        - in: path
+          name: ticket
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reply added.
+  /admin/tickets/{ticket}/summarize:
+    post:
+      summary: Generate a staff ticket summary.
+      parameters:
+        - in: path
+          name: ticket
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Summary generated.
+  /admin/tickets/{ticket}/ai-draft:
+    post:
+      summary: Generate a staff ticket reply draft.
+      parameters:
+        - in: path
+          name: ticket
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Draft generated.
+  /admin/products:
+    get:
+      summary: Staff product index.
+      responses:
+        "200":
+          description: Paginated product list.
+    post:
+      summary: Staff product creation.
+      responses:
+        "201":
+          description: Product created.
+  /admin/webhooks:
+    get:
+      summary: List outbound webhook subscriptions.
+      responses:
+        "200":
+          description: Paginated webhook subscription list with signing secrets hidden.
+    post:
+      summary: Create an outbound webhook subscription.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, url, events]
+              properties:
+                name:
+                  type: string
+                url:
+                  type: string
+                  format: uri
+                  description: HTTPS endpoint that receives signed webhook POST requests.
+                secret:
+                  type: string
+                  description: Optional signing secret. If omitted, one is generated and returned once.
+                events:
+                  type: array
+                  items:
+                    type: string
+                    enum: [invoice.paid, order.approved, order.cancelled, ticket.created, ticket.replied, webhook.test]
+                is_active:
+                  type: boolean
+      responses:
+        "201":
+          description: Webhook subscription created.
+  /admin/webhooks/{webhook}:
+    get:
+      summary: Show a webhook subscription with recent deliveries.
+      parameters:
+        - in: path
+          name: webhook
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Webhook subscription detail.
+    put:
+      summary: Update a webhook subscription.
+      parameters:
+        - in: path
+          name: webhook
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Webhook subscription updated.
+    delete:
+      summary: Disable a webhook subscription.
+      parameters:
+        - in: path
+          name: webhook
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Webhook subscription disabled.
+  /admin/webhooks/{webhook}/test:
+    post:
+      summary: Queue a signed test delivery for a webhook subscription.
+      parameters:
+        - in: path
+          name: webhook
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Test delivery queued.
+  /admin/webhooks/{webhook}/deliveries/{delivery}/retry:
+    post:
+      summary: Retry a pending or failed webhook delivery.
+      parameters:
+        - in: path
+          name: webhook
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: delivery
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Webhook delivery retry queued.
+        "409":
+          description: Delivered webhook deliveries cannot be retried.
+  /admin/module-marketplace:
+    get:
+      summary: List signed module packages and installed modules.
+      responses:
+        "200":
+          description: Module marketplace inventory.
+  /admin/module-marketplace/install:
+    post:
+      summary: Install a signed reviewed module package in disabled state.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [package]
+              properties:
+                package:
+                  type: string
+      responses:
+        "201":
+          description: Module installed.
+        "422":
+          description: Package verification or contract validation failed.
+  /admin/module-marketplace/{module}/enable:
+    post:
+      summary: Enable an installed module after contract validation.
+      parameters:
+        - in: path
+          name: module
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Module enabled.
+        "422":
+          description: Module contract validation failed.
+  /admin/module-marketplace/{module}/disable:
+    post:
+      summary: Disable an installed module.
+      parameters:
+        - in: path
+          name: module
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Module disabled.

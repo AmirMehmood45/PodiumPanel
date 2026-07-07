@@ -59,6 +59,24 @@ class RegisterPaidDomain implements ShouldQueue
                     }
                 }
             }
+
+            if (str_starts_with($item->description, 'Domain Transfer - ')) {
+                preg_match('/Domain Transfer - (.*) \((\d+) Year/', $item->description, $matches);
+
+                if (isset($matches[1])) {
+                    $domainName = trim($matches[1]);
+                    $years = (int) $matches[2];
+
+                    $domain = Domain::where('domain_name', $domainName)
+                        ->where('user_id', $invoice->user_id)
+                        ->first();
+
+                    if ($domain && $domain->status === 'pending_transfer' && $domain->transfer_status === 'awaiting_payment') {
+                        Log::info("Submitting paid domain transfer: {$domainName}");
+                        $this->domainService->transferDomain($domain, (string) $domain->transfer_auth_code, $years);
+                    }
+                }
+            }
         }
     }
 }

@@ -20,12 +20,22 @@ class InitialDataSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $permissions = [
+            'view_clients',
+            'manage_clients',
             'view_invoices',
             'manage_invoices',
+            'view_orders',
+            'manage_orders',
+            'view_domains',
+            'manage_domains',
+            'view_services',
+            'manage_services',
             'manage_servers',
             'view_tickets',
             'reply_tickets',
+            'manage_tickets',
             'manage_products',
+            'view_reports',
             'manage settings',
             'view revenue',
         ];
@@ -43,6 +53,8 @@ class InitialDataSeeder extends Seeder
         $adminRole->syncPermissions($permissions);
         $supportStaffRole->syncPermissions([
             'view_invoices',
+            'view_domains',
+            'view_services',
             'view_tickets',
             'reply_tickets',
         ]);

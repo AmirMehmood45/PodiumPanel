@@ -5,7 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'WHMCS Enterprise') }}</title>
+        @php
+            $companyName = \App\Models\Setting::getValue('company_name', config('app.name', 'WHMCS Enterprise'));
+            $companyLogo = \App\Models\Setting::getValue('company_logo');
+        @endphp
+
+        <title>{{ $companyName }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -37,29 +42,25 @@
         @endif
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-800 selection:bg-indigo-500/30">
-        <div class="min-h-screen flex" x-data="{ mobileMenuOpen: false }">
+        <div class="min-h-screen flex" data-mobile-sidebar data-brand-shell>
             
             <!-- Mobile Sidebar Overlay -->
-            <div x-show="mobileMenuOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 md:hidden" x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="mobileMenuOpen = false"></div>
+            <div data-mobile-sidebar-overlay data-mobile-sidebar-close aria-hidden="true" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 md:hidden opacity-0 transition-opacity ease-linear duration-300"></div>
 
             <!-- Mobile Sidebar -->
-            <aside x-show="mobileMenuOpen" class="fixed inset-y-0 left-0 w-72 flex flex-col bg-white border-r border-slate-200 shadow-xl z-50 md:hidden transform transition-transform duration-300 ease-in-out" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full">
+            <aside id="mobile-sidebar" data-mobile-sidebar-panel aria-hidden="true" class="hidden fixed inset-y-0 left-0 w-72 flex flex-col bg-white border-r border-slate-200 shadow-xl z-50 md:hidden transform -translate-x-full transition-transform duration-300 ease-in-out">
                 <div class="h-20 flex items-center justify-between px-8 border-b border-slate-200">
-                    @php
-                        $companyLogo = \App\Models\Setting::getValue('company_logo');
-                        $companyName = \App\Models\Setting::getValue('company_name', 'WHMCS Enterprise');
-                    @endphp
                     <div class="flex items-center">
                         @if($companyLogo)
                             <img src="{{ filter_var($companyLogo, FILTER_VALIDATE_URL) ? $companyLogo : asset('storage/' . $companyLogo) }}" alt="{{ $companyName }}" class="h-16 max-w-full object-contain">
                         @else
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md shadow-indigo-500/20">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, var(--color-brand-500, #4f46e5), var(--color-brand-700, #3730a3)); box-shadow: 0 10px 18px color-mix(in srgb, var(--color-brand-500, #4f46e5) 22%, transparent);">
                                 <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                             </div>
                             <span class="ml-4 font-bold text-xl tracking-tight text-slate-900 truncate">{{ $companyName }}</span>
                         @endif
                     </div>
-                    <button @click="mobileMenuOpen = false" class="text-slate-500 hover:text-slate-800">
+                    <button type="button" data-mobile-sidebar-close aria-label="Close navigation menu" aria-controls="mobile-sidebar" class="text-slate-500 hover:text-slate-800">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                 </div>
@@ -85,7 +86,7 @@
                     @if($companyLogo)
                         <img src="{{ filter_var($companyLogo, FILTER_VALIDATE_URL) ? $companyLogo : asset('storage/' . $companyLogo) }}" alt="{{ $companyName }}" class="h-16 max-w-full object-contain">
                     @else
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md shrink-0" style="background: linear-gradient(135deg, var(--color-brand-500, #4f46e5), var(--color-brand-700, #3730a3)); box-shadow: 0 10px 18px color-mix(in srgb, var(--color-brand-500, #4f46e5) 22%, transparent);">
                             <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                         </div>
                         <span class="ml-4 font-bold text-xl tracking-tight text-slate-900 truncate">{{ $companyName }}</span>
@@ -111,8 +112,8 @@
             <div class="flex-1 flex flex-col min-w-0 bg-slate-50 w-full">
                 <!-- Top Header -->
                 <header class="h-20 flex items-center justify-between px-4 sm:px-8 border-b border-slate-200 bg-white/80 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-                    <div class="flex items-center gap-3">
-                        <button @click="mobileMenuOpen = true" class="md:hidden p-2 -ml-2 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-100">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <button type="button" data-mobile-sidebar-open aria-label="Open navigation menu" aria-controls="mobile-sidebar" aria-expanded="false" class="md:hidden p-2 -ml-2 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-100">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
                         </button>
                         @if (isset($header))
@@ -122,7 +123,7 @@
                         @endif
                     </div>
                     
-                    <div class="flex items-center space-x-2 sm:space-x-6">
+                    <div class="flex items-center space-x-2 sm:space-x-6 shrink-0">
                         @php
                             $currencies = \Illuminate\Support\Facades\Cache::rememberForever('currencies.all', function() {
                                 return \App\Models\Currency::all()->toArray();
@@ -132,7 +133,7 @@
                         @if(count($currencies) > 1)
                         <form action="{{ route('currency.switch') }}" method="POST" class="flex items-center">
                             @csrf
-                            <select name="currency_code" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2">
+                            <select name="currency_code" data-submit-on-change class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2">
                                 @foreach($currencies as $curr)
                                     <option value="{{ $curr['code'] }}" {{ $currentCurrency && $currentCurrency['code'] === $curr['code'] ? 'selected' : '' }}>
                                         {{ $curr['code'] }} ({{ $curr['prefix'] }})
@@ -142,7 +143,7 @@
                         </form>
                         @endif
 
-                        <button class="relative p-2 text-slate-400 hover:text-indigo-600 transition-colors hidden sm:block">
+                        <button type="button" aria-label="View notifications" class="relative p-2 text-slate-400 hover:text-indigo-600 transition-colors hidden sm:block">
                             <span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full animate-pulse"></span>
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
                         </button>

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ClientService;
 use App\Models\Invoice;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
@@ -121,6 +122,13 @@ class FraudProtectionFailurePolicyTest extends TestCase
 
         $this->assertSame(0, ClientService::count());
         $this->assertSame(0, Invoice::count());
+
+        $order = Order::sole();
+        $this->assertSame(Order::STATUS_PENDING_REVIEW, $order->status);
+        $this->assertSame($user->id, $order->user_id);
+        $this->assertSame($product->id, $order->product_id);
+        $this->assertSame('example.test', $order->domain);
+        $this->assertStringContainsString('manual fraud review', $order->fraud_reason);
     }
 
     private function fakeRequest(): Request

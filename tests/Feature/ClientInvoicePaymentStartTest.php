@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ClientService;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\ProvisioningService;
@@ -76,6 +77,50 @@ class ClientInvoicePaymentStartTest extends TestCase
 
         $this->assertSame('paid', $invoice->fresh()->status);
         $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_easypaisa_is_rejected_as_unsupported_gateway_without_mutation(): void
+    {
+        $client = User::factory()->create();
+        $invoice = $this->createUnpaidInvoice($client);
+
+        $this->actingAs($client)
+            ->from(route('client.invoices.show', $invoice))
+            ->post(route('client.invoices.pay', $invoice), ['gateway' => 'easypaisa'])
+            ->assertRedirect(route('client.invoices.show', $invoice))
+            ->assertSessionHasErrors('gateway');
+
+        $this->assertSame('unpaid', $invoice->fresh()->status);
+        $this->assertNull($invoice->fresh()->paid_at);
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_invoice_payment_ui_filters_unsupported_saved_easypaisa_methods(): void
+    {
+        $client = User::factory()->create();
+        $invoice = $this->createUnpaidInvoice($client);
+
+        PaymentMethod::create([
+            'user_id' => $client->id,
+            'gateway' => 'easypaisa',
+            'token' => 'ep_stale_token',
+            'last4' => '1234',
+            'is_default' => true,
+        ]);
+
+        PaymentMethod::create([
+            'user_id' => $client->id,
+            'gateway' => 'stripe',
+            'token' => 'pm_valid_token',
+            'last4' => '4242',
+            'is_default' => false,
+        ]);
+
+        $this->actingAs($client)
+            ->get(route('client.invoices.show', $invoice))
+            ->assertOk()
+            ->assertDontSee('EASYPAISA')
+            ->assertSee('STRIPE');
     }
 
     private function createUnpaidInvoice(User $client): Invoice

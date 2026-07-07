@@ -27,6 +27,8 @@ class CheckTwoFactor
                     return $next($request);
                 }
 
+                $request->session()->put('url.intended', $request->fullUrl());
+
                 return redirect()->route('client.two-factor.challenge');
             }
         }

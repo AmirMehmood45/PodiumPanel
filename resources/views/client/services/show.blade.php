@@ -11,6 +11,12 @@
         </div>
         @endif
 
+        @if(session('error'))
+        <div class="bg-rose-50 text-rose-700 p-4 rounded-xl border border-rose-100 font-medium">
+            {{ session('error') }}
+        </div>
+        @endif
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Left Column: Service Overview & Quick Actions -->
             <div class="lg:col-span-2 space-y-8">
@@ -56,32 +62,72 @@
                     </div>
                 </div>
 
+                @if($service->status === 'active' && $availableUpgradeProducts->isNotEmpty())
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
+                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900">Change Package</h3>
+                            <p class="text-sm text-slate-500 mt-1">Switch this service to another compatible hosting package. Upgrades create a prorated invoice before the package is changed.</p>
+                        </div>
+
+                        @if($pendingServiceChange)
+                            <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-sm font-bold">
+                                {{ ucfirst(str_replace('_', ' ', $pendingServiceChange->status)) }}
+                                @if($pendingServiceChange->invoice && $pendingServiceChange->invoice->status !== 'paid')
+                                    <a href="{{ route('client.invoices.show', $pendingServiceChange->invoice) }}" class="ml-2 text-amber-900 underline">View invoice</a>
+                                @endif
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('client.services.package-change', $service->id) }}" class="w-full md:w-auto min-w-0 md:min-w-[22rem]">
+                                @csrf
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <label for="package-change-product" class="sr-only">Select package</label>
+                                    <select id="package-change-product" name="product_id" required class="w-full rounded-xl border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
+                                        <option value="">Select package</option>
+                                        @foreach($availableUpgradeProducts as $product)
+                                            @php
+                                                $price = optional($product->pricings->first())->{$service->billing_cycle};
+                                            @endphp
+                                            <option value="{{ $product->id }}">{{ $product->name }} - {{ \App\Helpers\CurrencyHelper::format($price) }}/{{ str_replace('_', ' ', $service->billing_cycle) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-sm text-sm whitespace-nowrap">Request Change</button>
+                                </div>
+                                @error('product_id')
+                                    <p class="text-sm text-rose-600 mt-2">{{ $message }}</p>
+                                @enderror
+                            </form>
+                        @endif
+                    </div>
+                </div>
+                @endif
+
                 @if($service->status === 'active' && $service->product->type === 'hosting')
                 <!-- Quick Shortcuts -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <a href="#" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <a href="{{ route('client.services.sso', ['id' => $service->id, 'app' => 'cpaneld']) }}" target="_blank" class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         </div>
                         <span class="font-bold text-slate-700 text-sm">Email Accounts</span>
                     </a>
                     
-                    <a href="#" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <a href="{{ route('client.services.sso', ['id' => $service->id, 'app' => 'cpaneld']) }}" target="_blank" class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-emerald-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
                         </div>
                         <span class="font-bold text-slate-700 text-sm">MySQL Databases</span>
                     </a>
 
-                    <a href="#" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                    <a href="{{ $linkedDomain ? route('client.domains.dns', $linkedDomain) : route('client.services.sso', ['id' => $service->id, 'app' => 'cpaneld']) }}" @if(!$linkedDomain) target="_blank" @endif class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-amber-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
                         </div>
                         <span class="font-bold text-slate-700 text-sm">DNS Management</span>
                     </a>
 
-                    <a href="{{ route('client.services.cphulk', $service->id) }}" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 text-center hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <div class="w-12 h-12 mx-auto bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                    <a href="{{ route('client.services.cphulk', $service->id) }}" class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 text-center hover:border-rose-300 hover:shadow-md transition-all group">
+                        <div class="w-11 h-11 mx-auto bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                         </div>
                         <span class="font-bold text-slate-700 text-sm">IP Security</span>
@@ -98,7 +144,8 @@
                         </div>
                         <form action="{{ route('client.services.uptime.store', $service->id) }}" method="POST" class="flex w-full md:w-auto gap-2">
                             @csrf
-                            <input type="url" name="url" placeholder="https://yourdomain.com" required class="flex-1 md:w-64 rounded-xl border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
+                            <label for="uptime-url" class="sr-only">Monitor URL</label>
+                            <input id="uptime-url" type="url" name="url" placeholder="https://yourdomain.com" required class="flex-1 md:w-64 rounded-xl border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
                             <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl text-sm shadow-md transition-all flex-shrink-0">Add</button>
                         </form>
                     </div>
@@ -140,10 +187,10 @@
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-black bg-slate-200 text-slate-800 tracking-wide">{{ strtoupper($monitor->status) }}</span>
                                     @endif
                                     
-                                    <form action="{{ route('client.services.uptime.destroy', [$service->id, $monitor->id]) }}" method="POST" onsubmit="return confirm('Delete this monitor?');">
+                                    <form action="{{ route('client.services.uptime.destroy', [$service->id, $monitor->id]) }}" method="POST" data-confirm="Delete this monitor?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Delete Monitor">
+                                        <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Delete Monitor" aria-label="Delete monitor {{ $monitor->url }}">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
                                     </form>
@@ -188,7 +235,7 @@
                                     Cancellation Pending
                                 </div>
                             @else
-                                <button type="button" onclick="document.getElementById('cancellation-form-wrapper').classList.toggle('hidden')" class="bg-white border-2 border-rose-200 hover:border-rose-600 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-6 rounded-xl transition-all whitespace-nowrap shadow-sm">
+                                <button type="button" data-toggle-target="#cancellation-form-wrapper" class="bg-white border-2 border-rose-200 hover:border-rose-600 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-6 rounded-xl transition-all whitespace-nowrap shadow-sm">
                                     Request Cancellation
                                 </button>
                             @endif
@@ -196,8 +243,8 @@
 
                         @if(!$service->cancellation()->exists())
                         <div id="cancellation-form-wrapper" class="hidden mt-8 pt-8 border-t border-slate-100">
-                            <form action="{{ route('client.services.cancel', $service->id) }}" method="POST" class="bg-slate-50 border border-slate-200 rounded-xl p-6 relative">
-                                <button type="button" onclick="document.getElementById('cancellation-form-wrapper').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                            <form action="{{ route('client.services.cancel', $service->id) }}" method="POST" class="bg-slate-50 border border-slate-200 rounded-xl p-6 relative" data-confirm="Are you absolutely sure you want to submit this cancellation request?">
+                                <button type="button" data-toggle-target="#cancellation-form-wrapper" aria-label="Close cancellation form" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                 </button>
                                 
@@ -227,12 +274,12 @@
                                         </div>
                                     </div>
                                     <div class="md:col-span-2">
-                                        <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Reason for Cancellation</label>
-                                        <textarea name="cancellation_reason" rows="3" class="w-full rounded-xl border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 shadow-sm transition-all" required placeholder="Please briefly tell us why you are leaving so we can improve our services..."></textarea>
+                                        <label for="cancellation-reason" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Reason for Cancellation</label>
+                                        <textarea id="cancellation-reason" name="cancellation_reason" rows="3" class="w-full rounded-xl border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 shadow-sm transition-all" required placeholder="Please briefly tell us why you are leaving so we can improve our services..."></textarea>
                                     </div>
                                 </div>
                                 <div class="flex justify-end">
-                                    <button type="submit" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition-all text-sm flex items-center gap-2" onclick="return confirm('Are you absolutely sure you want to submit this cancellation request?');">
+                                    <button type="submit" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition-all text-sm flex items-center gap-2">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6"></path></svg>
                                         Confirm Cancellation Request
                                     </button>
@@ -267,21 +314,21 @@
                             <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Server IP</label>
                             <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg p-3">
                                 <code class="text-sm font-bold text-slate-700">{{ optional($service->server)->ip_address }}</code>
-                                <button class="text-slate-400 hover:text-indigo-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
+                                <button type="button" class="text-slate-400 hover:text-indigo-600" aria-label="Copy server IP"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
                             </div>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Username</label>
                             <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg p-3">
                                 <code class="text-sm font-bold text-slate-700">{{ $service->username }}</code>
-                                <button class="text-slate-400 hover:text-indigo-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
+                                <button type="button" class="text-slate-400 hover:text-indigo-600" aria-label="Copy hosting username"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
                             </div>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Password</label>
                             <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg p-3">
                                 <code class="text-sm font-bold text-slate-700">••••••••••••</code>
-                                <button class="text-slate-400 hover:text-indigo-600"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>
+                                <button type="button" class="text-slate-400 hover:text-indigo-600" aria-label="Show hosting password"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>
                             </div>
                     </div>
                 </div>
@@ -306,8 +353,8 @@
                         @csrf
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">IP Address to Whitelist</label>
-                                <input type="text" name="ip_address" class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="{{ request()->ip() }}" value="{{ request()->ip() }}" required>
+                                <label for="whitelist-ip-address" class="block text-xs font-bold text-slate-700 mb-1">IP Address to Whitelist</label>
+                                <input id="whitelist-ip-address" type="text" name="ip_address" class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="{{ request()->ip() }}" value="{{ request()->ip() }}" required>
                                 <p class="text-xs text-slate-500 mt-1">If you are unable to access your site/cPanel, your IP may be blocked. Enter your IP to unblock it.</p>
                             </div>
                             <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-xl shadow-md transition-all text-sm">

@@ -8,7 +8,7 @@
                 @foreach($invoices as $invoice)
                     <li class="py-3 flex justify-between items-center">
                         <span class="font-medium">Invoice #{{ $invoice->id }}</span>
-                        <span class="text-slate-600">{{ \App\Helpers\CurrencyHelper::format($invoice->total) }}</span>
+                        <span class="text-slate-600">{{ \App\Helpers\CurrencyHelper::format($invoice->balance_due) }}</span>
                     </li>
                 @endforeach
                 <li class="py-3 flex justify-between items-center font-bold text-lg border-t border-slate-200 mt-2 pt-4">

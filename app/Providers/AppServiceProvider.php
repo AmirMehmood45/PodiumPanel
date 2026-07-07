@@ -24,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(ClientService::class, ClientServicePolicy::class);
 
+        Gate::before(function ($user, string $ability) {
+            return $user->hasRole('super-admin') ? true : null;
+        });
+
         // API Rate Limiting (Redis Backed)
         \Illuminate\Support\Facades\RateLimiter::for('api', function (\Illuminate\Http\Request $request) {
             return \Illuminate\Cache\RateLimiting\Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

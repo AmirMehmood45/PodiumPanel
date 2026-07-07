@@ -66,7 +66,7 @@
             @php
                 $shareUrl = \Illuminate\Support\Facades\URL::signedRoute('client.invoices.guest', ['invoice' => $invoice->id], now()->addDays(30));
             @endphp
-            <button onclick="window.print()" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center">
+            <button type="button" data-print-page class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 Print
             </button>
@@ -175,7 +175,7 @@
                         </div>
 
                         <!-- Table -->
-                        <div class="mb-12">
+                        <div class="mb-12 overflow-x-auto print:overflow-visible">
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-100 border border-slate-200 print:border-slate-300">
@@ -196,6 +196,32 @@
                             </table>
                         </div>
 
+                        @if($invoice->adjustments->count() > 0)
+                        <div class="mb-12 overflow-x-auto print:hidden">
+                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider mb-3">Statement Adjustments</h3>
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 border border-slate-200">
+                                        <th class="py-2 px-4 font-bold text-slate-900">Type</th>
+                                        <th class="py-2 px-4 font-bold text-slate-900">Reason</th>
+                                        <th class="py-2 px-4 font-bold text-slate-900 text-right">Delta</th>
+                                        <th class="py-2 px-4 font-bold text-slate-900 text-right">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="border border-slate-200 divide-y divide-slate-100">
+                                    @foreach($invoice->adjustments as $adjustment)
+                                    <tr>
+                                        <td class="py-3 px-4 font-bold text-slate-900">{{ str_replace('_', ' ', ucfirst($adjustment->type)) }}</td>
+                                        <td class="py-3 px-4 text-slate-600">{{ $adjustment->reason }}</td>
+                                        <td class="py-3 px-4 font-bold text-right {{ $adjustment->total_delta < 0 ? 'text-rose-600' : 'text-emerald-600' }}">{{ \App\Helpers\CurrencyHelper::format($adjustment->total_delta) }}</td>
+                                        <td class="py-3 px-4 font-bold text-right">{{ \App\Helpers\CurrencyHelper::format($adjustment->balance_after) }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        @endif
+
                         <!-- Totals -->
                         <div class="flex justify-end mb-16">
                             <table class="w-full sm:w-[50%] text-sm text-slate-800 border-collapse border border-slate-200 print:border-slate-300">
@@ -214,6 +240,16 @@
                                         <td class="py-3.5 px-5 text-right font-black text-slate-900 text-base border-b border-slate-200">Total</td>
                                         <td class="py-3.5 px-5 text-center font-black text-slate-900 text-base border-l border-b border-slate-200 print:border-slate-300">{{ \App\Helpers\CurrencyHelper::format($invoice->total) }}</td>
                                     </tr>
+                                    @if($invoice->paid_amount > 0)
+                                    <tr class="bg-emerald-50 print:bg-white">
+                                        <td class="py-2.5 px-5 text-right font-bold text-emerald-700 border-b border-slate-200 print:border-slate-300">Payments Received</td>
+                                        <td class="py-2.5 px-5 text-center font-bold text-emerald-700 border-l border-b border-slate-200 print:border-slate-300">{{ \App\Helpers\CurrencyHelper::format($invoice->paid_amount) }}</td>
+                                    </tr>
+                                    <tr class="bg-amber-50 print:bg-white">
+                                        <td class="py-2.5 px-5 text-right font-black text-amber-800">Balance Due</td>
+                                        <td class="py-2.5 px-5 text-center font-black text-amber-800 border-l border-slate-200 print:border-slate-300">{{ \App\Helpers\CurrencyHelper::format($invoice->balance_due) }}</td>
+                                    </tr>
+                                    @endif
                                 </tbody>
                             </table>
                         </div>
@@ -268,16 +304,35 @@
                                     <th class="py-2 font-bold">Date</th>
                                     <th class="py-2 font-bold">Gateway</th>
                                     <th class="py-2 font-bold">Transaction ID</th>
+                                    <th class="py-2 font-bold">Status</th>
                                     <th class="py-2 font-bold text-right">Amount</th>
+                                    <th class="py-2 font-bold text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
                                 @foreach($invoice->transactions as $txn)
                                 <tr>
                                     <td class="py-3 text-slate-600">{{ $txn->created_at->format('M j, Y H:i') }}</td>
-                                    <td class="py-3 text-slate-900 font-medium">{{ ucfirst($txn->gateway) }}</td>
+                                    <td class="py-3 text-slate-900 font-medium">{{ ucwords(str_replace('_', ' ', $txn->gateway)) }}</td>
                                     <td class="py-3 text-slate-500 text-xs font-mono">{{ $txn->transaction_id }}</td>
+                                    <td class="py-3">
+                                        <span class="inline-flex rounded-md px-2 py-1 text-xs font-bold uppercase tracking-wide {{ $txn->status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700' }}">
+                                            {{ str_replace('_', ' ', $txn->provider_status ?: $txn->status) }}
+                                        </span>
+                                    </td>
                                     <td class="py-3 text-emerald-600 font-bold text-right">{{ \App\Helpers\CurrencyHelper::format($txn->amount) }}</td>
+                                    <td class="py-3 text-right">
+                                        @if($txn->gateway === 'bank_transfer' && $txn->status === 'pending')
+                                            <form action="{{ route('admin.invoices.payments.reconcile', [$invoice, $txn]) }}" method="POST" class="space-y-2">
+                                                @csrf
+                                                <label class="sr-only" for="reconcile-notes-{{ $txn->id }}">Reconciliation notes</label>
+                                                <input id="reconcile-notes-{{ $txn->id }}" name="notes" type="text" class="w-full max-w-52 rounded-lg border-slate-300 text-xs shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="Statement reference">
+                                                <button type="submit" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800">Reconcile</button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs text-slate-400">-</span>
+                                        @endif
+                                    </td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -296,7 +351,8 @@
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Manage Status</h3>
                     <form action="{{ route('admin.invoices.update', $invoice) }}" method="POST">
                         @csrf @method('PUT')
-                        <select name="status" class="w-full mb-4 rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm font-medium text-slate-700">
+                        <label class="sr-only" for="invoice-status">Invoice status</label>
+                        <select id="invoice-status" name="status" class="w-full mb-4 rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm font-medium text-slate-700">
                             <option value="draft" {{ $invoice->status == 'draft' ? 'selected' : '' }}>Draft</option>
                             <option value="unpaid" {{ $invoice->status == 'unpaid' ? 'selected' : '' }}>Unpaid</option>
                             <option value="paid" {{ $invoice->status == 'paid' ? 'selected' : '' }}>Paid</option>
@@ -310,26 +366,96 @@
                 <!-- Add Payment -->
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6">
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Add Manual Payment</h3>
-                    <form action="#" method="POST">
+                    @php
+                        $bankDetails = \App\Models\Setting::where('key', 'bank_details')->value('value') ?? 'No bank details provided.';
+                    @endphp
+                    <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
+                        <p class="mb-1 font-bold text-slate-800">Bank transfer instructions</p>
+                        {!! nl2br(e($bankDetails)) !!}
+                    </div>
+                    @if ($errors->has('payment') || $errors->has('amount') || $errors->has('gateway') || $errors->has('transaction_id') || $errors->has('notes'))
+                        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+                            {{ $errors->first('payment') ?: $errors->first('amount') ?: $errors->first('gateway') ?: $errors->first('transaction_id') ?: $errors->first('notes') }}
+                        </div>
+                    @endif
+                    <form action="{{ route('admin.invoices.payments.store', $invoice) }}" method="POST">
                         @csrf
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">Amount</label>
-                                <input type="number" step="0.01" value="{{ $invoice->total }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm">
+                                <label for="manual-payment-amount" class="block text-xs font-bold text-slate-500 mb-1">Amount</label>
+                                <input id="manual-payment-amount" type="number" step="0.01" name="amount" value="{{ old('amount', $invoice->balance_due) }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">Gateway</label>
-                                <select class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm">
-                                    <option>Bank Transfer</option>
-                                    <option>Cash</option>
-                                    <option>Stripe (Manual)</option>
+                                <label for="manual-payment-gateway" class="block text-xs font-bold text-slate-500 mb-1">Gateway</label>
+                                <select id="manual-payment-gateway" name="gateway" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
+                                    <option value="bank_transfer" {{ old('gateway') === 'bank_transfer' ? 'selected' : '' }}>Bank Transfer</option>
+                                    <option value="cash" {{ old('gateway') === 'cash' ? 'selected' : '' }}>Cash</option>
+                                    <option value="manual_stripe" {{ old('gateway') === 'manual_stripe' ? 'selected' : '' }}>Stripe (Manual)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">Transaction ID</label>
-                                <input type="text" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm">
+                                <label for="manual-payment-transaction-id" class="block text-xs font-bold text-slate-500 mb-1">Transaction ID</label>
+                                <input id="manual-payment-transaction-id" type="text" name="transaction_id" value="{{ old('transaction_id') }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
                             </div>
-                            <button type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded-xl shadow-sm transition-colors text-sm">Record Payment</button>
+                            <div>
+                                <label for="manual-payment-notes" class="block text-xs font-bold text-slate-500 mb-1">Receipt / Reconciliation Notes</label>
+                                <textarea id="manual-payment-notes" name="notes" rows="3" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm">{{ old('notes') }}</textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded-xl shadow-sm transition-colors text-sm">Record Payment</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Accounting Adjustments -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6">
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Accounting Adjustment</h3>
+                    @if ($errors->has('adjustment'))
+                        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{{ $errors->first('adjustment') }}</div>
+                    @endif
+                    <form action="{{ route('admin.invoices.adjustments.store', $invoice) }}" method="POST">
+                        @csrf
+                        <div class="space-y-4">
+                            <div>
+                                <label for="adjustment-amount" class="block text-xs font-bold text-slate-500 mb-1">Amount</label>
+                                <input id="adjustment-amount" type="number" step="0.01" name="amount" value="{{ old('amount') }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
+                            </div>
+                            <div>
+                                <label for="adjustment-tax" class="block text-xs font-bold text-slate-500 mb-1">Tax</label>
+                                <input id="adjustment-tax" type="number" step="0.01" name="tax" value="{{ old('tax', 0) }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm">
+                            </div>
+                            <div>
+                                <label for="adjustment-reason" class="block text-xs font-bold text-slate-500 mb-1">Reason</label>
+                                <textarea id="adjustment-reason" name="reason" rows="3" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>{{ old('reason') }}</textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-4 rounded-xl shadow-sm transition-colors text-sm">Record Adjustment</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Void / Credit -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6">
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Void or Credit</h3>
+                    @if ($errors->has('void') || $errors->has('credit_note'))
+                        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{{ $errors->first('void') ?: $errors->first('credit_note') }}</div>
+                    @endif
+                    <form action="{{ route('admin.invoices.void', $invoice) }}" method="POST" class="mb-5">
+                        @csrf
+                        <label for="void-reason" class="block text-xs font-bold text-slate-500 mb-1">Void Reason</label>
+                        <textarea id="void-reason" name="reason" rows="3" class="w-full mb-3 rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>{{ old('reason') }}</textarea>
+                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 px-4 rounded-xl shadow-sm transition-colors text-sm">Void Invoice</button>
+                    </form>
+                    <form action="{{ route('admin.invoices.credit-notes.store', $invoice) }}" method="POST">
+                        @csrf
+                        <div class="space-y-4">
+                            <div>
+                                <label for="credit-note-amount" class="block text-xs font-bold text-slate-500 mb-1">Credit Amount</label>
+                                <input id="credit-note-amount" type="number" step="0.01" name="amount" value="{{ old('amount', $invoice->total) }}" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>
+                            </div>
+                            <div>
+                                <label for="credit-note-reason" class="block text-xs font-bold text-slate-500 mb-1">Credit Reason</label>
+                                <textarea id="credit-note-reason" name="reason" rows="3" class="w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm" required>{{ old('reason') }}</textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 px-4 rounded-xl shadow-sm transition-colors text-sm">Record Credit Note</button>
                         </div>
                     </form>
                 </div>
@@ -338,10 +464,6 @@
     </div>
     
     @if(request()->has('print'))
-    <script>
-        window.addEventListener('load', function() {
-            window.print();
-        });
-    </script>
+        <div data-print-on-load class="hidden" aria-hidden="true"></div>
     @endif
 </x-app-layout>

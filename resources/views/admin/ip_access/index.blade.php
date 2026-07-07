@@ -77,10 +77,10 @@
                                     {{ $access->notes ?? '-' }}
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <form action="{{ route('admin.ip_access.destroy', $access) }}" method="POST" class="inline-block">
+                                    <form action="{{ route('admin.ip_access.destroy', $access) }}" method="POST" class="inline-block" data-confirm="Remove this rule?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-rose-600 hover:text-rose-900 font-bold text-sm bg-rose-50 px-3 py-1.5 rounded-lg transition-colors" onclick="return confirm('Remove this rule?')">Remove</button>
+                                        <button type="submit" class="text-rose-600 hover:text-rose-900 font-bold text-sm bg-rose-50 px-3 py-1.5 rounded-lg transition-colors">Remove</button>
                                     </form>
                                 </td>
                             </tr>

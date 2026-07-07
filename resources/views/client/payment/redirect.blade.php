@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Redirecting to {{ $gateway }}...</title>
+    @vite(['resources/js/app.js'])
     <style>
         body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f8fafc; }
         .loader { text-align: center; }
@@ -11,13 +12,13 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
-<body onload="document.getElementById('payment_form').submit();">
+<body>
     <div class="loader">
         <div class="spinner"></div>
         <h2>Redirecting to {{ $gateway }}</h2>
         <p>Please wait while we transfer you to the secure payment portal...</p>
         
-        <form id="payment_form" action="{{ $url }}" method="POST" style="display: none;">
+        <form id="payment_form" action="{{ $url }}" method="POST" style="display: none;" data-submit-on-load>
             @foreach($inputs as $key => $value)
                 <input type="hidden" name="{{ $key }}" value="{{ $value }}">
             @endforeach

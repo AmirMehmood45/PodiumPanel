@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Ticket;
 use App\Models\TicketReply;
+use App\Services\WebhookEventService;
+use Illuminate\Validation\Rule;
 
 class TicketController extends Controller
 {
@@ -18,8 +20,11 @@ class TicketController extends Controller
         }
 
         if ($request->has('search') && $request->search !== '') {
-            $query->where('subject', 'LIKE', '%' . $request->search . '%')
-                  ->orWhere('id', $request->search);
+            $search = $request->search;
+            $query->where(function ($query) use ($search): void {
+                $query->where('subject', 'LIKE', '%' . $search . '%')
+                    ->orWhere('id', $search);
+            });
         }
 
         $tickets = $query->orderBy('updated_at', 'desc')->paginate(15)->withQueryString();
@@ -29,26 +34,31 @@ class TicketController extends Controller
 
     public function create()
     {
-        return view('client.tickets.create');
+        return view('client.tickets.create', [
+            'departments' => Ticket::departmentOptions(),
+            'priorities' => Ticket::priorityOptions(),
+        ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, WebhookEventService $webhooks)
     {
         $validated = $request->validate([
-            'department' => 'required|string',
+            'department' => ['required', Rule::in(Ticket::departmentKeys())],
             'subject' => 'required|string|max:255',
             'message' => 'required|string',
-            'priority' => 'required|in:low,medium,high',
+            'priority' => ['required', Rule::in(Ticket::priorityKeys())],
             'attachments.*' => 'nullable|file|max:10240' // 10MB max per file
         ]);
 
-        $ticket = Ticket::create([
+        $ticket = new Ticket([
             'user_id' => $request->user()->getOwnerId(),
             'department' => $validated['department'],
             'subject' => $validated['subject'],
             'status' => 'open',
             'priority' => $validated['priority'],
         ]);
+        $ticket->applySlaTargets(now());
+        $ticket->save();
 
         $reply = TicketReply::create([
             'ticket_id' => $ticket->id,
@@ -68,6 +78,8 @@ class TicketController extends Controller
             }
         }
 
+        $webhooks->publishTicketCreated($ticket->fresh(['user']), $reply);
+
         return redirect()->route('client.tickets.show', $ticket)->with('status', 'Ticket created successfully.');
     }
 
@@ -81,7 +93,7 @@ class TicketController extends Controller
         return view('client.tickets.show', compact('ticket'));
     }
 
-    public function reply(Request $request, Ticket $ticket)
+    public function reply(Request $request, Ticket $ticket, WebhookEventService $webhooks)
     {
         if ($ticket->user_id !== $request->user()->getOwnerId()) {
             abort(403);
@@ -110,7 +122,10 @@ class TicketController extends Controller
             }
         }
 
-        $ticket->update(['status' => 'open']);
+        $ticket->status = 'open';
+        $ticket->refreshSlaStatus();
+        $ticket->save();
+        $webhooks->publishTicketReplied($ticket->fresh(['user']), $reply);
 
         return back()->with('status', 'Reply added successfully.');
     }

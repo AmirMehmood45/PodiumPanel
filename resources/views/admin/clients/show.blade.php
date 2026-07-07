@@ -13,8 +13,18 @@
                     </div>
                     <h2 class="text-xl font-bold text-slate-900">{{ $client->name }}</h2>
                     <p class="text-slate-500 font-medium">{{ $client->email }}</p>
-                    <div class="mt-4 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
-                        Active Client
+                    <div class="mt-4 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold {{ $client->status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700' }}">
+                        {{ ucfirst($client->status ?? 'active') }} Client
+                    </div>
+                    <div class="mt-5 flex justify-center gap-2">
+                        <a href="{{ route('admin.clients.edit', $client) }}" class="inline-flex items-center bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition-all">Edit</a>
+                        @if($client->status !== 'inactive')
+                        <form method="POST" action="{{ route('admin.clients.destroy', $client) }}" data-confirm="Deactivate this client?">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="inline-flex items-center bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition-all">Deactivate</button>
+                        </form>
+                        @endif
                     </div>
                     @if($client->services->where('status', 'active')->isNotEmpty())
                     <div class="mt-4">

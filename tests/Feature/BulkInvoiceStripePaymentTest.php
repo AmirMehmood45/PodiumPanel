@@ -31,7 +31,7 @@ class BulkInvoiceStripePaymentTest extends TestCase
 
         $stripe = Mockery::mock(StripeCheckoutSessionService::class);
         $stripe->shouldReceive('retrieve')
-            ->once()
+            ->twice()
             ->with('cs_test_bulk', 'sk_test_bulk')
             ->andReturn((object) [
                 'payment_status' => 'paid',
@@ -77,6 +77,12 @@ class BulkInvoiceStripePaymentTest extends TestCase
         ]);
         $this->assertDatabaseCount('transactions', 2);
 
+        $this->actingAs($client)
+            ->get(route('client.invoices.bulk-success', ['session_id' => 'cs_test_bulk']))
+            ->assertRedirect(route('client.invoices.index'))
+            ->assertSessionHas('success', 'Invoices already processed.');
+
+        $this->assertDatabaseCount('transactions', 2);
         Event::assertDispatchedTimes(InvoicePaid::class, 2);
     }
 

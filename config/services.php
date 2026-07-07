@@ -43,12 +43,7 @@ return [
 
     'stripe' => [
         'secret' => env('STRIPE_SECRET'),
-    ],
-
-    'easypaisa' => [
-        'store_id' => env('EASYPAISA_STORE_ID'),
-        'hash_key' => env('EASYPAISA_HASH_KEY'),
-        'sandbox' => env('EASYPAISA_SANDBOX', true),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
     'jazzcash' => [

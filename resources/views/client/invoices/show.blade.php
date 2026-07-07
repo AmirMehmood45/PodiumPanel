@@ -126,7 +126,7 @@
             </div>
 
             <!-- Table -->
-            <div class="mb-12">
+            <div class="mb-12 overflow-x-auto print:overflow-visible">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-100 border border-slate-200">
@@ -163,6 +163,16 @@
                             <td class="py-3.5 px-5 text-right font-black text-slate-900 text-base">Total</td>
                             <td class="py-3.5 px-5 text-center font-black text-slate-900 text-base border-l border-slate-300">{{ \App\Helpers\CurrencyHelper::format($invoice->total) }}</td>
                         </tr>
+                        @if($invoice->paid_amount > 0)
+                        <tr class="bg-emerald-50">
+                            <td class="py-2.5 px-5 text-right font-bold text-emerald-700 border-t border-slate-200">Payments Received</td>
+                            <td class="py-2.5 px-5 text-center font-bold text-emerald-700 border-l border-t border-slate-200">{{ \App\Helpers\CurrencyHelper::format($invoice->paid_amount) }}</td>
+                        </tr>
+                        <tr class="bg-amber-50">
+                            <td class="py-2.5 px-5 text-right font-black text-amber-800 border-t border-slate-200">Balance Due</td>
+                            <td class="py-2.5 px-5 text-center font-black text-amber-800 border-l border-t border-slate-200">{{ \App\Helpers\CurrencyHelper::format($invoice->balance_due) }}</td>
+                        </tr>
+                        @endif
                     </tbody>
                 </table>
             </div>
@@ -208,7 +218,7 @@
     @if($invoice->status === 'unpaid')
     <div class="bg-white rounded-xl p-8 sm:p-10 border border-slate-200 text-center space-y-6 shadow-sm print:hidden mt-8">
         <h3 class="text-xl font-bold text-slate-900">Payment Required</h3>
-        <p class="text-slate-500 max-w-lg mx-auto">Please choose a payment method below to settle your invoice. Payments are processed securely.</p>
+        <p class="text-slate-500 max-w-lg mx-auto">Please choose a payment method below to settle the remaining {{ \App\Helpers\CurrencyHelper::format($invoice->balance_due) }} balance. Payments are processed securely.</p>
         @if(isset($paymentMethods) && $paymentMethods->isNotEmpty())
         <div class="max-w-xl mx-auto text-left border border-slate-200 rounded-lg divide-y divide-slate-100 overflow-hidden">
             @foreach($paymentMethods as $method)

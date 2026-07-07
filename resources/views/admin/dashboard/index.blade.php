@@ -5,7 +5,7 @@
 
     <!-- Top Notification Bar -->
     <div class="-mx-4 sm:-mx-8 -mt-4 sm:-mt-8 mb-6 py-2 px-4 text-center text-sm font-bold shadow-sm" style="background-color: #334155; color: white;">
-        <span style="color: #fbbf24;">{{ $stats['pending_orders'] }}</span> Pending Orders | 
+        <span style="color: #fbbf24;">{{ $stats['pending_services'] }}</span> Pending Services |
         <span style="color: #fbbf24;">{{ $stats['pending_invoices'] ?? 0 }}</span> Overdue Invoices | 
         <span style="color: #fbbf24;">{{ $stats['open_tickets'] }}</span> Ticket(s) Awaiting Reply
     </div>
@@ -14,14 +14,14 @@
         
         <!-- 4 Top Status Widgets -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <!-- Pending Orders -->
+            <!-- Pending Services -->
             <div class="bg-emerald-500 rounded text-white p-4 flex items-center shadow">
                 <div class="text-4xl mr-4 opacity-80">
                     <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
                 <div>
-                    <div class="text-3xl font-normal leading-none">{{ $stats['pending_orders'] }}</div>
-                    <div class="text-xs uppercase tracking-wide opacity-90 mt-1 font-bold">Pending Orders</div>
+                    <div class="text-3xl font-normal leading-none">{{ $stats['pending_services'] }}</div>
+                    <div class="text-xs uppercase tracking-wide opacity-90 mt-1 font-bold">Pending Services</div>
                 </div>
             </div>
 
@@ -71,7 +71,7 @@
                     </div>
                 </div>
                 <div class="p-4" style="height: 350px;">
-                    <canvas id="revenueChart"></canvas>
+                    <canvas id="revenueChart" data-dashboard-revenue-chart data-chart='@json($revenueData)'></canvas>
                 </div>
             </div>
 
@@ -148,9 +148,11 @@
                     <table class="w-full text-left text-sm text-slate-600">
                         <tbody class="divide-y divide-slate-100">
                             @forelse($recent_tickets as $ticket)
-                            <tr class="hover:bg-slate-50 transition-colors cursor-pointer" onclick="window.location='{{ route('admin.tickets.show', $ticket) }}'">
+                            <tr class="hover:bg-slate-50 transition-colors">
                                 <td class="px-4 py-3 font-bold text-sky-600">
-                                    {{ $ticket->subject }}
+                                    <a href="{{ route('admin.tickets.show', $ticket) }}" class="block hover:text-sky-700">
+                                        {{ $ticket->subject }}
+                                    </a>
                                 </td>
                                 <td class="px-4 py-3 text-right text-xs text-slate-400">
                                     {{ $ticket->created_at->diffForHumans() }}
@@ -177,7 +179,7 @@
                         <tbody class="divide-y divide-slate-100">
                             <tr class="hover:bg-slate-50 transition-colors cursor-pointer">
                                 <td class="px-4 py-3">
-                                    <span class="font-bold text-slate-800">Review Pending Orders</span>
+                                    <span class="font-bold text-slate-800">Review Pending Services</span>
                                 </td>
                                 <td class="px-4 py-3 text-right">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">In Progress</span>
@@ -235,67 +237,4 @@
 
     </div>
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const ctx = document.getElementById('revenueChart').getContext('2d');
-            
-            // Just placeholder data if not available
-            let revenueData = @json($revenueData);
-            if(!revenueData) {
-                revenueData = {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-                    data: [2, 5, 3, 6, 4, 8, 5, 9, 7, 10, 8, 12]
-                };
-            }
-
-            // Create gradient for "New Orders" style (Green like WHMCS)
-            let gradientGreen = ctx.createLinearGradient(0, 0, 0, 300);
-            gradientGreen.addColorStop(0, 'rgba(129, 200, 104, 0.5)'); // WHMCS green
-            gradientGreen.addColorStop(1, 'rgba(129, 200, 104, 0.0)');
-
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: revenueData.labels,
-                    datasets: [{
-                        label: 'Revenue',
-                        data: revenueData.data,
-                        borderColor: '#81c868', // WHMCS Green
-                        backgroundColor: gradientGreen,
-                        borderWidth: 2,
-                        pointBackgroundColor: '#81c868',
-                        pointBorderColor: '#ffffff',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                color: '#f1f5f9',
-                                drawBorder: false,
-                            }
-                        },
-                        x: {
-                            grid: {
-                                display: false,
-                                drawBorder: false,
-                            }
-                        }
-                    }
-                }
-            });
-        });
-    </script>
 </x-app-layout>

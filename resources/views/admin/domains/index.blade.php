@@ -20,7 +20,7 @@
                         </div>
                     </div>
                     <div class="w-full sm:w-48">
-                        <select name="status" onchange="this.form.submit()" class="block w-full py-2 px-3 border border-slate-300 bg-slate-50 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        <select name="status" data-submit-on-change class="block w-full py-2 px-3 border border-slate-300 bg-slate-50 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
                             <option value="">All Statuses</option>
                             <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
                             <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>

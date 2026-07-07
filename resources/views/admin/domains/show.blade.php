@@ -1,20 +1,20 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center gap-4">
-            <a href="{{ route('admin.domains.index') }}" class="text-slate-400 hover:text-indigo-600 transition-colors">
+        <span class="flex items-center gap-3 min-w-0">
+            <a href="{{ route('admin.domains.index') }}" class="shrink-0 text-slate-400 hover:text-indigo-600 transition-colors" aria-label="Back to domains">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
             </a>
-            <h2 class="font-semibold text-2xl text-slate-800 leading-tight">
+            <span class="min-w-0 truncate">
                 {{ __('Manage Domain: ') }} <span class="text-indigo-600">{{ $domain->domain_name }}</span>
-            </h2>
-            <span class="ml-4 px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full
+            </span>
+            <span class="hidden sm:inline-flex shrink-0 px-3 py-1 text-xs leading-5 font-bold rounded-full
                 @if($domain->status === 'active') bg-emerald-100 text-emerald-800 border border-emerald-200
-                @elseif($domain->status === 'pending') bg-amber-100 text-amber-800 border border-amber-200
+                @elseif($domain->status === 'pending' || $domain->status === 'pending_transfer') bg-amber-100 text-amber-800 border border-amber-200
                 @elseif($domain->status === 'expired') bg-rose-100 text-rose-800 border border-rose-200
                 @else bg-slate-100 text-slate-800 border border-slate-200 @endif">
                 {{ ucfirst($domain->status) }}
             </span>
-        </div>
+        </span>
     </x-slot>
 
     <div class="py-8">
@@ -60,23 +60,23 @@
                     <!-- Tab Navigation -->
                     <div class="border-b border-slate-200 mb-6 overflow-x-auto">
                         <nav class="-mb-px flex space-x-6 min-w-max" aria-label="Tabs" id="domain-tabs">
-                            <button type="button" onclick="switchTab('settings')" id="tab-btn-settings" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-indigo-500 text-indigo-600">
+                            <button type="button" data-domain-tab="settings" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-indigo-500 text-indigo-600">
                                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                 Settings
                             </button>
-                            <button type="button" onclick="switchTab('nameservers')" id="tab-btn-nameservers" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                            <button type="button" data-domain-tab="nameservers" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
                                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                                 Nameservers
                             </button>
-                            <button type="button" onclick="switchTab('dns')" id="tab-btn-dns" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                            <button type="button" data-domain-tab="dns" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
                                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
                                 DNS
                             </button>
-                            <button type="button" onclick="switchTab('whois')" id="tab-btn-whois" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                            <button type="button" data-domain-tab="whois" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
                                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" /></svg>
                                 WHOIS
                             </button>
-                            <button type="button" onclick="switchTab('email')" id="tab-btn-email" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                            <button type="button" data-domain-tab="email" class="whitespace-nowrap py-4 px-1 border-b-2 font-bold text-sm transition-colors flex items-center border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300">
                                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
                                 Email
                             </button>
@@ -125,11 +125,28 @@
                                     <label class="block text-sm font-medium text-slate-700">Status</label>
                                     <select name="status" class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                         <option value="pending" {{ $domain->status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                        <option value="pending_transfer" {{ $domain->status == 'pending_transfer' ? 'selected' : '' }}>Pending Transfer</option>
                                         <option value="active" {{ $domain->status == 'active' ? 'selected' : '' }}>Active</option>
                                         <option value="expired" {{ $domain->status == 'expired' ? 'selected' : '' }}>Expired</option>
+                                        <option value="transfer_failed" {{ $domain->status == 'transfer_failed' ? 'selected' : '' }}>Transfer Failed</option>
                                         <option value="cancelled" {{ $domain->status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                                     </select>
                                 </div>
+                                @if($domain->status === 'pending_transfer' || filled($domain->transfer_status))
+                                <div class="md:col-span-2 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                                    <div class="text-xs font-bold text-amber-700 uppercase tracking-wide">Transfer Lifecycle</div>
+                                    <div class="mt-2 text-base font-black text-amber-900">{{ ucfirst(str_replace('_', ' ', $domain->transfer_status ?? 'pending')) }}</div>
+                                    <div class="mt-3 grid grid-cols-1 md:grid-cols-4 gap-3 text-sm text-amber-800">
+                                        <div>Order: {{ $domain->transfer_order_id ?: '-' }}</div>
+                                        <div>Requested: {{ $domain->transfer_requested_at ? $domain->transfer_requested_at->format('M j, Y H:i') : '-' }}</div>
+                                        <div>Checked: {{ $domain->transfer_last_checked_at ? $domain->transfer_last_checked_at->format('M j, Y H:i') : '-' }}</div>
+                                        <div>Completed: {{ $domain->transfer_completed_at ? $domain->transfer_completed_at->format('M j, Y') : '-' }}</div>
+                                    </div>
+                                    @if($domain->transfer_failure_reason)
+                                        <p class="mt-3 text-sm font-semibold text-rose-700">{{ $domain->transfer_failure_reason }}</p>
+                                    @endif
+                                </div>
+                                @endif
                                 <div class="md:col-span-2">
                                     <div class="flex items-start mt-2">
                                         <div class="flex items-center h-5">
@@ -247,7 +264,7 @@
                             </div>
 
                             <div class="flex justify-between items-center mt-4">
-                                <button type="button" onclick="addDnsRow()" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center">
+                                <button type="button" data-add-dns-row class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center">
                                     <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
                                     Add Another Record
                                 </button>
@@ -257,27 +274,6 @@
                             </div>
                         </form>
 
-                        <script>
-                        function addDnsRow() {
-                            const tbody = document.getElementById('dns-records-body');
-                            const tr = document.createElement('tr');
-                            tr.innerHTML = `
-                                <td class="px-4 py-2"><input type="text" name="dns_record_name[]" class="block w-full border-slate-300 rounded-md sm:text-sm font-mono" placeholder="@"></td>
-                                <td class="px-4 py-2">
-                                    <select name="dns_record_type[]" class="block w-full border-slate-300 rounded-md sm:text-sm font-bold">
-                                        <option value="A">A (Address)</option>
-                                        <option value="AAAA">AAAA (IPv6)</option>
-                                        <option value="CNAME">CNAME (Alias)</option>
-                                        <option value="MX">MX (Mail)</option>
-                                        <option value="TXT">TXT (Text/SPF)</option>
-                                    </select>
-                                </td>
-                                <td class="px-4 py-2"><input type="text" name="dns_record_address[]" class="block w-full border-slate-300 rounded-md sm:text-sm font-mono" placeholder="IP or Text"></td>
-                                <td class="px-4 py-2"><input type="number" name="dns_record_mxpref[]" class="block w-full border-slate-300 rounded-md sm:text-sm" placeholder="10"></td>
-                            `;
-                            tbody.appendChild(tr);
-                        }
-                        </script>
                     </div>
 
                     <!-- WHOIS Contacts Management -->
@@ -408,7 +404,7 @@
                             </div>
 
                             <div class="flex justify-between items-center mt-4">
-                                <button type="button" onclick="addEmailRow()" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center">
+                                <button type="button" data-add-email-row data-domain-name="{{ $domain->domain_name }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center">
                                     <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
                                     Add Another Mailbox
                                 </button>
@@ -418,22 +414,6 @@
                             </div>
                         </form>
 
-                        <script>
-                        function addEmailRow() {
-                            const tbody = document.getElementById('email-forwards-body');
-                            const tr = document.createElement('tr');
-                            tr.innerHTML = `
-                                <td class="px-4 py-2">
-                                    <div class="flex items-center">
-                                        <input type="text" name="mailbox[]" class="block w-full border-slate-300 rounded-md sm:text-sm font-mono text-right" placeholder="hello">
-                                        <span class="ml-2 text-slate-500 font-mono">{{ '@'.$domain->domain_name }}</span>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-2"><input type="email" name="forward_to[]" class="block w-full border-slate-300 rounded-md sm:text-sm font-mono" placeholder="your@gmail.com"></td>
-                            `;
-                            tbody.appendChild(tr);
-                        }
-                        </script>
                     </div>
 
                     <!-- Private Nameservers -->
@@ -443,34 +423,9 @@
                                 <h2 class="text-xl font-bold text-slate-800">Private Nameservers</h2>
                                 <p class="text-sm text-slate-500 mt-1">Register custom nameservers (e.g. ns1.{{ $domain->domain_name }}) pointing to specific IPs.</p>
                             </div>
-                            <button onclick="document.getElementById('register-ns-form').classList.toggle('hidden')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-500 transition-colors">
+                            <button type="button" data-toggle-target="#register-ns-form" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-500 transition-colors">
                                 Register New
                             </button>
-                        </div>
-
-                        <div id="transfer-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display: none;">
-                            <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
-                                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-                                    <h3 class="text-lg font-bold text-slate-800">Transfer Domain</h3>
-                                    <button onclick="document.getElementById('transfer-modal').style.display='none'" class="text-slate-400 hover:text-slate-500">
-                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                                    </button>
-                                </div>
-                                <form action="{{ route('admin.domains.transfer.process', $domain) }}" method="POST">
-                                    @csrf
-                                    <div class="p-6 space-y-4">
-                                        <div>
-                                            <label class="block text-sm font-medium text-slate-700 mb-1">EPP Code / Auth Code</label>
-                                            <input type="text" name="epp_code" class="block w-full border-slate-300 rounded-lg shadow-sm sm:text-sm focus:ring-indigo-500 focus:border-indigo-500" required>
-                                            <p class="mt-1 text-xs text-slate-500">Required to initiate transfer from current registrar.</p>
-                                        </div>
-                                    </div>
-                                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
-                                        <button type="button" onclick="document.getElementById('transfer-modal').style.display='none'" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
-                                        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">Initiate Transfer</button>
-                                    </div>
-                                </form>
-                            </div>
                         </div>
 
                         <div id="register-ns-form" class="hidden mb-6 bg-slate-50 p-4 rounded-lg border border-slate-200">
@@ -524,7 +479,7 @@
                         <!-- Delete Nameserver -->
                         <div class="bg-rose-50 p-4 rounded-lg border border-rose-200">
                             <h4 class="font-bold text-rose-800 mb-3 text-sm">Delete Nameserver</h4>
-                            <form action="{{ route('admin.domains.nameservers.delete', $domain) }}" method="POST" class="flex items-end space-x-4" onsubmit="return confirm('Are you sure you want to delete this nameserver?');">
+                            <form action="{{ route('admin.domains.nameservers.delete', $domain) }}" method="POST" class="flex items-end space-x-4" data-confirm="Are you sure you want to delete this nameserver?">
                                 @csrf
                                 @method('DELETE')
                                 <div class="flex-1">
@@ -555,7 +510,7 @@
                                 <p class="text-xs text-slate-500">Prevent unauthorized transfers</p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" name="registrar_lock" class="sr-only peer" onchange="this.form.submit()" {{ $domain->registrar_lock ? 'checked' : '' }}>
+                                <input type="checkbox" name="registrar_lock" class="sr-only peer" data-submit-on-change {{ $domain->registrar_lock ? 'checked' : '' }}>
                                 <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
                             </label>
                         </form>
@@ -568,7 +523,7 @@
                                 <p class="text-xs text-slate-500">Hide public contact details</p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" name="privacy_protection" class="sr-only peer" onchange="this.form.submit()" {{ $domain->privacy_protection ? 'checked' : '' }}>
+                                <input type="checkbox" name="privacy_protection" class="sr-only peer" data-submit-on-change {{ $domain->privacy_protection ? 'checked' : '' }}>
                                 <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
                             </label>
                         </form>
@@ -658,37 +613,4 @@
             </div>
         </div>
     </div>
-
-    @push('scripts')
-    <script>
-        function switchTab(tabId) {
-            // Hide all tab content
-            document.querySelectorAll('.tab-content').forEach(function(el) {
-                el.classList.add('hidden');
-            });
-
-            // Remove active classes from all buttons
-            document.querySelectorAll('#domain-tabs button').forEach(function(el) {
-                el.classList.remove('border-indigo-500', 'text-indigo-600');
-                el.classList.add('border-transparent', 'text-slate-500');
-            });
-
-            // Show selected tab content
-            let tabContent = document.getElementById('tab-' + tabId);
-            if (tabContent) tabContent.classList.remove('hidden');
-
-            if (tabId === 'nameservers') {
-                let privateNs = document.getElementById('tab-private-nameservers');
-                if (privateNs) privateNs.classList.remove('hidden');
-            }
-
-            // Add active class to selected button
-            var btn = document.getElementById('tab-btn-' + tabId);
-            if (btn) {
-                btn.classList.remove('border-transparent', 'text-slate-500');
-                btn.classList.add('border-indigo-500', 'text-indigo-600');
-            }
-        }
-    </script>
-    @endpush
 </x-app-layout>

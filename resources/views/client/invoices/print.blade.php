@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice #{{ $invoice->id }}</title>
+    @vite(['resources/js/app.js'])
     <style>
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; margin: 0; padding: 0; background: #fff; }
         .invoice-box { max-width: 800px; margin: auto; padding: 50px; font-size: 14px; line-height: 24px; color: #333; position: relative; }
@@ -50,7 +51,8 @@
         .page-num { text-align: right; margin-top: 15px; font-weight: bold; }
     </style>
 </head>
-<body onload="window.print()">
+<body>
+    <div data-print-on-load class="hidden" aria-hidden="true"></div>
     <div class="invoice-box">
         @php
             $companyName = \App\Models\Setting::where('key', 'company_name')->value('value') ?? config('app.name', '');

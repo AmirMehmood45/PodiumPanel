@@ -70,7 +70,7 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-right space-x-3">
-                                <form action="{{ route('admin.servers.sync-accounts', $server) }}" method="POST" class="inline" onsubmit="return confirm('Syncing accounts will import any existing WHM accounts into the billing system. This might take a few moments. Continue?')">
+                                <form action="{{ route('admin.servers.sync-accounts', $server) }}" method="POST" class="inline" data-confirm="Syncing accounts will import any existing WHM accounts into the billing system. This might take a few moments. Continue?">
                                     @csrf
                                     <button type="submit" class="text-sky-600 hover:text-sky-700 text-xs font-bold uppercase tracking-wider">Sync</button>
                                 </form>
@@ -78,9 +78,9 @@
                                 <a href="{{ route('admin.servers.cphulk', $server) }}" class="text-emerald-600 hover:text-emerald-700 text-xs font-bold uppercase tracking-wider">cPHulk</a>
                                 @endif
                                 <a href="{{ route('admin.servers.edit', $server) }}" class="text-indigo-600 hover:text-indigo-700 text-xs font-bold uppercase tracking-wider">Edit</a>
-                                <form action="{{ route('admin.servers.destroy', $server) }}" method="POST" class="inline">
+                                <form action="{{ route('admin.servers.destroy', $server) }}" method="POST" class="inline" data-confirm="Are you sure you want to delete this server?">
                                     @csrf @method('DELETE')
-                                    <button type="submit" onclick="return confirm('Are you sure you want to delete this server?')" class="text-rose-600 hover:text-rose-700 text-xs font-bold uppercase tracking-wider">Delete</button>
+                                    <button type="submit" class="text-rose-600 hover:text-rose-700 text-xs font-bold uppercase tracking-wider">Delete</button>
                                 </form>
                             </td>
                         </tr>

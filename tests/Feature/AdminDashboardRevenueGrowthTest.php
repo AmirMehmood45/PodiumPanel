@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Invoice;
+use App\Models\ClientService;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -40,6 +42,44 @@ class AdminDashboardRevenueGrowthTest extends TestCase
                 return (float) $stats['monthly_revenue'] === 1500.0
                     && (float) $stats['revenue_growth'] === 50.0;
             });
+    }
+
+    public function test_admin_dashboard_labels_pending_service_count_honestly(): void
+    {
+        Cache::flush();
+
+        $admin = User::factory()->create();
+        $client = User::factory()->create();
+        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'client', 'guard_name' => 'web']);
+        $admin->assignRole($adminRole);
+
+        $product = Product::create([
+            'name' => 'Pending Hosting',
+            'type' => 'hosting',
+            'description' => 'Pending service fixture',
+            'pricing_type' => 'recurring',
+            'require_domain' => true,
+            'auto_setup' => 'payment',
+            'is_active' => true,
+        ]);
+
+        ClientService::create([
+            'user_id' => $client->id,
+            'product_id' => $product->id,
+            'domain' => 'pending-service.test',
+            'status' => 'pending',
+            'billing_cycle' => 'monthly',
+            'recurring_amount' => 10,
+            'next_due_date' => now()->addMonth()->toDateString(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('stats', fn (array $stats): bool => (int) $stats['pending_services'] === 1)
+            ->assertSee('Pending Services')
+            ->assertDontSee('Pending Orders');
     }
 
     private function createInvoice(User $user, float $total, string $status, Carbon $createdAt): Invoice

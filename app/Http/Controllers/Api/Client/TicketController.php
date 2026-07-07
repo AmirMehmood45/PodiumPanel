@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\ApiController;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketReply;
+use App\Services\WebhookEventService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TicketController extends ApiController
 {
@@ -31,23 +33,25 @@ class TicketController extends ApiController
         return $this->paginated($query->paginate(15));
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, WebhookEventService $webhooks): JsonResponse
     {
         $validated = $request->validate([
-            'department' => ['required', 'string'],
+            'department' => ['required', Rule::in(Ticket::departmentKeys())],
             'subject' => ['required', 'string', 'max:255'],
             'message' => ['required', 'string'],
-            'priority' => ['required', 'in:low,medium,high'],
+            'priority' => ['required', Rule::in(Ticket::priorityKeys())],
             'attachments.*' => ['nullable', 'file', 'max:10240'],
         ]);
 
-        $ticket = Ticket::create([
+        $ticket = new Ticket([
             'user_id' => $request->user()->getOwnerId(),
             'department' => $validated['department'],
             'subject' => $validated['subject'],
             'status' => 'open',
             'priority' => $validated['priority'],
         ]);
+        $ticket->applySlaTargets(now());
+        $ticket->save();
 
         $reply = TicketReply::create([
             'ticket_id' => $ticket->id,
@@ -56,6 +60,7 @@ class TicketController extends ApiController
         ]);
 
         $this->storeAttachments($request, $reply);
+        $webhooks->publishTicketCreated($ticket->fresh(['user']), $reply);
 
         return response()->json([
             'message' => 'Ticket created successfully.',
@@ -63,7 +68,7 @@ class TicketController extends ApiController
         ], 201);
     }
 
-    public function reply(Request $request, int $ticket): JsonResponse
+    public function reply(Request $request, int $ticket, WebhookEventService $webhooks): JsonResponse
     {
         $ticket = Ticket::where('user_id', $request->user()->getOwnerId())->findOrFail($ticket);
 
@@ -79,7 +84,10 @@ class TicketController extends ApiController
         ]);
 
         $this->storeAttachments($request, $reply);
-        $ticket->update(['status' => 'open']);
+        $ticket->status = 'open';
+        $ticket->refreshSlaStatus();
+        $ticket->save();
+        $webhooks->publishTicketReplied($ticket->fresh(['user']), $reply);
 
         return response()->json([
             'message' => 'Reply added successfully.',

@@ -49,7 +49,7 @@
                 </div>
             </div>
             
-            <form method="POST" action="{{ route('admin.invoices.bulk') }}" id="bulk-action-form">
+            <form method="POST" action="{{ route('admin.invoices.bulk') }}" id="bulk-action-form" data-confirm="Are you sure you want to perform this bulk action?">
                 @csrf
                 <div class="bg-slate-50 px-6 py-3 border-b border-slate-200 flex items-center space-x-4">
                     <span class="text-sm font-bold text-slate-600">Bulk Actions:</span>
@@ -59,7 +59,7 @@
                         <option value="mark_unpaid">Mark as Unpaid</option>
                         <option value="delete">Delete</option>
                     </select>
-                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-500 transition-colors" onclick="return confirm('Are you sure you want to perform this bulk action?');">Apply</button>
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-500 transition-colors">Apply</button>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -67,7 +67,7 @@
                         <thead class="text-xs text-slate-500 uppercase tracking-wider bg-slate-50 border-b border-slate-200">
                             <tr>
                                 <th class="px-6 py-4 font-bold w-10">
-                                    <input type="checkbox" id="select-all" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <input type="checkbox" id="select-all" data-check-all-target=".bulk-checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                                 </th>
                                 <th class="px-6 py-4 font-bold">Invoice #</th>
                                 <th class="px-6 py-4 font-bold">Client</th>
@@ -111,7 +111,7 @@
                                         @php
                                             $shareUrl = \Illuminate\Support\Facades\URL::signedRoute('client.invoices.guest', ['invoice' => $invoice->id], now()->addDays(30));
                                         @endphp
-                                        <a href="#" onclick="window.open('{{ route('admin.invoices.show', $invoice) }}?print=1', '_blank'); return false;" class="text-slate-500 hover:text-slate-700" title="Print Invoice">
+                                        <a href="{{ route('admin.invoices.pdf', $invoice) }}" target="_blank" class="text-slate-500 hover:text-slate-700" title="Print Invoice">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                                         </a>
                                         <a href="mailto:?subject={{ urlencode('Invoice #' . $invoice->id) }}&body={{ urlencode('Please find your invoice here: ' . $shareUrl) }}" class="text-sky-500 hover:text-sky-700" title="Email Invoice">
@@ -141,12 +141,4 @@
             @endif
         </div>
     </div>
-
-    <script>
-        document.getElementById('select-all').addEventListener('change', function(e) {
-            document.querySelectorAll('.bulk-checkbox').forEach(function(checkbox) {
-                checkbox.checked = e.target.checked;
-            });
-        });
-    </script>
 </x-app-layout>

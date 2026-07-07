@@ -13,8 +13,24 @@ use Spatie\Permission\Traits\HasRoles;
 use OwenIt\Auditing\Contracts\Auditable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'referred_by', 'github_id', 'google_id'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'phone',
+    'company',
+    'country',
+    'address1',
+    'address2',
+    'city',
+    'state',
+    'postal_code',
+    'status',
+    'referred_by',
+    'github_id',
+    'google_id',
+])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements Auditable
 {
     /** @use HasFactory<UserFactory> */

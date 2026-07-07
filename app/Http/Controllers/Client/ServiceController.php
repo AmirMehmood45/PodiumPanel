@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Services\ClientServiceChangeService;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
 
 class ServiceController extends Controller
@@ -33,10 +36,15 @@ class ServiceController extends Controller
     public function show(Request $request, $id)
     {
         $service = \App\Models\ClientService::where('user_id', $request->user()->getOwnerId())
-            ->with(['product', 'server'])
+            ->with(['product.pricings', 'server', 'serviceChanges.invoice', 'serviceChanges.toProduct'])
             ->findOrFail($id);
 
         $monitors = \App\Models\UptimeMonitor::where('client_service_id', $service->id)->get();
+        $linkedDomain = $service->domain
+            ? \App\Models\Domain::where('user_id', $request->user()->getOwnerId())
+                ->where('domain_name', $service->domain)
+                ->first()
+            : null;
 
         $isIpBlacklisted = false;
         if ($service->status === 'active' && $service->server) {
@@ -44,23 +52,40 @@ class ServiceController extends Controller
             $isIpBlacklisted = $whm->isIpBlacklisted($service->server, $request->ip());
         }
 
-        return view('client.services.show', compact('service', 'monitors', 'isIpBlacklisted'));
+        $serviceChanges = app(ClientServiceChangeService::class);
+        $availableUpgradeProducts = $serviceChanges->availableProductsFor($service);
+        $pendingServiceChange = $service->serviceChanges
+            ->whereIn('status', ['pending_payment', 'processing', 'failed'])
+            ->sortByDesc('updated_at')
+            ->first();
+
+        return view('client.services.show', compact('service', 'monitors', 'isIpBlacklisted', 'linkedDomain', 'availableUpgradeProducts', 'pendingServiceChange'));
     }
 
     public function create()
     {
-        $products = \App\Models\Product::with('pricings')->where('is_active', true)->get();
+        $products = \App\Models\Product::with([
+            'pricings',
+            'addons',
+            'configurableOptionGroups.options.values',
+        ])->where('is_active', true)->get();
         return view('client.services.create', compact('products'));
     }
 
-    public function order(Request $request)
+    public function order(Request $request, OrderService $orders)
     {
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'domain' => 'nullable|string',
             'billing_cycle' => 'required|string|in:monthly,quarterly,semi_annually,annually,biennially,triennially,one-time,free',
             'coupon_code' => 'nullable|string|max:64',
+            'addons' => 'nullable|array',
+            'addons.*' => 'integer|exists:product_addons,id',
+            'configurable_options' => 'nullable|array',
+            'configurable_options.*' => 'integer|exists:configurable_option_values,id',
         ]);
+
+        $product = \App\Models\Product::with('pricings')->findOrFail($validated['product_id']);
 
         $fraudService = app(\App\Services\FraudProtectionService::class);
         $fraudCheck = $fraudService->checkFraud($request, $request->user());
@@ -70,70 +95,19 @@ class ServiceController extends Controller
         }
 
         if ($fraudCheck['requires_review'] ?? false) {
+            $orders->createReviewOrder($request->user(), $product, $validated, $fraudCheck, $request->ip());
+
             return redirect()->back()->with('status', 'Order held for manual review: ' . $fraudCheck['reason']);
         }
 
-        $product = \App\Models\Product::with('pricings')->findOrFail($validated['product_id']);
-
-        $pricing = $product->pricings->first();
-        $amount = 0;
-        $setupFee = 0;
-
-        if ($product->pricing_type !== 'free' && $pricing) {
-            $cycle = $validated['billing_cycle'];
-            if ($product->pricing_type === 'recurring') {
-                $amount = $pricing->{$cycle};
-            } elseif ($product->pricing_type === 'one-time') {
-                $amount = $pricing->monthly; // Used as the one-time field in our DB schema
-            }
-            $setupFee = $pricing->setup_fee ?? 0;
-        }
-
-        $service = \App\Models\ClientService::create([
-            'user_id' => $request->user()->getOwnerId(),
-            'product_id' => $product->id,
-            'domain' => $validated['domain'] ?? null,
-            'status' => 'pending',
-            'billing_cycle' => $validated['billing_cycle'],
-            'recurring_amount' => $amount,
-            'next_due_date' => now(), // due immediately for first payment
-        ]);
+        $order = $orders->placeOrder($request->user(), $product, $validated, $request->ip());
 
         if ($product->pricing_type !== 'free') {
-            $lineItems = [];
-
-            if ($amount > 0) {
-                $lineItems[] = [
-                    'description' => $product->name . ' - ' . ucfirst($validated['billing_cycle']),
-                    'amount' => $amount,
-                    'related_service_id' => $service->id,
-                    'product_id' => $product->id,
-                ];
-            }
-
-            if ($setupFee > 0) {
-                $lineItems[] = [
-                    'description' => 'Setup Fee',
-                    'amount' => $setupFee,
-                    'product_id' => $product->id,
-                ];
-            }
-
-            $invoice = app(\App\Services\BillingService::class)->createInvoiceForItems(
-                \App\Models\User::findOrFail($request->user()->getOwnerId()),
-                $lineItems,
-                [
-                    'currency' => $pricing->currency_code ?? (\App\Models\Setting::where('key', 'currency_code')->value('value') ?? 'USD'),
-                    'due_date' => now(),
-                ],
-                $validated['coupon_code'] ?? null,
-            );
-
             $notificationService = app(\App\Services\NotificationService::class);
             if ($request->user()->phone) {
-                $notificationService->sendWhatsApp($request->user()->phone, 'Your order for ' . $product->name . ' has been received. Please pay invoice #' . $invoice->id . ' to activate.');
+                $notificationService->sendWhatsApp($request->user()->phone, 'Your order for ' . $product->name . ' has been received. Please pay invoice #' . $order->invoice_id . ' to activate.');
             }
-            return redirect()->route('client.invoices.show', $invoice)->with('status', 'Order placed successfully. Please pay your invoice to activate.');
+            return redirect()->route('client.invoices.show', $order->invoice)->with('status', 'Order placed successfully. Please pay your invoice to activate.');
         }
 
         $notificationService = app(\App\Services\NotificationService::class);
@@ -141,6 +115,36 @@ class ServiceController extends Controller
             $notificationService->sendWhatsApp($request->user()->phone, 'Your free service ' . $product->name . ' has been activated!');
         }
         return redirect()->route('client.services.index')->with('status', 'Service ordered successfully!');
+    }
+
+    public function requestPackageChange(Request $request, $id, ClientServiceChangeService $serviceChanges)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+        ]);
+
+        $service = \App\Models\ClientService::where('user_id', $request->user()->getOwnerId())
+            ->with(['product', 'user'])
+            ->findOrFail($id);
+        $product = Product::with('pricings')->findOrFail($validated['product_id']);
+
+        $change = $serviceChanges->requestChange($service, $product, $request->user());
+
+        if ($change->invoice && $change->invoice->status !== 'paid') {
+            return redirect()
+                ->route('client.invoices.show', $change->invoice)
+                ->with('status', 'Package change requested. Please pay the prorated invoice to apply it.');
+        }
+
+        if ($change->fresh()->status === 'completed') {
+            return redirect()
+                ->route('client.services.show', $service)
+                ->with('status', 'Package changed successfully.');
+        }
+
+        return redirect()
+            ->route('client.services.show', $service)
+            ->with('error', 'Package change could not be completed. Support has been notified.');
     }
 
     public function sso(Request $request, $id, $app = 'cpaneld')

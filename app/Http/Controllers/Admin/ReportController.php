@@ -3,56 +3,85 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Invoice;
-use App\Models\User;
-use App\Models\Ticket;
-use Carbon\Carbon;
+use App\Services\AdminReportService;
+use App\Services\ExportService;
+use App\Services\GatewaySettlementImportService;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 
 class ReportController extends Controller
 {
-    public function index()
+    public function index(AdminReportService $reports)
     {
-        // Basic Reporting Dashboard
-        
-        // Income this month vs last month
-        $incomeThisMonth = Invoice::where('status', 'paid')
-            ->whereMonth('paid_at', Carbon::now()->month)
-            ->whereYear('paid_at', Carbon::now()->year)
-            ->sum('total');
+        return view('admin.reports.index', $reports->summary());
+    }
 
-        $incomeLastMonth = Invoice::where('status', 'paid')
-            ->whereMonth('paid_at', Carbon::now()->subMonth()->month)
-            ->whereYear('paid_at', Carbon::now()->subMonth()->year)
-            ->sum('total');
+    public function export(Request $request, AdminReportService $reports, ExportService $exporter)
+    {
+        $validated = $request->validate([
+            'report' => ['required', 'in:mrr,aging,tax,settlement,ledger,ledger_reconciliation,provider_settlement,product_revenue,client_cohorts,tax_jurisdictions,orders'],
+        ]);
 
-        // New Clients this month
-        $newClientsThisMonth = User::whereMonth('created_at', Carbon::now()->month)
-            ->whereYear('created_at', Carbon::now()->year)
-            ->count();
+        $report = $validated['report'];
 
-        // Tickets opened this month
-        $ticketsThisMonth = Ticket::whereMonth('created_at', Carbon::now()->month)
-            ->whereYear('created_at', Carbon::now()->year)
-            ->count();
+        return $exporter->toCsv(
+            $reports->exportRows($report),
+            $reports->exportColumns($report),
+            $report . '_report_' . date('Y-m-d')
+        );
+    }
 
-        // Monthly Income Chart Data (Last 6 Months)
-        $monthlyIncome = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = Carbon::now()->subMonths($i);
-            $total = Invoice::where('status', 'paid')
-                ->whereMonth('paid_at', $month->month)
-                ->whereYear('paid_at', $month->year)
-                ->sum('total');
-            $monthlyIncome[$month->format('M Y')] = $total;
+    public function importSettlement(Request $request, GatewaySettlementImportService $importer)
+    {
+        $validated = $request->validate([
+            'settlement_csv' => ['required', 'string'],
+        ]);
+
+        try {
+            $records = $importer->import(
+                $this->parseSettlementCsv($validated['settlement_csv']),
+                $request->user(),
+            );
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['settlement_csv' => $e->getMessage()])->withInput();
         }
 
-        return view('admin.reports.index', compact(
-            'incomeThisMonth', 
-            'incomeLastMonth', 
-            'newClientsThisMonth', 
-            'ticketsThisMonth',
-            'monthlyIncome'
-        ));
+        return back()->with('status', "Imported {$records->count()} gateway settlement record(s).");
+    }
+
+    private function parseSettlementCsv(string $csv): array
+    {
+        $lines = collect(preg_split('/\r\n|\r|\n/', trim($csv)))
+            ->filter(fn (string $line): bool => trim($line) !== '')
+            ->values();
+
+        if ($lines->count() < 2) {
+            throw new InvalidArgumentException('Settlement CSV must include a header and at least one data row.');
+        }
+
+        $headers = array_map(
+            fn (string $header): string => strtolower(trim($header)),
+            str_getcsv($lines->shift()),
+        );
+
+        $required = ['gateway', 'provider_event_id', 'provider_transaction_id', 'type', 'amount', 'currency', 'settled_at'];
+        $missing = array_values(array_diff($required, $headers));
+
+        if ($missing !== []) {
+            throw new InvalidArgumentException('Settlement CSV is missing columns: ' . implode(', ', $missing) . '.');
+        }
+
+        return $lines
+            ->map(function (string $line) use ($headers): array {
+                $values = str_getcsv($line);
+                $row = [];
+
+                foreach ($headers as $index => $header) {
+                    $row[$header] = $values[$index] ?? '';
+                }
+
+                return $row;
+            })
+            ->all();
     }
 }

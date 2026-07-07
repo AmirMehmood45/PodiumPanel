@@ -17,6 +17,16 @@ class Product extends Model implements Auditable
         return $this->hasMany(ProductPricing::class);
     }
 
+    public function addons()
+    {
+        return $this->belongsToMany(ProductAddon::class);
+    }
+
+    public function configurableOptionGroups()
+    {
+        return $this->belongsToMany(ConfigurableOptionGroup::class, 'product_configurable_option_group');
+    }
+
     protected static function booted()
     {
         static::saved(function ($product) {

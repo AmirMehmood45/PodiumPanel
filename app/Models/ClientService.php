@@ -41,4 +41,29 @@ class ClientService extends Model implements Auditable
     {
         return $this->hasMany(UptimeMonitor::class);
     }
+
+    public function order()
+    {
+        return $this->hasOne(Order::class);
+    }
+
+    public function addons()
+    {
+        return $this->hasMany(ClientServiceAddon::class);
+    }
+
+    public function moduleActions()
+    {
+        return $this->hasMany(ModuleAction::class);
+    }
+
+    public function serviceChanges()
+    {
+        return $this->hasMany(ClientServiceChange::class);
+    }
+
+    public function configurableOptions()
+    {
+        return $this->hasMany(ClientServiceOption::class);
+    }
 }

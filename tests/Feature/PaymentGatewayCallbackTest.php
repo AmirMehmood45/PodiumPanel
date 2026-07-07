@@ -21,18 +21,22 @@ class PaymentGatewayCallbackTest extends TestCase
             url("/payment/invoices/{$invoice->id}/jazzcash/callback"),
             route('client.invoices.callback', ['invoice' => $invoice->id, 'gateway' => 'jazzcash'])
         );
+
+        $this->assertSame(
+            url('/payment/webhooks/stripe'),
+            route('payment.webhooks', ['gateway' => 'stripe'])
+        );
     }
 
-    public function test_easypaisa_callback_fails_closed_without_verified_response_hash(): void
+    public function test_easypaisa_callback_is_not_registered_as_supported_gateway(): void
     {
         $invoice = $this->createUnpaidInvoice(User::factory()->create(), 12.50, 'PKR');
 
-        $this->post(route('client.invoices.callback', ['invoice' => $invoice, 'gateway' => 'easypaisa']), [
+        $this->post("/payment/invoices/{$invoice->id}/easypaisa/callback", [
             'status' => '0000',
             'transactionId' => 'ep_unverified_123',
         ])
-            ->assertRedirect(route('client.invoices.show', $invoice))
-            ->assertSessionHas('error');
+            ->assertNotFound();
 
         $this->assertSame('unpaid', $invoice->fresh()->status);
         $this->assertNull($invoice->fresh()->paid_at);
@@ -103,6 +107,166 @@ class PaymentGatewayCallbackTest extends TestCase
         $this->assertDatabaseCount('transactions', 1);
     }
 
+    public function test_stripe_webhook_requires_valid_signature_without_mutation(): void
+    {
+        config(['services.stripe.webhook_secret' => 'whsec_test_secret']);
+
+        $invoice = $this->createUnpaidInvoice(User::factory()->create());
+        $payload = $this->stripeCheckoutPayload($invoice, 'pi_bad_signature');
+
+        $this->call(
+            'POST',
+            route('payment.webhooks', ['gateway' => 'stripe']),
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => 't=' . time() . ',v1=invalid',
+            ],
+            $payload
+        )->assertBadRequest();
+
+        $this->assertSame('unpaid', $invoice->fresh()->status);
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_stripe_webhook_records_verified_payment_and_replays_idempotently(): void
+    {
+        config(['services.stripe.webhook_secret' => 'whsec_test_secret']);
+
+        $invoice = $this->createUnpaidInvoice(User::factory()->create());
+        $payload = $this->stripeCheckoutPayload($invoice, 'pi_webhook_001');
+        $signature = $this->stripeSignature($payload, 'whsec_test_secret');
+
+        $provisioning = Mockery::mock(ProvisioningService::class);
+        $provisioning->shouldNotReceive('provisionAccount');
+        $this->app->instance(ProvisioningService::class, $provisioning);
+
+        $this->call(
+            'POST',
+            route('payment.webhooks', ['gateway' => 'stripe']),
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => $signature,
+            ],
+            $payload
+        )
+            ->assertOk()
+            ->assertJsonPath('message', 'Payment recorded.');
+
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertDatabaseHas('transactions', [
+            'invoice_id' => $invoice->id,
+            'gateway' => 'stripe',
+            'transaction_id' => 'pi_webhook_001',
+            'amount' => 25.00,
+            'currency' => 'USD',
+            'status' => 'completed',
+        ]);
+
+        $this->call(
+            'POST',
+            route('payment.webhooks', ['gateway' => 'stripe']),
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => $signature,
+            ],
+            $payload
+        )
+            ->assertOk()
+            ->assertJsonPath('message', 'Payment already processed.');
+
+        $this->assertDatabaseCount('transactions', 1);
+    }
+
+    public function test_paypal_webhook_records_signed_capture_and_rejects_replay_conflicts(): void
+    {
+        config(['paypal.webhook_signing_secret' => 'paypal_test_secret']);
+
+        $invoice = $this->createUnpaidInvoice(User::factory()->create());
+        $payload = json_encode([
+            'id' => 'WH-AUD048',
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource' => [
+                'id' => 'PAYPAL-CAPTURE-001',
+                'custom_id' => (string) $invoice->id,
+                'amount' => [
+                    'value' => '25.00',
+                    'currency_code' => 'USD',
+                ],
+            ],
+        ]);
+
+        $this->postSignedPayPalWebhook($payload, 'paypal_test_secret')
+            ->assertOk()
+            ->assertJsonPath('message', 'Payment recorded.');
+
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertDatabaseHas('transactions', [
+            'invoice_id' => $invoice->id,
+            'gateway' => 'paypal',
+            'transaction_id' => 'PAYPAL-CAPTURE-001',
+            'amount' => 25.00,
+            'currency' => 'USD',
+            'status' => 'completed',
+        ]);
+
+        $otherInvoice = $this->createUnpaidInvoice(User::factory()->create());
+        $conflictPayload = json_encode([
+            'id' => 'WH-AUD048-CONFLICT',
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource' => [
+                'id' => 'PAYPAL-CAPTURE-001',
+                'custom_id' => (string) $otherInvoice->id,
+                'amount' => [
+                    'value' => '25.00',
+                    'currency_code' => 'USD',
+                ],
+            ],
+        ]);
+
+        $this->postSignedPayPalWebhook($conflictPayload, 'paypal_test_secret')
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Provider transaction ID is already linked to another payment.');
+
+        $this->assertSame('unpaid', $otherInvoice->fresh()->status);
+        $this->assertDatabaseCount('transactions', 1);
+    }
+
+    public function test_jazzcash_ipn_records_verified_payment_once(): void
+    {
+        config(['services.jazzcash.integrity_salt' => 'test_salt']);
+
+        $invoice = $this->createUnpaidInvoice(User::factory()->create(), 12.50, 'PKR');
+        $payload = $this->jazzcashPayload($invoice);
+
+        $this->post(route('payment.webhooks', ['gateway' => 'jazzcash']), $payload)
+            ->assertOk()
+            ->assertJsonPath('message', 'Payment recorded.');
+
+        $this->post(route('payment.webhooks', ['gateway' => 'jazzcash']), $payload)
+            ->assertOk()
+            ->assertJsonPath('message', 'Payment already processed.');
+
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertDatabaseHas('transactions', [
+            'invoice_id' => $invoice->id,
+            'gateway' => 'jazzcash',
+            'transaction_id' => $payload['pp_TxnRefNo'],
+            'amount' => 12.50,
+            'currency' => 'PKR',
+            'status' => 'completed',
+        ]);
+        $this->assertDatabaseCount('transactions', 1);
+    }
+
     public function test_client_payment_start_remains_non_mutating_when_gateway_is_not_configured(): void
     {
         config([
@@ -168,5 +332,58 @@ class PaymentGatewayCallbackTest extends TestCase
         $hashString = $salt . '&' . implode('&', $values);
 
         return hash_hmac('sha256', $hashString, $salt);
+    }
+
+    private function stripeCheckoutPayload(Invoice $invoice, string $paymentIntent): string
+    {
+        return json_encode([
+            'id' => 'evt_' . $paymentIntent,
+            'object' => 'event',
+            'type' => 'checkout.session.completed',
+            'data' => [
+                'object' => [
+                    'id' => 'cs_' . $paymentIntent,
+                    'object' => 'checkout.session',
+                    'client_reference_id' => (string) $invoice->id,
+                    'payment_status' => 'paid',
+                    'payment_intent' => $paymentIntent,
+                    'amount_total' => (int) round($invoice->total * 100),
+                    'currency' => strtolower($invoice->currency),
+                    'metadata' => [
+                        'invoice_id' => (string) $invoice->id,
+                    ],
+                ],
+            ],
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    private function stripeSignature(string $payload, string $secret): string
+    {
+        $timestamp = time();
+        $signature = hash_hmac('sha256', $timestamp . '.' . $payload, $secret);
+
+        return "t={$timestamp},v1={$signature}";
+    }
+
+    private function postSignedPayPalWebhook(string $payload, string $secret)
+    {
+        $transmissionId = 'txn-' . md5($payload);
+        $timestamp = now()->toIso8601String();
+        $signature = base64_encode(hash_hmac('sha256', $transmissionId . '|' . $timestamp . '|' . $payload, $secret, true));
+
+        return $this->call(
+            'POST',
+            route('payment.webhooks', ['gateway' => 'paypal']),
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_PAYPAL_TRANSMISSION_ID' => $transmissionId,
+                'HTTP_PAYPAL_TRANSMISSION_TIME' => $timestamp,
+                'HTTP_PAYPAL_TRANSMISSION_SIG' => $signature,
+            ],
+            $payload
+        );
     }
 }
