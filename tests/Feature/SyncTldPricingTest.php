@@ -31,17 +31,17 @@ class SyncTldPricingTest extends TestCase
 
         $this->assertDatabaseHas('tld_pricings', [
             'extension' => '.com',
-            'register_price' => 11.496,
-            'renew_price' => 12.696,
-            'transfer_price' => 10.296,
+            'register_price' => 11.50,
+            'renew_price' => 12.70,
+            'transfer_price' => 10.30,
             'is_active' => true,
         ]);
 
         $this->assertDatabaseHas('tld_pricings', [
             'extension' => '.net',
-            'register_price' => 14.376,
-            'renew_price' => 15.576,
-            'transfer_price' => 13.176,
+            'register_price' => 14.38,
+            'renew_price' => 15.58,
+            'transfer_price' => 13.18,
             'is_active' => true,
         ]);
 
