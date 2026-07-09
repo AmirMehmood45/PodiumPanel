@@ -133,7 +133,7 @@ class CreditBalanceLedgerTest extends TestCase
         $this->assertNotNull($secondInvoice->fresh()->paid_at);
         $service = ClientService::where('user_id', $client->id)->sole();
         $this->assertSame('active', $service->status);
-        $this->assertEquals(Carbon::parse($originalNextDueDate)->addMonth()->toDateString(), Carbon::parse($service->next_due_date)->toDateString());
+        $this->assertEquals(Carbon::parse($originalNextDueDate)->addMonth()->toDateString(), \Carbon\Carbon::parse($service->next_due_date)->toDateString());
         $this->assertSame('active', Domain::where('domain_name', 'credit-lifecycle.test')->sole()->status);
         $this->assertDatabaseCount('transactions', 2);
         $this->assertDatabaseHas('transactions', [
