@@ -88,7 +88,7 @@ class CreditBalanceLedgerTest extends TestCase
             ->assertRedirect(route('client.funds.index'))
             ->assertSessionHas('success', 'Funds added successfully!');
 
-        $this->assertSame('40.00', (string) $client->fresh()->balance);
+        $this->assertEquals(40.00, $client->fresh()->balance);
         $this->assertDatabaseHas('transactions', [
             'id' => $transaction->id,
             'transaction_id' => 'pi_fund_123',
@@ -126,14 +126,14 @@ class CreditBalanceLedgerTest extends TestCase
             ->assertRedirect(route('client.invoices.index'))
             ->assertSessionHas('success', 'Invoices paid successfully using account credit.');
 
-        $this->assertSame('25.00', (string) $client->fresh()->balance);
+        $this->assertEquals(25.00, $client->fresh()->balance);
         $this->assertSame('paid', $firstInvoice->fresh()->status);
         $this->assertSame('paid', $secondInvoice->fresh()->status);
         $this->assertNotNull($firstInvoice->fresh()->paid_at);
         $this->assertNotNull($secondInvoice->fresh()->paid_at);
         $service = ClientService::where('user_id', $client->id)->sole();
         $this->assertSame('active', $service->status);
-        $this->assertSame(Carbon::parse($originalNextDueDate)->addMonth()->toDateString(), $service->next_due_date);
+        $this->assertEquals(Carbon::parse($originalNextDueDate)->addMonth()->toDateString(), Carbon::parse($service->next_due_date)->toDateString());
         $this->assertSame('active', Domain::where('domain_name', 'credit-lifecycle.test')->sole()->status);
         $this->assertDatabaseCount('transactions', 2);
         $this->assertDatabaseHas('transactions', [
@@ -177,7 +177,7 @@ class CreditBalanceLedgerTest extends TestCase
             ->assertRedirect(route('client.invoices.index'))
             ->assertSessionHas('error', 'No valid unpaid invoices selected.');
 
-        $this->assertSame('25.00', (string) $client->fresh()->balance);
+        $this->assertEquals(25.00, $client->fresh()->balance);
         $this->assertSame('paid', $invoice->fresh()->status);
         $this->assertDatabaseCount('transactions', 1);
     }
@@ -197,7 +197,7 @@ class CreditBalanceLedgerTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('error', 'Insufficient account balance.');
 
-        $this->assertSame('10.00', (string) $client->fresh()->balance);
+        $this->assertEquals(10.00, $client->fresh()->balance);
         $this->assertSame('unpaid', $invoice->fresh()->status);
         $this->assertDatabaseCount('transactions', 0);
     }

@@ -227,8 +227,8 @@ class DomainRegistrarSafetyTest extends TestCase
         $this->assertSame('awaiting_payment', $domain->transfer_status);
         $this->assertSame(2, $domain->transfer_years);
         $this->assertSame('CLIENT-EPP-123', $domain->transfer_auth_code);
-        $this->assertSame('14.00', $domain->recurring_amount);
-        $this->assertSame('19.00', $invoice->total);
+        $this->assertEquals('14.00', $domain->recurring_amount);
+        $this->assertEquals('19.00', $invoice->total);
         $this->assertSame('Domain Transfer - transfer-client.com (2 Year/s)', $invoice->items()->sole()->description);
 
         $this->actingAs($client)

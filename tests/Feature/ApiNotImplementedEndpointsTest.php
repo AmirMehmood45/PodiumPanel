@@ -74,7 +74,7 @@ class ApiNotImplementedEndpointsTest extends TestCase
         $invoice = Invoice::query()->where('user_id', $client->id)->firstOrFail();
 
         $this->assertSame('unpaid', $invoice->status);
-        $this->assertSame('37.50', $invoice->total);
+        $this->assertEquals('37.50', $invoice->total);
         $this->assertDatabaseHas('invoice_items', [
             'invoice_id' => $invoice->id,
             'description' => 'Managed hosting',

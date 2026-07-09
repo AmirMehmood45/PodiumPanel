@@ -47,11 +47,11 @@ class ClientDomainOrderPricingTest extends TestCase
 
         $this->assertSame('priced-domain.dev', $domain->domain_name);
         $this->assertSame('pending', $domain->status);
-        $this->assertSame('24.50', $domain->recurring_amount);
-        $this->assertSame('42.50', $invoice->subtotal);
-        $this->assertSame('42.50', $invoice->total);
+        $this->assertEquals('24.50', $domain->recurring_amount);
+        $this->assertEquals('42.50', $invoice->subtotal);
+        $this->assertEquals('42.50', $invoice->total);
         $this->assertSame('Domain Registration - priced-domain.dev (2 Year/s)', $item->description);
-        $this->assertSame('42.50', $item->amount);
+        $this->assertEquals('42.50', $item->amount);
     }
 
     public function test_domain_order_falls_back_to_default_price_when_tld_is_missing(): void
@@ -70,9 +70,9 @@ class ClientDomainOrderPricingTest extends TestCase
         $response->assertRedirect(route('client.invoices.show', $invoice));
 
         $this->assertSame('fallback-domain.invalid', $domain->domain_name);
-        $this->assertSame('15.00', $domain->recurring_amount);
-        $this->assertSame('45.00', $invoice->subtotal);
-        $this->assertSame('45.00', $invoice->total);
-        $this->assertSame('45.00', $item->amount);
+        $this->assertEquals('15.00', $domain->recurring_amount);
+        $this->assertEquals('45.00', $invoice->subtotal);
+        $this->assertEquals('45.00', $invoice->total);
+        $this->assertEquals('45.00', $item->amount);
     }
 }

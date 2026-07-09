@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExamplePluginDisabledTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_example_plugin_routes_are_not_registered(): void
     {
         $this->assertFalse(Route::has('exampleplugin.index'));

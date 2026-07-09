@@ -9,6 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
+            $table->dropIndex(['billing_cycle']);
             $table->dropColumn(['price', 'setup_fee', 'billing_cycle']);
             
             $table->string('pricing_type')->default('recurring')->after('description'); // free, one-time, recurring

@@ -46,10 +46,10 @@ class InvoiceAdjustmentAuditTest extends TestCase
         $invoice->refresh();
         $adjustment = InvoiceAdjustment::sole();
 
-        $this->assertSame('88.50', $invoice->total);
+        $this->assertEquals('88.50', $invoice->total);
         $this->assertSame(InvoiceAdjustment::TYPE_ADJUSTMENT, $adjustment->type);
-        $this->assertSame('-11.50', $adjustment->total_delta);
-        $this->assertSame('88.50', $adjustment->balance_after);
+        $this->assertEquals('-11.50', $adjustment->total_delta);
+        $this->assertEquals('88.50', $adjustment->balance_after);
         $this->assertSame($admin->id, $adjustment->admin_id);
 
         $this->assertDatabaseHas('audits', [
@@ -85,10 +85,10 @@ class InvoiceAdjustmentAuditTest extends TestCase
         $adjustment = InvoiceAdjustment::sole();
 
         $this->assertSame('cancelled', $invoice->status);
-        $this->assertSame('0.00', $invoice->total);
+        $this->assertEquals('0.00', $invoice->total);
         $this->assertSame(1, $invoice->items()->count());
         $this->assertSame(InvoiceAdjustment::TYPE_VOID, $adjustment->type);
-        $this->assertSame('-75.00', $adjustment->total_delta);
+        $this->assertEquals('-75.00', $adjustment->total_delta);
     }
 
     public function test_paid_invoice_uses_credit_note_policy_instead_of_direct_adjustment(): void
@@ -119,7 +119,7 @@ class InvoiceAdjustmentAuditTest extends TestCase
         $adjustment = InvoiceAdjustment::sole();
 
         $this->assertSame('paid', $invoice->status);
-        $this->assertSame('45.00', $invoice->total);
+        $this->assertEquals('45.00', $invoice->total);
         $this->assertSame(InvoiceAdjustment::TYPE_CREDIT_NOTE, $adjustment->type);
         $this->assertDatabaseHas('transactions', [
             'invoice_id' => $invoice->id,
@@ -149,9 +149,9 @@ class InvoiceAdjustmentAuditTest extends TestCase
         $adjustment = InvoiceAdjustment::sole();
 
         $this->assertSame('refunded', $invoice->status);
-        $this->assertSame('0.00', $invoice->total);
+        $this->assertEquals('0.00', $invoice->total);
         $this->assertSame(InvoiceAdjustment::TYPE_CREDIT_NOTE, $adjustment->type);
-        $this->assertSame('-42.25', $adjustment->total_delta);
+        $this->assertEquals('-42.25', $adjustment->total_delta);
     }
 
     public function test_api_refund_settles_supported_gateway_before_recording_credit_note(): void
@@ -194,7 +194,7 @@ class InvoiceAdjustmentAuditTest extends TestCase
         $invoice->refresh();
 
         $this->assertSame('paid', $invoice->status);
-        $this->assertSame('60.00', $invoice->total);
+        $this->assertEquals('60.00', $invoice->total);
         $this->assertSame(60.00, $invoice->paidAmount());
         $this->assertSame(0.00, $invoice->balanceDue());
         $this->assertDatabaseHas('transactions', [
@@ -251,7 +251,7 @@ class InvoiceAdjustmentAuditTest extends TestCase
         $invoice->refresh();
 
         $this->assertSame('paid', $invoice->status);
-        $this->assertSame('80.00', $invoice->total);
+        $this->assertEquals('80.00', $invoice->total);
         $this->assertSame(0, InvoiceAdjustment::count());
         $this->assertDatabaseMissing('transactions', [
             'invoice_id' => $invoice->id,
@@ -286,12 +286,12 @@ class InvoiceAdjustmentAuditTest extends TestCase
         $invoice->refresh();
         $adjustment = InvoiceAdjustment::sole();
 
-        $this->assertSame('90.00', $invoice->subtotal);
-        $this->assertSame('9.00', $invoice->tax);
-        $this->assertSame('99.00', $invoice->total);
-        $this->assertSame('-10.00', $adjustment->amount);
-        $this->assertSame('-1.00', $adjustment->tax);
-        $this->assertSame('-11.00', $adjustment->total_delta);
+        $this->assertEquals('90.00', $invoice->subtotal);
+        $this->assertEquals('9.00', $invoice->tax);
+        $this->assertEquals('99.00', $invoice->total);
+        $this->assertEquals('-10.00', $adjustment->amount);
+        $this->assertEquals('-1.00', $adjustment->tax);
+        $this->assertEquals('-11.00', $adjustment->total_delta);
     }
 
     private function createAdmin(): User

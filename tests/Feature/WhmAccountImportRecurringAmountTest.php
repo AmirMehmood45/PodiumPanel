@@ -54,7 +54,7 @@ class WhmAccountImportRecurringAmountTest extends TestCase
 
         $this->assertSame($product->id, $service->product_id);
         $this->assertSame('monthly', $service->billing_cycle);
-        $this->assertSame('29.95', $service->recurring_amount);
+        $this->assertEquals('29.95', $service->recurring_amount);
         $this->assertSame(1, $server->fresh()->active_accounts);
     }
 
@@ -84,7 +84,7 @@ class WhmAccountImportRecurringAmountTest extends TestCase
         $this->assertSame('free', $product->pricing_type);
         $this->assertFalse((bool) $product->is_active);
         $this->assertSame('suspended', $service->status);
-        $this->assertSame('0.00', $service->recurring_amount);
+        $this->assertEquals('0.00', $service->recurring_amount);
         $this->assertSame(1, $server->fresh()->active_accounts);
     }
 

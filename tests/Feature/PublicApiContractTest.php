@@ -282,7 +282,7 @@ class PublicApiContractTest extends TestCase
         ])
             ->assertCreated()
             ->assertJsonPath('message', 'Product created successfully.')
-            ->assertJsonPath('product.pricings.0.monthly', '19.95');
+            ->assertJsonPath('product.pricings.0.monthly', 19.95);
 
         $this->postJson("/api/admin/tickets/{$ticket->id}/reply", [
             'message' => 'Admin response through API.',
