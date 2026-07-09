@@ -1,0 +1,11 @@
+{
+    "name": "ModuleInstaller",
+    "alias": "moduleinstaller",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ModuleInstaller\\Providers\\ModuleInstallerServiceProvider"
+    ],
+    "files": []
+}

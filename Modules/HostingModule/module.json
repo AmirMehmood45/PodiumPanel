@@ -1,0 +1,11 @@
+{
+    "name": "HostingModule",
+    "alias": "hostingmodule",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\HostingModule\\Providers\\HostingModuleServiceProvider"
+    ],
+    "files": []
+}

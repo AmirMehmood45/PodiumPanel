@@ -1,0 +1,11 @@
+{
+    "name": "JobQueueObservability",
+    "alias": "jobqueueobservability",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\JobQueueObservability\\Providers\\JobQueueObservabilityServiceProvider"
+    ],
+    "files": []
+}

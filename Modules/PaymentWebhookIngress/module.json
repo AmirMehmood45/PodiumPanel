@@ -1,0 +1,11 @@
+{
+    "name": "PaymentWebhookIngress",
+    "alias": "paymentwebhookingress",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PaymentWebhookIngress\\Providers\\PaymentWebhookIngressServiceProvider"
+    ],
+    "files": []
+}

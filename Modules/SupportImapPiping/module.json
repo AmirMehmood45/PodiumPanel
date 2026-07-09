@@ -1,0 +1,11 @@
+{
+    "name": "SupportImapPiping",
+    "alias": "supportimappiping",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SupportImapPiping\\Providers\\SupportImapPipingServiceProvider"
+    ],
+    "files": []
+}

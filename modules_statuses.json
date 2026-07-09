@@ -1,3 +1,11 @@
 {
-    "ExamplePlugin": false
+    "ExamplePlugin": false,
+    "PaymentWebhookIngress": true,
+    "MultiRegistrarDomain": true,
+    "HostingModule": true,
+    "InvoicingTaxation": true,
+    "ProrationUpgrades": true,
+    "ModuleInstaller": true,
+    "SupportImapPiping": true,
+    "JobQueueObservability": true
 }

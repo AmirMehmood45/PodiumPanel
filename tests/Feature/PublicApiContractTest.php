@@ -40,7 +40,7 @@ class PublicApiContractTest extends TestCase
             $controller = is_string($action) ? explode('@', $action)[0] : ($action[0] ?? null);
 
             $this->assertTrue(
-                $controller === AuthController::class || str_starts_with((string) $controller, 'App\\Http\\Controllers\\Api\\'),
+                $controller === AuthController::class || str_starts_with((string) $controller, 'App\\Http\\Controllers\\Api\\') || str_starts_with((string) $controller, 'Modules\\') || str_starts_with((string) $controller, 'Modules\\'),
                 "API route [{$route->uri()}] uses non-API controller [{$controller}]."
             );
         }

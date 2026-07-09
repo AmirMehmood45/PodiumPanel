@@ -1,0 +1,11 @@
+{
+    "name": "InvoicingTaxation",
+    "alias": "invoicingtaxation",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\InvoicingTaxation\\Providers\\InvoicingTaxationServiceProvider"
+    ],
+    "files": []
+}

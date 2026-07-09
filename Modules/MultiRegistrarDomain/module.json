@@ -1,0 +1,11 @@
+{
+    "name": "MultiRegistrarDomain",
+    "alias": "multiregistrardomain",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MultiRegistrarDomain\\Providers\\MultiRegistrarDomainServiceProvider"
+    ],
+    "files": []
+}

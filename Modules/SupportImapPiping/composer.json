@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/supportimappiping",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\SupportImapPiping\\": "app/",
+            "Modules\\SupportImapPiping\\Database\\Factories\\": "database/factories/",
+            "Modules\\SupportImapPiping\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\SupportImapPiping\\Tests\\": "tests/"
+        }
+    }
+}
