@@ -111,6 +111,12 @@ Bug reports, security fixes, documentation improvements and focused feature prop
 - [AIRFMS](https://hostingpodium.com/showcase/airfms/)
 - Support: [support@hostingpodium.com](mailto:support@hostingpodium.com)
 
+## Optional professional services
+
+PodiumPanel Community Edition remains free under the Apache License 2.0. HostingPodium can optionally provide paid engineering time for installation, advanced server configuration, scoped WHMCS migration assistance, branding, integrations, managed hosting and maintenance, or enterprise customization.
+
+Starting prices and scope boundaries are listed on the [PodiumPanel professional services section](https://hostingpodium.com/showcase/podium-panel/#podiumpanel-professional-services). Prices are introductory USD starting points and complex requirements are assessed before quotation. Professional services are optional and do not restrict access to the Community Edition.
+
 ## License
 
 PodiumPanel Community Edition is released under the [Apache License, Version 2.0](LICENSE). Laravel and other dependencies retain their own licenses; review dependency notices when redistributing dependency artifacts.
