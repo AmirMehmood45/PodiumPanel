@@ -1,0 +1,12 @@
+PodiumPanel Community Edition
+
+Copyright 2026 HostingPodium.
+
+PodiumPanel Community Edition is distributed under the Apache License, Version 2.0.
+The HostingPodium name, logo and related marks are brand assets of HostingPodium
+and are retained for attribution and project identification. This notice does not
+grant a separate trademark license.
+
+Third-party dependencies are not bundled in this source distribution. Their
+copyright and license notices remain with the dependency artifacts installed by
+Composer and npm.
