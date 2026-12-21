@@ -4,7 +4,7 @@ Open-source hosting billing and client management for teams that want an inspect
 
 PodiumPanel Community Edition is a self-hosted alternative to WHMCS for managing hosting services, customers, billing, domains and support workflows. It is a Laravel application built by [HostingPodium](https://hostingpodium.com/), with source-level coverage for client and service operations, domain workflows, billing and invoices, support ticketing, provisioning adapters, API contracts, webhooks and guarded module extensions.
 
-This release is v1.0.0-beta.2. It is a pre-release for local evaluation and controlled staging. It does not claim full WHMCS feature parity, production readiness, provider certification, security certification, performance benchmarks or customer counts.
+This release is v1.0.0-beta.3. It is a pre-release for local evaluation and controlled staging. It does not claim full WHMCS feature parity, production readiness, provider certification, security certification, performance benchmarks or customer counts.
 
 ## Authentic product screenshots
 
