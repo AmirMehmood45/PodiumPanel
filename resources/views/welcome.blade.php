@@ -57,7 +57,7 @@
 
             <section class="community-section community-section-light community-showcase" id="showcase">
                 <div class="community-container">
-                    <div class="community-section-heading"><div><p class="community-kicker">Authentic product tour</p><h2>See the working panels behind the promise.</h2></div><p>Every image below was captured from the local Laravel application with fictional Northstar and Lumen records. Nothing is a product mockup.</p></div>
+                    <div class="community-section-heading"><div><p class="community-kicker">Authentic product tour</p><h2>See the working panels behind the promise.</h2></div><p>Every image below was captured from the local Laravel application with synthetic HostingPodium demonstration records. Nothing is a product mockup.</p></div>
                     <div class="community-gallery" data-gallery>
                         <div class="community-gallery-switcher" role="tablist" aria-label="Choose a product area">
                             <button type="button" class="community-gallery-switch active" role="tab" aria-selected="true" data-gallery-group-button="admin">Administrator Panel</button>
@@ -65,7 +65,7 @@
                         </div>
                         <div class="community-gallery-layout">
                             <figure class="community-gallery-stage">
-                                <div class="community-gallery-stage-window"><img id="community-gallery-image" src="{{ asset('screenshots/admin-dashboard.png') }}" alt="PodiumPanel administrator dashboard" width="1440" height="1191"></div>
+                                <div class="community-gallery-stage-window"><img id="community-gallery-image" src="{{ asset('screenshots/admin-dashboard.png') }}" alt="PodiumPanel administrator dashboard" width="1440" height="1000"></div>
                                 <figcaption id="community-gallery-caption">Administrator dashboard · operational overview, revenue trend and support queue</figcaption>
                             </figure>
                             <div class="community-gallery-trays">

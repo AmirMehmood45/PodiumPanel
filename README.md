@@ -8,7 +8,7 @@ This release is v1.0.0-beta.2. It is a pre-release for local evaluation and cont
 
 ## Authentic product screenshots
 
-These screenshots were captured from the working application in a disposable local demonstration instance. The records use fictional Northstar and Lumen identities, reserved `.example` domains and non-production demonstration values. No populated demo database is distributed.
+These screenshots were captured from the working application in a disposable local demonstration instance. Every record is synthetic: fictional HostingPodium identities, reserved `.example` domains, documentation-only IP ranges and non-production demonstration values. No populated demo database is distributed.
 
 ### Administrator Panel
 

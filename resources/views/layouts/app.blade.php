@@ -50,14 +50,15 @@
             <!-- Mobile Sidebar -->
             <aside id="mobile-sidebar" data-mobile-sidebar-panel aria-hidden="true" class="hidden fixed inset-y-0 left-0 w-72 flex flex-col bg-white border-r border-slate-200 shadow-xl z-50 md:hidden transform -translate-x-full transition-transform duration-300 ease-in-out">
                 <div class="h-20 flex items-center justify-between px-8 border-b border-slate-200">
-                    <div class="flex items-center">
+                    <div class="flex items-center min-w-0">
                         @if($companyLogo)
-                            <img src="{{ filter_var($companyLogo, FILTER_VALIDATE_URL) ? $companyLogo : asset('storage/' . $companyLogo) }}" alt="{{ $companyName }}" class="h-16 max-w-full object-contain">
+                            <img src="{{ filter_var($companyLogo, FILTER_VALIDATE_URL) ? $companyLogo : asset('storage/' . $companyLogo) }}" alt="HostingPodium" class="h-12 w-12 shrink-0 object-contain">
+                            <span class="ml-3 max-w-[155px] text-sm font-extrabold leading-tight tracking-tight text-slate-900">PodiumPanel<br><span class="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Community Edition</span></span>
                         @else
                             <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, var(--color-brand-500, #4f46e5), var(--color-brand-700, #3730a3)); box-shadow: 0 10px 18px color-mix(in srgb, var(--color-brand-500, #4f46e5) 22%, transparent);">
                                 <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                             </div>
-                            <span class="ml-4 font-bold text-xl tracking-tight text-slate-900 truncate">{{ $companyName }}</span>
+                            <span class="ml-4 max-w-[155px] whitespace-normal font-bold text-base leading-tight tracking-tight text-slate-900">{{ $companyName }}</span>
                         @endif
                     </div>
                     <button type="button" data-mobile-sidebar-close aria-label="Close navigation menu" aria-controls="mobile-sidebar" class="text-slate-500 hover:text-slate-800">
@@ -83,14 +84,17 @@
             <!-- Premium Sidebar (Desktop) -->
             <aside class="w-72 hidden md:flex flex-col bg-white border-r border-slate-200 backdrop-blur-xl shadow-sm z-40 shrink-0">
                 <div class="h-20 flex items-center px-8 border-b border-slate-200">
+                    <div class="flex items-center min-w-0">
                     @if($companyLogo)
-                        <img src="{{ filter_var($companyLogo, FILTER_VALIDATE_URL) ? $companyLogo : asset('storage/' . $companyLogo) }}" alt="{{ $companyName }}" class="h-16 max-w-full object-contain">
+                        <img src="{{ filter_var($companyLogo, FILTER_VALIDATE_URL) ? $companyLogo : asset('storage/' . $companyLogo) }}" alt="HostingPodium" class="h-12 w-12 shrink-0 object-contain">
+                        <span class="ml-3 max-w-[155px] text-sm font-extrabold leading-tight tracking-tight text-slate-900">PodiumPanel<br><span class="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Community Edition</span></span>
                     @else
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md shrink-0" style="background: linear-gradient(135deg, var(--color-brand-500, #4f46e5), var(--color-brand-700, #3730a3)); box-shadow: 0 10px 18px color-mix(in srgb, var(--color-brand-500, #4f46e5) 22%, transparent);">
                             <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                         </div>
-                        <span class="ml-4 font-bold text-xl tracking-tight text-slate-900 truncate">{{ $companyName }}</span>
+                        <span class="ml-4 max-w-[155px] whitespace-normal font-bold text-base leading-tight tracking-tight text-slate-900">{{ $companyName }}</span>
                     @endif
+                    </div>
                 </div>
 
                 <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
@@ -154,8 +158,8 @@
                                     {{ substr(Auth::user()->name, 0, 1) }}
                                 </div>
                             </div>
-                            <div class="hidden md:block truncate max-w-[120px]">
-                                <div class="text-sm font-bold text-slate-800 truncate">{{ Auth::user()->name }}</div>
+                            <div class="hidden md:block max-w-[190px]">
+                                <div class="text-sm font-bold leading-tight text-slate-800">{{ Auth::user()->name }}</div>
                                 <div class="text-xs font-medium text-slate-500 truncate">{{ Auth::user()->email }}</div>
                             </div>
                         </div>
