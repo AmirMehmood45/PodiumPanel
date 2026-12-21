@@ -104,6 +104,7 @@ Bug reports, security fixes, documentation improvements and focused feature prop
 ## Project links
 
 - [PodiumPanel GitHub repository](https://github.com/AmirMehmood45/podiumpanel)
+- [HostingPodium Open Source Roadmap](https://github.com/users/AmirMehmood45/projects/1)
 - [HostingPodium](https://hostingpodium.com/)
 - [Podium Panel case study](https://hostingpodium.com/showcase/podium-panel/)
 - [HostingPodium AI](https://ai.hostingpodium.com)
