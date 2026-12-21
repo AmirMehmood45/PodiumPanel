@@ -1,18 +1,50 @@
 # PodiumPanel Community Edition
 
-Open-source hosting business management for teams that want an inspectable, extensible operations surface.
+Open-source hosting billing and client management for teams that want an inspectable, extensible operations surface.
 
-PodiumPanel Community Edition is a Laravel application built by [HostingPodium](https://hostingpodium.com/). The codebase currently covers client and service operations, domain workflows, billing and invoices, support ticketing, provisioning adapters, API contracts, webhooks and guarded module extensions.
+PodiumPanel Community Edition is a self-hosted alternative to WHMCS for managing hosting services, customers, billing, domains and support workflows. It is a Laravel application built by [HostingPodium](https://hostingpodium.com/), with source-level coverage for client and service operations, domain workflows, billing and invoices, support ticketing, provisioning adapters, API contracts, webhooks and guarded module extensions.
 
-This release is v1.0.0-beta.1. It is a pre-release for local evaluation and controlled staging. It does not claim production readiness, provider certification, security certification, performance benchmarks or customer counts.
+This release is v1.0.0-beta.2. It is a pre-release for local evaluation and controlled staging. It does not claim full WHMCS feature parity, production readiness, provider certification, security certification, performance benchmarks or customer counts.
 
-## Screenshots
+## Authentic product screenshots
 
-![PodiumPanel Community Edition desktop landing page](docs/images/podiumpanel-desktop.png)
+These screenshots were captured from the working application in a disposable local demonstration instance. The records use fictional Northstar and Lumen identities, reserved `.example` domains and non-production demonstration values. No populated demo database is distributed.
 
-![PodiumPanel Community Edition mobile landing page](docs/images/podiumpanel-mobile.png)
+### Administrator Panel
 
-The landing page dashboard is a representative interface preview and contains no production data.
+<table>
+  <tr>
+    <td><a href="docs/screenshots/admin-dashboard.png"><img src="docs/screenshots/admin-dashboard.png" alt="Administrator dashboard" width="250"></a><br><sub>Dashboard</sub></td>
+    <td><a href="docs/screenshots/admin-customers.png"><img src="docs/screenshots/admin-customers.png" alt="Customer management" width="250"></a><br><sub>Customer management</sub></td>
+    <td><a href="docs/screenshots/admin-products.png"><img src="docs/screenshots/admin-products.png" alt="Hosting products" width="250"></a><br><sub>Hosting products</sub></td>
+    <td><a href="docs/screenshots/admin-invoices.png"><img src="docs/screenshots/admin-invoices.png" alt="Billing and invoices" width="250"></a><br><sub>Billing and invoices</sub></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/admin-domains.png"><img src="docs/screenshots/admin-domains.png" alt="Domain management" width="250"></a><br><sub>Domain management</sub></td>
+    <td><a href="docs/screenshots/admin-support.png"><img src="docs/screenshots/admin-support.png" alt="Support tickets" width="250"></a><br><sub>Support tickets</sub></td>
+    <td><a href="docs/screenshots/admin-servers.png"><img src="docs/screenshots/admin-servers.png" alt="Server management" width="250"></a><br><sub>Server and integration management</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+### Customer Panel
+
+<table>
+  <tr>
+    <td><a href="docs/screenshots/customer-dashboard.png"><img src="docs/screenshots/customer-dashboard.png" alt="Customer dashboard" width="250"></a><br><sub>Dashboard</sub></td>
+    <td><a href="docs/screenshots/customer-services.png"><img src="docs/screenshots/customer-services.png" alt="Hosting services" width="250"></a><br><sub>Hosting services</sub></td>
+    <td><a href="docs/screenshots/customer-domains.png"><img src="docs/screenshots/customer-domains.png" alt="Customer domain management" width="250"></a><br><sub>Domain management</sub></td>
+    <td><a href="docs/screenshots/customer-invoices.png"><img src="docs/screenshots/customer-invoices.png" alt="Customer invoices" width="250"></a><br><sub>Invoices</sub></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/customer-support.png"><img src="docs/screenshots/customer-support.png" alt="Customer support center" width="250"></a><br><sub>Support tickets</sub></td>
+    <td><a href="docs/screenshots/customer-order-workflow.png"><img src="docs/screenshots/customer-order-workflow.png" alt="New service order workflow" width="250"></a><br><sub>Order workflow</sub></td>
+    <td><a href="docs/screenshots/customer-account-security.png"><img src="docs/screenshots/customer-account-security.png" alt="Account security settings" width="250"></a><br><sub>Account settings and security</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+The public landing page includes the same screenshots in an interactive gallery. Screenshots are presentation evidence for the current beta, not a claim of complete WHMCS parity.
 
 ## Verified capabilities
 

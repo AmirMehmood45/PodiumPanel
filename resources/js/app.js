@@ -156,6 +156,52 @@ function initAutoDismiss() {
     });
 }
 
+function initCommunityGallery() {
+    const gallery = document.querySelector('[data-gallery]');
+
+    if (!gallery) {
+        return;
+    }
+
+    const image = gallery.querySelector('#community-gallery-image');
+    const caption = gallery.querySelector('#community-gallery-caption');
+    const groupButtons = gallery.querySelectorAll('[data-gallery-group-button]');
+    const trays = gallery.querySelectorAll('[data-gallery-tray]');
+
+    const selectImage = (button) => {
+        gallery.querySelectorAll('.community-gallery-thumb').forEach((thumb) => thumb.classList.remove('active'));
+        button.classList.add('active');
+        image.src = button.dataset.galleryImage;
+        image.alt = button.dataset.galleryAlt;
+        caption.textContent = button.dataset.galleryCaption;
+    };
+
+    groupButtons.forEach((groupButton) => {
+        groupButton.addEventListener('click', () => {
+            const group = groupButton.dataset.galleryGroupButton;
+
+            groupButtons.forEach((button) => {
+                const selected = button === groupButton;
+                button.classList.toggle('active', selected);
+                button.setAttribute('aria-selected', selected ? 'true' : 'false');
+            });
+
+            trays.forEach((tray) => {
+                tray.hidden = tray.dataset.galleryTray !== group;
+            });
+
+            const first = gallery.querySelector(`[data-gallery-tray="${group}"] .community-gallery-thumb`);
+            if (first) {
+                selectImage(first);
+            }
+        });
+    });
+
+    gallery.querySelectorAll('.community-gallery-thumb').forEach((button) => {
+        button.addEventListener('click', () => selectImage(button));
+    });
+}
+
 
 function inputElement(type, name, className, placeholder = '') {
     const input = document.createElement('input');
@@ -638,6 +684,7 @@ if (document.readyState === 'loading') {
         initPricingSections();
         initModals();
         initAutoDismiss();
+        initCommunityGallery();
     });
 } else {
     initDashboardRevenueCharts();
@@ -646,4 +693,5 @@ if (document.readyState === 'loading') {
     initPricingSections();
     initModals();
     initAutoDismiss();
+    initCommunityGallery();
 }

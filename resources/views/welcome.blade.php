@@ -20,13 +20,13 @@
                     <span class="community-brand-product">PodiumPanel<br><small>Community Edition</small></span>
                 </a>
                 <nav class="community-nav community-nav-desktop" aria-label="Primary navigation">
-                    <a href="#capabilities">Capabilities</a><a href="#security">Security</a><a href="#install">Install</a><a href="#release">Release</a>
+                    <a href="#showcase">Product tour</a><a href="#capabilities">Capabilities</a><a href="#security">Security</a><a href="#install">Install</a>
                 </nav>
                 <a class="community-nav-cta" href="#install">Get started <span aria-hidden="true">↗</span></a>
                 <details class="community-mobile-menu">
                     <summary aria-label="Open navigation"><span></span><span></span><span></span></summary>
                     <nav class="community-nav" aria-label="Mobile navigation">
-                        <a href="#capabilities">Capabilities</a><a href="#security">Security</a><a href="#install">Install</a><a href="#release">Release</a>
+                        <a href="#showcase">Product tour</a><a href="#capabilities">Capabilities</a><a href="#security">Security</a><a href="#install">Install</a>
                     </nav>
                 </details>
             </div>
@@ -38,30 +38,61 @@
                 <div class="community-container community-hero-inner">
                     <div class="community-hero-copy">
                         <p class="community-eyebrow"><span class="community-live-dot" aria-hidden="true"></span> Open-source hosting operations</p>
-                        <h1>Open-source hosting business <span>management.</span></h1>
-                        <p class="community-hero-lede">PodiumPanel Community Edition brings services, domains, billing, support and operational controls into one Laravel application you can inspect, extend and run on your own infrastructure.</p>
+                        <h1>Open-source hosting billing <span>and client management.</span></h1>
+                        <p class="community-hero-lede">A self-hosted alternative to WHMCS for managing hosting services, customers, billing, domains and support workflows — with the source available to inspect and extend.</p>
                         <div class="community-hero-actions"><a class="community-button community-button-primary" href="#install">Explore installation <span aria-hidden="true">→</span></a><a class="community-button community-button-quiet" href="https://hostingpodium.com/showcase/podium-panel/" target="_blank" rel="noreferrer">Read the case study <span aria-hidden="true">↗</span></a></div>
                         <div class="community-hero-meta" aria-label="Project metadata"><span><strong>PHP 8.3+</strong> runtime</span><span><strong>Laravel</strong> application core</span><span><strong>Apache-2.0</strong> licensed</span></div>
                     </div>
-                    <div class="community-product-shot" aria-label="Representative PodiumPanel client dashboard preview">
+                    <div class="community-product-shot community-authentic-shot" aria-label="Authentic PodiumPanel customer dashboard screenshot">
                         <div class="community-shot-glow" aria-hidden="true"></div>
-                        <div class="community-shot-window">
-                            <div class="community-shot-topbar"><div class="community-shot-brand"><span class="community-shot-mark">P</span><span>PodiumPanel</span></div><span class="community-shot-status"><i aria-hidden="true"></i> System ready</span><span class="community-shot-user" aria-hidden="true">AM</span></div>
-                            <div class="community-shot-layout">
-                                <aside class="community-shot-sidebar" aria-hidden="true"><span class="community-shot-side-label">WORKSPACE</span><span class="community-shot-side-item active"><b>⌂</b> Overview</span><span class="community-shot-side-item"><b>▦</b> Services</span><span class="community-shot-side-item"><b>◎</b> Domains</span><span class="community-shot-side-item"><b>□</b> Invoices</span><span class="community-shot-side-item"><b>?</b> Support</span><span class="community-shot-side-label shot-side-bottom">ADMIN</span><span class="community-shot-side-item"><b>⚙</b> Settings</span></aside>
-                                <div class="community-shot-content">
-                                    <div class="community-shot-heading"><div><small>CLIENT AREA / OVERVIEW</small><h2>Good morning, operator</h2></div><span class="community-shot-date">Today · Local workspace</span></div>
-                                    <div class="community-shot-cards"><div><small>ACTIVE SERVICES</small><strong>—</strong><em>Live account view</em></div><div><small>DOMAINS</small><strong>—</strong><em>Managed in one place</em></div><div><small>OPEN TICKETS</small><strong>—</strong><em>Support queue</em></div></div>
-                                    <div class="community-shot-panels"><div class="community-shot-panel community-shot-chart"><div class="community-shot-panel-title"><b>Service activity</b><span>Last 30 days</span></div><div class="community-bars" aria-hidden="true"><i style="height:34%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:64%"></i><i style="height:58%"></i><i style="height:76%"></i><i style="height:69%"></i><i style="height:88%"></i><i style="height:78%"></i><i style="height:94%"></i></div></div><div class="community-shot-panel"><div class="community-shot-panel-title"><b>Workspace links</b><span>Quick access</span></div><p><span class="community-shot-mini-icon">↗</span> Manage services</p><p><span class="community-shot-mini-icon cyan">⌁</span> Review invoices</p><p><span class="community-shot-mini-icon blue">?</span> Contact support</p></div></div>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="community-shot-caption"><span aria-hidden="true">●</span> Representative authenticated dashboard view · no production data</p>
+                        <figure class="community-authentic-frame">
+                            <img src="{{ asset('screenshots/customer-dashboard.png') }}" alt="PodiumPanel customer dashboard showing services, invoices and support activity" width="1440" height="1000">
+                            <figcaption><span aria-hidden="true">●</span> Authentic local demonstration screen · fictional data only</figcaption>
+                        </figure>
                     </div>
                 </div>
             </section>
 
             <section class="community-trust-strip" aria-label="Project highlights"><div class="community-container community-trust-grid"><span>Built by <a href="https://hostingpodium.com/" target="_blank" rel="noreferrer">HostingPodium</a></span><span class="community-trust-separator" aria-hidden="true"></span><span>Designed for inspectable operations</span><span class="community-trust-separator" aria-hidden="true"></span><span>Licensed under Apache License 2.0</span></div></section>
+
+            <section class="community-section community-section-light community-showcase" id="showcase">
+                <div class="community-container">
+                    <div class="community-section-heading"><div><p class="community-kicker">Authentic product tour</p><h2>See the working panels behind the promise.</h2></div><p>Every image below was captured from the local Laravel application with fictional Northstar and Lumen records. Nothing is a product mockup.</p></div>
+                    <div class="community-gallery" data-gallery>
+                        <div class="community-gallery-switcher" role="tablist" aria-label="Choose a product area">
+                            <button type="button" class="community-gallery-switch active" role="tab" aria-selected="true" data-gallery-group-button="admin">Administrator Panel</button>
+                            <button type="button" class="community-gallery-switch" role="tab" aria-selected="false" data-gallery-group-button="customer">Customer Panel</button>
+                        </div>
+                        <div class="community-gallery-layout">
+                            <figure class="community-gallery-stage">
+                                <div class="community-gallery-stage-window"><img id="community-gallery-image" src="{{ asset('screenshots/admin-dashboard.png') }}" alt="PodiumPanel administrator dashboard" width="1440" height="1191"></div>
+                                <figcaption id="community-gallery-caption">Administrator dashboard · operational overview, revenue trend and support queue</figcaption>
+                            </figure>
+                            <div class="community-gallery-trays">
+                                <div class="community-gallery-tray" data-gallery-tray="admin" role="tabpanel" aria-label="Administrator Panel screenshots">
+                                    <button type="button" class="community-gallery-thumb active" data-gallery-image="{{ asset('screenshots/admin-dashboard.png') }}" data-gallery-alt="PodiumPanel administrator dashboard" data-gallery-caption="Administrator dashboard · operational overview, revenue trend and support queue"><img src="{{ asset('screenshots/admin-dashboard.png') }}" alt="" loading="lazy"><span>Dashboard</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/admin-customers.png') }}" data-gallery-alt="PodiumPanel customer management screen" data-gallery-caption="Customer management · client records, status and account actions"><img src="{{ asset('screenshots/admin-customers.png') }}" alt="" loading="lazy"><span>Customers</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/admin-products.png') }}" data-gallery-alt="PodiumPanel hosting product catalog" data-gallery-caption="Product catalog · hosting plans, domain products and recurring pricing"><img src="{{ asset('screenshots/admin-products.png') }}" alt="" loading="lazy"><span>Products</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/admin-invoices.png') }}" data-gallery-alt="PodiumPanel administrator invoice list" data-gallery-caption="Billing and invoices · customer balances, due dates and payment status"><img src="{{ asset('screenshots/admin-invoices.png') }}" alt="" loading="lazy"><span>Invoices</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/admin-domains.png') }}" data-gallery-alt="PodiumPanel domain management screen" data-gallery-caption="Domain management · registrar, renewal, privacy and status controls"><img src="{{ asset('screenshots/admin-domains.png') }}" alt="" loading="lazy"><span>Domains</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/admin-support.png') }}" data-gallery-alt="PodiumPanel support ticket queue" data-gallery-caption="Support queue · priorities, departments, assignment and SLA status"><img src="{{ asset('screenshots/admin-support.png') }}" alt="" loading="lazy"><span>Support</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/admin-servers.png') }}" data-gallery-alt="PodiumPanel server management screen" data-gallery-caption="Server management · configured hosting nodes and integration status"><img src="{{ asset('screenshots/admin-servers.png') }}" alt="" loading="lazy"><span>Servers</span></button>
+                                </div>
+                                <div class="community-gallery-tray" data-gallery-tray="customer" role="tabpanel" aria-label="Customer Panel screenshots" hidden>
+                                    <button type="button" class="community-gallery-thumb active" data-gallery-image="{{ asset('screenshots/customer-dashboard.png') }}" data-gallery-alt="PodiumPanel customer dashboard" data-gallery-caption="Customer dashboard · active services, invoices, support and monitoring"><img src="{{ asset('screenshots/customer-dashboard.png') }}" alt="" loading="lazy"><span>Dashboard</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/customer-services.png') }}" data-gallery-alt="PodiumPanel customer hosting services" data-gallery-caption="Hosting services · active and pending services with lifecycle actions"><img src="{{ asset('screenshots/customer-services.png') }}" alt="" loading="lazy"><span>Services</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/customer-domains.png') }}" data-gallery-alt="PodiumPanel customer domain management" data-gallery-caption="Domain management · registered domains, renewal dates and registrar status"><img src="{{ asset('screenshots/customer-domains.png') }}" alt="" loading="lazy"><span>Domains</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/customer-invoices.png') }}" data-gallery-alt="PodiumPanel customer invoices" data-gallery-caption="Invoices · due dates, totals, status and invoice actions"><img src="{{ asset('screenshots/customer-invoices.png') }}" alt="" loading="lazy"><span>Invoices</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/customer-support.png') }}" data-gallery-alt="PodiumPanel customer support center" data-gallery-caption="Support center · ticket history and new support request entry point"><img src="{{ asset('screenshots/customer-support.png') }}" alt="" loading="lazy"><span>Support</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/customer-order-workflow.png') }}" data-gallery-alt="PodiumPanel customer new service order workflow" data-gallery-caption="Order workflow · choose a hosting plan and submit a service request"><img src="{{ asset('screenshots/customer-order-workflow.png') }}" alt="" loading="lazy"><span>Order flow</span></button>
+                                    <button type="button" class="community-gallery-thumb" data-gallery-image="{{ asset('screenshots/customer-account-security.png') }}" data-gallery-alt="PodiumPanel customer account security settings" data-gallery-caption="Account security · profile, notification preferences, password and two-factor controls"><img src="{{ asset('screenshots/customer-account-security.png') }}" alt="" loading="lazy"><span>Account</span></button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="community-gallery-note">Screenshots are from a disposable local demonstration instance. Provider credentials, customer records and production databases are not included.</p>
+                    </div>
+                </div>
+            </section>
 
             <section class="community-section community-section-light" id="capabilities">
                 <div class="community-container">
@@ -102,7 +133,7 @@
 
             <section class="community-section community-release" id="release">
                 <div class="community-container community-release-layout">
-                    <div><p class="community-kicker community-kicker-cyan">Release candidate</p><h2>Free to inspect. Ready to qualify.</h2><p>The local candidate contains sanitized source, required assets, migrations, example configuration, tests and installation documentation. It does not include customer data, production credentials, historical backups or private audit notes.</p><a class="community-button community-button-light" href="mailto:support@hostingpodium.com?subject=PodiumPanel%20Community%20Edition">Ask a release question <span aria-hidden="true">→</span></a></div>
+                    <div><p class="community-kicker community-kicker-cyan">Release candidate</p><h2>Free to inspect. Ready to qualify.</h2><p>The local candidate contains sanitized source, required assets, migrations, example configuration, tests and installation documentation. It does not include customer data, production credentials, historical backups or private audit notes, and it does not claim full WHMCS feature parity.</p><a class="community-button community-button-light" href="mailto:support@hostingpodium.com?subject=PodiumPanel%20Community%20Edition">Ask a release question <span aria-hidden="true">→</span></a></div>
                     <div class="community-release-aside"><div class="community-release-badge"><span>APACHE</span><strong>2.0</strong><small>Open-source license</small></div><div class="community-release-note"><span class="community-check" aria-hidden="true">✓</span><p><b>Local preparation status</b><br>Source and interface prepared for review. External provider staging remains a deployment responsibility.</p></div></div>
                 </div>
             </section>
